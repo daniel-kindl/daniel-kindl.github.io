@@ -8,16 +8,16 @@ const pages = [
   { content: 'Android', meta: { stack: 'Kotlin' } },
 ];
 
-test('symbol terms must appear in the body or metadata, regardless of case', () => {
+await test('symbol terms must appear in the body or metadata, regardless of case', () => {
   assert.deepEqual(filterSymbolMatches('android c++', pages), [pages[0]]);
   assert.deepEqual(filterSymbolMatches('"c#"', pages), pages.slice(0, 2));
   assert.deepEqual(filterSymbolMatches('C# C++', pages), [pages[0]]);
 });
 
-test('ordinary terms keep Pagefind ranking and stemming', () => {
+await test('ordinary terms keep Pagefind ranking and stemming', () => {
   assert.deepEqual(filterSymbolMatches('apps', pages), pages);
 });
 
-test('punctuation around a symbol term is ignored', () => {
+await test('punctuation around a symbol term is ignored', () => {
   assert.deepEqual(filterSymbolMatches('(C#),', pages), pages.slice(0, 2));
 });
