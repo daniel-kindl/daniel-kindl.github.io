@@ -809,13 +809,14 @@ URLs. That is wrong: `lighthouserc.json` sets `numberOfRuns` to 3, and
 `./eng/verify.sh` and uploads `dist/`. `deploy` needs `build`, has only `pages: write` and
 `id-token: write`, and runs `actions/deploy-pages`. The workflow-level permissions are `{}`. Every
 `actions/checkout` sets `persist-credentials: false`. `.github/workflows/zizmor.yml` runs zizmor
-on a pull request to `master`, with its action pinned to a commit SHA. It is not a required check,
+on a pull request to `master`. It runs `zizmor==1.33.1` from PyPI with `pipx`, because the
+repository allows only GitHub-owned actions and `treosh/lighthouse-ci-action`. It is not a required check,
 and the ruleset is unchanged. Dependabot waits 7 days (`cooldown.default-days`) in both ecosystems
 before it proposes a new release. The job names `validate`, `lighthouse` and `pr-title` stay.
 
 **Consequences:** The build runs without a write token, and only the deploy job can publish. The
 deploy workflow cannot be run end to end before a merge, so the first run on `master` is its test.
-Check that run (`docs/operations.md`). zizmor can report new findings when a new version adds an
+Check that run (`docs/operations.md`). Dependabot does not update the zizmor version; bump it by hand. zizmor can report new findings when a new version adds an
 audit. A security update from Dependabot is not delayed by the cooldown. The Lighthouse gate in
 #21 collects three runs, not one, so the noise note in #21 applies to a three-run result. ADR #21
 stays as written.
