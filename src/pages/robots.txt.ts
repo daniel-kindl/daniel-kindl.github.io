@@ -4,7 +4,8 @@ import type { APIContext } from 'astro';
 // astro.config.mjs. The hand-typed copy went stale once already when the site
 // moved off the github.io subdomain (ADR #13).
 export function GET(context: APIContext) {
-  const origin = context.site!.origin;
+  if (!context.site) throw new Error('`site` is not set in astro.config.mjs.');
+  const origin = context.site.origin;
 
   const body = `# https://www.robotstxt.org/robotstxt.html
 User-agent: *

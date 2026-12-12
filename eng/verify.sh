@@ -12,6 +12,9 @@ fi
 log="$(mktemp)"
 trap 'rm -f "$log"' EXIT
 
+echo "==> astro sync"
+npx astro sync
+
 echo "==> lint"
 npm run lint
 

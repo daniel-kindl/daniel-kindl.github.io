@@ -10,7 +10,7 @@ after(() => {
   else process.env.TZ = systemTimeZone;
 });
 
-test('reads the year in UTC west of Greenwich', () => {
+await test('reads the year in UTC west of Greenwich', () => {
   process.env.TZ = 'America/New_York';
 
   assert.equal(
@@ -19,7 +19,7 @@ test('reads the year in UTC west of Greenwich', () => {
   );
 });
 
-test('collapses a range that starts and ends in one year', () => {
+await test('collapses a range that starts and ends in one year', () => {
   process.env.TZ = 'UTC';
 
   assert.equal(
@@ -31,7 +31,7 @@ test('collapses a range that starts and ends in one year', () => {
   );
 });
 
-test('renders a multi-year range', () => {
+await test('renders a multi-year range', () => {
   process.env.TZ = 'UTC';
 
   assert.equal(

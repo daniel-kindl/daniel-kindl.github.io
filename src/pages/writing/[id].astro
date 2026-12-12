@@ -1,4 +1,5 @@
 ---
+import type { InferGetStaticPropsType } from 'astro';
 import { getEntry, render } from 'astro:content';
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
@@ -21,7 +22,9 @@ export async function getStaticPaths() {
   }));
 }
 
-const { post } = Astro.props;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { post }: Props = Astro.props;
 const { Content, headings } = await render(post);
 const relatedProject = post.data.project ? await getEntry(post.data.project) : undefined;
 const readingTime = getReadingTime(post.body ?? '');

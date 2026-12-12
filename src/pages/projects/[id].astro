@@ -1,4 +1,5 @@
 ---
+import type { InferGetStaticPropsType } from 'astro';
 import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Layout from '@layouts/Layout.astro';
@@ -19,12 +20,17 @@ export async function getStaticPaths() {
     const next = projects[(index + 1) % projects.length];
     return {
       params: { id: project.id },
-      props: { project, next: next === project ? null : { id: next.id, title: next.data.title } },
+      props: {
+        project,
+        next: !next || next === project ? null : { id: next.id, title: next.data.title },
+      },
     };
   });
 }
 
-const { project, next } = Astro.props;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { project, next }: Props = Astro.props;
 const { Content, headings } = await render(project);
 const { title, summary, dates, status, role, stack, demo, links } = project.data;
 const fullSize = demo ? await getImage({ src: demo.src }) : null;
@@ -32,7 +38,7 @@ const actions = [
   { href: links?.production, label: 'Live site' },
   { href: links?.repository, label: 'GitHub' },
   { href: links?.release, label: 'Release' },
-].filter((action) => action.href);
+].filter((action): action is { href: string; label: string } => Boolean(action.href));
 const relatedPosts = await getRelatedPosts(project.id);
 ---
 
@@ -69,7 +75,7 @@ const relatedPosts = await getRelatedPosts(project.id);
         {actions.length > 0 && (
           <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
             {actions.map((action, index) => (
-              <ExternalLink href={action.href!} variant={index === 0 ? 'primary' : 'link'}>
+              <ExternalLink href={action.href} variant={index === 0 ? 'primary' : 'link'}>
                 {action.label}
               </ExternalLink>
             ))}

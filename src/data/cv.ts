@@ -1,7 +1,7 @@
 import { getYearsOfExperience } from '@lib/experience';
 
 const careerStartDate = new Date('2023-07-01');
-const years = `${getYearsOfExperience(careerStartDate)}+`;
+const years = `${String(getYearsOfExperience(careerStartDate))}+`;
 
 export interface ExperienceEntry {
   company: string;

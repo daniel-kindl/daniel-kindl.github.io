@@ -1,4 +1,5 @@
 ---
+import type { InferGetStaticPropsType } from 'astro';
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
 import Icon from '@components/ui/Icon.astro';
@@ -34,7 +35,9 @@ export async function getStaticPaths() {
   }));
 }
 
-const { tagLabel, posts } = Astro.props;
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { tagLabel, posts }: Props = Astro.props;
 ---
 
 <Layout title={`${tagLabel} — Writing`} description={`Posts tagged “${tagLabel}”.`}>
