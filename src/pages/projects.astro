@@ -1,7 +1,7 @@
 ---
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Typography from '@components/ui/Typography.astro';
+import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
 import { getSortedProjects } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
@@ -10,24 +10,24 @@ const sortedProjects = await getSortedProjects();
 ---
 
 <Layout
-  title={pageTitle('Android apps and developer tools')}
-  description="How I keep a workout timer on schedule, protect a book library during interrupted saves and preview Avalonia views across two runtime versions."
+  title={pageTitle('Projects')}
+  description="Case studies on Android apps, Avalonia tooling, AI coding agents and directory synchronization."
 >
-  <Container class="py-12 md:py-20">
-    <header class="mb-12">
-      <Typography variant="eyebrow">Projects</Typography>
-      <Typography variant="h1" class="mb-4">
-        Android apps and developer tools
-      </Typography>
-      <Typography variant="body" class="max-w-2xl text-(--text-muted)">
+  <Container>
+    <header class="page-head">
+      <p class="eyebrow">
+        <Icon name="folder" />
+        Case studies
+      </p>
+      <h1 class="title">Projects</h1>
+      <p class="lead">
         How I keep a workout timer on schedule, protect a book library during interrupted saves and
-        preview Avalonia views across two runtime versions.
-      </Typography>
+        preview an Avalonia view across two runtime versions.
+      </p>
     </header>
-
-    <div class="space-y-12">
-      {sortedProjects.map((project, index) => (
-        <ProjectCard project={project} index={index} />
+    <div class="project-grid">
+      {sortedProjects.map((project) => (
+        <ProjectCard project={project} />
       ))}
     </div>
   </Container>

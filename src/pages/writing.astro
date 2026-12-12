@@ -1,7 +1,8 @@
 ---
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Typography from '@components/ui/Typography.astro';
+import Icon from '@components/ui/Icon.astro';
+import Button from '@components/ui/Button.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
 import { getPublishedPosts } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
@@ -10,27 +11,29 @@ const sortedPosts = await getPublishedPosts();
 ---
 
 <Layout
-  title={pageTitle('Software engineering notes')}
+  title={pageTitle('Writing')}
   description="Daniel Kindl on testing, debugging, logging and working with AI coding agents."
 >
-  <Container class="py-12 md:py-20">
-    <header class="mb-12">
-      <Typography variant="eyebrow">Writing</Typography>
-      <Typography variant="h1" class="mb-4">
-        Notes on Building Software
-      </Typography>
-      <Typography variant="body" class="max-w-2xl text-(--text-muted)">
+  <Container>
+    <header class="page-head">
+      <div class="eyebrow">
+        <Icon name="paper" />
+        Engineering notes
+      </div>
+      <div class="flex flex-wrap items-baseline justify-between gap-4">
+        <h1 class="title">Writing</h1>
+        <Button href="/rss.xml" variant="link">
+          <Icon name="rss" size={18} />
+          RSS feed
+        </Button>
+      </div>
+      <p class="lead">
         How I test requirements, debug production failures and review code written by AI agents.
-      </Typography>
+      </p>
     </header>
-
-    <div class="space-y-12">
-      {sortedPosts.map((post) => (
-        <WritingPostCard post={post} />
-      ))}
-      {sortedPosts.length === 0 && (
-        <p class="text-sm text-(--text-muted)">No posts published yet — check back soon.</p>
-      )}
-    </div>
+    {sortedPosts.map((post) => (
+      <WritingPostCard post={post} />
+    ))}
+    {sortedPosts.length === 0 && <p>No posts published yet.</p>}
   </Container>
 </Layout>

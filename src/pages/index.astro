@@ -1,122 +1,287 @@
 ---
-import { mailto, siteConfig } from '@lib/siteConfig';
+import { mailto } from '@lib/siteConfig';
 import { technicalProfile } from '../data/cv';
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Typography from '@components/ui/Typography.astro';
 import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
 import { getPublishedPosts, getSortedProjects } from '@lib/content';
 
-const allProjects = await getSortedProjects();
-const allPosts = await getPublishedPosts();
-const features = allProjects.slice(0, 2);
-const recentPosts = allPosts.slice(0, 2);
+const features = (await getSortedProjects()).slice(0, 2);
+const recentPosts = (await getPublishedPosts()).slice(0, 3);
 ---
 
 <Layout title="Daniel Kindl — C# and .NET Software Engineer" description={technicalProfile.summary}>
-  <div class="border-b border-(--border-color)">
-    <Container class="py-10 md:py-16">
-      <Typography variant="eyebrow">
-        {technicalProfile.name} · {technicalProfile.location}
-      </Typography>
-      <Typography variant="h1" class="mb-5 text-4xl leading-tight sm:leading-none md:text-6xl">
-        C# &amp; .NET
-        <br />
-        Software Engineer
-      </Typography>
-      <p class="mb-6 max-w-xl text-lg leading-relaxed">
-        At SPS software, I build browser interfaces with Avalonia UI and WebAssembly for systems
-        that test windings in motors, generators and transformers.
+  <div class="hill">
+    <div class="sky" aria-hidden="true">
+      <span class="beacon"></span>
+      <span class="meteor"></span>
+    </div>
+    <Container as="div" class="intro">
+      <p class="eyebrow">
+        <Icon name="signal" />
+        {technicalProfile.role} <span aria-hidden="true">/</span> {technicalProfile.location}
       </p>
-      <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
-        <Button href="/cv">View CV →</Button>
+      <h1 class="title">{technicalProfile.name}</h1>
+      <p class="pitch">
+        I build browser interfaces for industrial test systems in C# and .NET at SPS software. After
+        hours, I make Android apps and developer tools.
+      </p>
+      <div class="actions">
+        <Button href="#projects">
+          View projects <Icon name="arrow" class="rotate-90" size={18} />
+        </Button>
         <Button href={mailto} variant="link">
-          {siteConfig.email}
+          <Icon name="letter" /> Get in touch
         </Button>
       </div>
     </Container>
   </div>
 
-  <Container as="section" class="border-b border-(--border-color) py-10 md:py-12">
-    <header class="mb-8 flex flex-wrap items-center justify-between gap-2">
-      <Typography variant="h2">Selected projects</Typography>
+  <Container id="projects" class="selection">
+    <header class="section-head">
+      <h2 class="section-title">
+        <Icon name="folder" />
+        Selected projects
+      </h2>
       <Button href="/projects" variant="link">
-        All projects ({allProjects.length}) →
+        All projects <Icon name="arrow" size={18} />
       </Button>
     </header>
-
-    <div class="space-y-12">
-      {features.map((project, index) => (
-        <ProjectCard
-          project={project}
-          index={index}
-          headingLevel="h3"
-          class={`reveal ${index === 1 ? 'delay-150' : ''}`}
-        />
+    <div class="project-grid">
+      {features.map((project) => (
+        <ProjectCard project={project} headingLevel="h3" />
       ))}
     </div>
   </Container>
 
-  <Container as="section" class="py-10 md:py-12">
-    <header class="mb-8 flex flex-wrap items-center justify-between gap-2">
-      <Typography variant="h2">Latest writing</Typography>
+  <Container class="section-space">
+    <header class="section-head">
+      <h2 class="section-title">
+        <Icon name="paper" />
+        Latest writing
+      </h2>
       <Button href="/writing" variant="link">
-        All writing →
+        All writing <Icon name="arrow" size={18} />
       </Button>
     </header>
-
-    <div class="space-y-12">
-      {recentPosts.map((post, index) => (
-        <WritingPostCard
-          post={post}
-          headingLevel="h3"
-          class={`reveal ${index === 1 ? 'delay-150' : ''}`}
-        />
-      ))}
-    </div>
+    {recentPosts.map((post) => (
+      <WritingPostCard post={post} compact headingLevel="h3" />
+    ))}
   </Container>
 </Layout>
 
-<script>
-  let revealObserver: IntersectionObserver | null = null;
-
-  function initScrollReveal() {
-    // The bare call below is load-bearing: astro:page-load fires on window `load`,
-    // by which point the page has painted, so hiding there would flash the content
-    // in and straight back out. This guard stops that later run from re-hiding
-    // what has already been revealed, and from stacking a second observer.
-    if (revealObserver) return;
-
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const elements = document.querySelectorAll<HTMLElement>('.reveal');
-
-    if (prefersReducedMotion || elements.length === 0) return;
-
-    elements.forEach((el) => el.classList.add('reveal-hidden'));
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) {
-            entry.target.classList.remove('reveal-hidden');
-            observer.unobserve(entry.target);
-          }
-        }
-      },
-      { threshold: 0.15, rootMargin: '0px 0px -40px 0px' },
-    );
-
-    revealObserver = observer;
-    elements.forEach((el) => observer.observe(el));
+<style>
+  .hill {
+    --sky-fill: #f9f1dc;
+    min-height: clamp(34rem, 47vw, 44rem);
+    isolation: isolate;
+    display: grid;
+    align-items: center;
+    position: relative;
+    background: var(--sky-fill);
+    overflow: hidden;
   }
-
-  document.addEventListener('astro:before-swap', () => {
-    revealObserver?.disconnect();
-    revealObserver = null;
-  });
-
-  initScrollReveal();
-  document.addEventListener('astro:page-load', initScrollReveal);
-</script>
+  :global([data-theme='dark']) .hill {
+    --sky-fill: var(--bg-primary);
+  }
+  .sky {
+    position: absolute;
+    z-index: -1;
+    bottom: 0;
+    left: 50%;
+    height: 100%;
+    aspect-ratio: 1280/300;
+    translate: -50% 0;
+    background: url('/art/dawn.webp') center bottom / 100% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  :global([data-theme='dark']) .sky {
+    background-image: url('/art/dusk.webp');
+  }
+  .beacon {
+    position: absolute;
+    left: 68.63%;
+    top: 18.8%;
+    width: 0.55%;
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: #ff6554;
+    box-shadow: 0 0 0.45rem #ff3d47;
+    opacity: 0;
+  }
+  .meteor {
+    position: absolute;
+    left: 57%;
+    top: 15%;
+    width: 3.2%;
+    height: 2px;
+    rotate: -31deg;
+    background: linear-gradient(to right, #fff0cf, transparent);
+    opacity: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .beacon {
+      animation: blink 2.4s ease-in-out 2;
+    }
+    :global([data-theme='dark']) .meteor {
+      animation: trail 1.65s 1.2s ease-out;
+    }
+  }
+  @keyframes blink {
+    0%,
+    30%,
+    100% {
+      opacity: 0;
+    }
+    10% {
+      opacity: 0.85;
+    }
+  }
+  @keyframes trail {
+    0% {
+      transform: translateX(110%);
+    }
+    20% {
+      opacity: 0.9;
+    }
+    100% {
+      opacity: 0;
+      transform: translateX(-140%);
+    }
+  }
+  .intro {
+    padding-block: 5.7rem 7rem;
+  }
+  .eyebrow {
+    font-size: clamp(0.75rem, 1vw, 0.88rem);
+    gap: 0.72rem;
+  }
+  .eyebrow span {
+    opacity: 0.7;
+  }
+  .title {
+    font-size: clamp(3.9rem, 7.3vw, 7.05rem);
+    line-height: 1;
+    word-spacing: 0.04em;
+    letter-spacing: -0.065em;
+    margin-left: -0.055em;
+  }
+  h1::after {
+    content: '';
+    display: inline-block;
+    width: 0.125em;
+    height: 0.125em;
+    background: var(--accent);
+    margin-left: 0.07em;
+  }
+  .pitch {
+    margin: 1.28rem 0 1.85rem;
+    max-width: min(43%, 29rem);
+    font-size: clamp(1.05rem, 1.42vw, 1.28rem);
+    line-height: 1.55;
+    text-wrap: pretty;
+  }
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: clamp(1.2rem, 2.1vw, 2rem);
+    flex-wrap: wrap;
+  }
+  .actions :global(.text-link) {
+    color: var(--text-primary);
+  }
+  .selection {
+    padding-top: clamp(2rem, 4vw, 4.4rem);
+  }
+  :global([data-theme='dark']) .selection {
+    padding-top: clamp(1rem, 1.8vw, 2rem);
+  }
+  @media (min-width: 188rem) {
+    .sky {
+      width: 100%;
+      height: auto;
+    }
+  }
+  @media (max-width: 66rem) {
+    .hill {
+      min-height: 32rem;
+    }
+    .sky {
+      height: 95%;
+      mask-image: linear-gradient(transparent, black 12%);
+    }
+    .intro {
+      padding-block: 6rem 7rem;
+    }
+    .pitch {
+      max-width: 48%;
+      margin: 1rem 0 1.4rem;
+    }
+  }
+  @media (max-width: 56rem) {
+    .hill {
+      display: block;
+    }
+    .intro {
+      padding-block: 6.75rem clamp(19rem, 50vw, 24rem);
+    }
+    .title {
+      font-size: clamp(3rem, 15.2vw, 5.75rem);
+    }
+    .pitch {
+      max-width: 30rem;
+    }
+    .sky {
+      height: auto;
+      width: max(255%, 91rem);
+      left: auto;
+      right: 0;
+      translate: 25% 0;
+      mask-image: linear-gradient(transparent 4%, black 34%);
+    }
+    .beacon {
+      display: none;
+    }
+  }
+  @media (max-width: 36rem) {
+    .intro {
+      padding-block: 6.25rem min(78vw, 23.5rem);
+    }
+    .eyebrow {
+      font-size: 0.7rem;
+      gap: 0.45rem;
+      margin-bottom: 0.8rem;
+    }
+    .pitch {
+      font-size: 1.05rem;
+    }
+    .actions {
+      gap: clamp(0.65rem, 5vw, 1.4rem);
+    }
+    .actions :global(.action) {
+      padding-inline: 0.88rem;
+    }
+    .actions :global(.text-link) {
+      font-size: 0.94rem;
+    }
+    .sky {
+      width: min(390%, 119rem);
+      translate: 25% 0;
+      mask-image: linear-gradient(transparent 8%, black 33%);
+    }
+    .meteor {
+      display: none;
+    }
+  }
+  @media (max-width: 21rem) {
+    .intro {
+      padding-top: 8.25rem;
+    }
+    .title {
+      font-size: 12vw;
+    }
+  }
+</style>

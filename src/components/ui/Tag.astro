@@ -1,27 +1,41 @@
 ---
-import { focusRingStyles } from '@lib/buttonStyles';
-
 interface Props {
   label: string;
   href?: string;
 }
 const { label, href }: Props = Astro.props;
-
-const chipClasses =
-  'inline-flex min-h-[24px] items-center border bg-(--bg-primary) px-2.5 py-1 font-mono text-xs tracking-tight text-(--text-muted) uppercase select-none transition-colors';
 ---
 
 {href ? (
-  <a
-    href={href}
-    class={`group inline-flex min-h-[44px] min-w-[44px] items-center justify-center ${focusRingStyles}`}
-  >
-    <span
-      class={`${chipClasses} border-(--text-muted) underline underline-offset-2 group-hover:border-(--text-primary) group-hover:text-(--text-primary) group-active:border-(--text-primary) group-active:text-(--text-primary)`}
-    >
-      {label}
-    </span>
+  <a href={href} class="tag">
+    <span>{label}</span>
   </a>
 ) : (
-  <span class={`${chipClasses} border-(--border-color)`}>{label}</span>
+  <span class="chip">{label}</span>
 )}
+<style>
+  .tag {
+    display: inline-flex;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    align-items: center;
+    justify-content: center;
+  }
+  .tag span,
+  .chip {
+    display: inline-block;
+    padding: 0.25rem 0.55rem;
+    background: var(--surface-strong);
+    color: var(--text-muted);
+    font: 500 0.78rem/1.45 var(--font-mono);
+    border-radius: 0.3rem;
+  }
+  .tag span {
+    text-decoration: underline;
+    text-underline-offset: 0.18rem;
+  }
+  .tag:is(:hover, :active, :focus-visible) span {
+    color: var(--accent);
+    background: var(--surface);
+  }
+</style>

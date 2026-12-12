@@ -1,7 +1,6 @@
 ---
 import Tag from '@components/ui/Tag.astro';
-import Button from '@components/ui/Button.astro';
-import Typography from '@components/ui/Typography.astro';
+import Icon from '@components/ui/Icon.astro';
 import { slugify } from '@lib/slug';
 import { formatDate, toIsoDate } from '@lib/formatDate';
 import { getReadingTime } from '@lib/readingTime';
@@ -10,36 +9,105 @@ import type { CollectionEntry } from 'astro:content';
 interface Props {
   post: CollectionEntry<'writing'>;
   headingLevel?: 'h2' | 'h3';
-  class?: string;
+  compact?: boolean;
 }
-const { post, headingLevel = 'h2', class: className = '' }: Props = Astro.props;
+const { post, headingLevel: Heading = 'h2', compact = false }: Props = Astro.props;
 const readingTime = getReadingTime(post.body ?? '');
+const { title, date, summary, tags } = post.data;
 ---
 
-<article
-  data-pagefind-ignore
-  class={`border-b border-(--border-color) pb-8 last:border-0 ${className}`}
->
-  <div class="flex flex-col gap-2">
-    <p class="font-mono text-xs text-(--text-muted)">
-      <time datetime={toIsoDate(post.data.date)}>{formatDate(post.data.date)}</time> · {readingTime}{' '}
-      min read
-    </p>
-    <Typography variant="h2" as={headingLevel}>
-      {post.data.title}
-    </Typography>
-    <p class="max-w-2xl text-sm leading-relaxed text-(--text-muted)">{post.data.summary}</p>
-    {post.data.tags.length > 0 && (
-      <div class="mt-2 flex flex-wrap gap-2">
-        {post.data.tags.map((tag: string) => (
-          <Tag label={tag} href={`/writing/tags/${slugify(tag)}`} />
-        ))}
-      </div>
+<article data-pagefind-ignore>
+  <p class="byline">
+    <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
+    <span>{readingTime} min read</span>
+  </p>
+  <div>
+    <Heading class="item-title">
+      <a href={`/writing/${post.id}`}>
+        {title}
+        <Icon name="arrow" class="shrink-0" size={22} />
+      </a>
+    </Heading>
+    {!compact && (
+      <>
+        <p class="summary">{summary}</p>
+        <div class="topics">
+          {tags.map((tag: string) => (
+            <Tag label={tag} href={`/writing/tags/${slugify(tag)}`} />
+          ))}
+        </div>
+      </>
     )}
-    <div class="mt-4">
-      <Button href={`/writing/${post.id}`} variant="secondary">
-        Read post<span class="sr-only"> {post.data.title}</span> →
-      </Button>
-    </div>
   </div>
 </article>
+
+<style>
+  article {
+    border-top: 1px solid var(--border-color);
+    display: grid;
+    grid-template-columns: minmax(11rem, 21%) minmax(0, 1fr);
+    padding-block: clamp(1.6rem, 3vw, 2.5rem);
+    gap: 1rem;
+    align-items: baseline;
+  }
+  article:last-child {
+    border-bottom: 1px solid var(--border-color);
+  }
+  .byline {
+    color: var(--text-muted);
+    display: flex;
+    gap: 0.44rem;
+    flex-direction: column;
+    font: 400 0.81rem/1.55 var(--font-mono);
+  }
+  .item-title {
+    font-size: clamp(1.32rem, 2.02vw, 1.84rem);
+  }
+  .item-title a {
+    display: flex;
+    align-items: baseline;
+    gap: clamp(1rem, 6vw, 7rem);
+    justify-content: space-between;
+    transition: color 0.15s;
+  }
+  .item-title a:is(:hover, :active) {
+    color: var(--accent);
+  }
+  .item-title :global(svg) {
+    position: relative;
+    top: 0.12em;
+    color: var(--accent);
+  }
+  .summary {
+    font-size: 1.08rem;
+    line-height: 1.6;
+    color: var(--text-muted);
+    margin-top: 0.75rem;
+    max-width: 42rem;
+    text-wrap: pretty;
+  }
+  .topics {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.45rem;
+    margin-top: 0.7rem;
+  }
+  @media (max-width: 46rem) {
+    article {
+      grid-template-columns: 1fr;
+      gap: 0.7rem;
+    }
+    .byline {
+      flex-direction: row;
+      flex-wrap: wrap;
+      font-size: 0.77rem;
+    }
+    .byline span::before {
+      content: '·';
+      margin-right: 0.44rem;
+    }
+    .summary {
+      font-size: 1rem;
+    }
+  }
+</style>

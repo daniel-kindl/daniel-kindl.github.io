@@ -38,12 +38,12 @@ const { tagLabel, posts } = Astro.props;
 ---
 
 <Layout title={`${tagLabel} — Writing`} description={`Posts tagged “${tagLabel}”.`}>
-  <Container class="py-12 md:py-20">
-    <header class="mb-12">
+  <Container class="pb-6">
+    <header class="page-head">
       <Button href="/writing" variant="link" class="mb-4">
         ← Back to Writing
       </Button>
-      <Typography variant="eyebrow">Tag</Typography>
+      <Typography variant="eyebrow">Topic</Typography>
       <Typography variant="h1" class="mb-4">
         {tagLabel}
       </Typography>
@@ -53,7 +53,7 @@ const { tagLabel, posts } = Astro.props;
       </Typography>
     </header>
 
-    <div class="space-y-12">
+    <div>
       {posts.map((post) => (
         <WritingPostCard post={post} />
       ))}
