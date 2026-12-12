@@ -28,7 +28,11 @@ export const technicalProfile = {
   coreStack: ['C#', '.NET', 'Avalonia UI'],
   now: 'Industrial test systems at SPS software',
   summary: `C# and .NET software engineer in Czechia with ${years} years of experience. I build browser interfaces for industrial test systems with Avalonia UI and WebAssembly.`,
-  about: `At SPS software, I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software. Our systems test the windings in motors, generators and transformers. I started out maintaining the Delphi application. Today I use Avalonia UI and WebAssembly to run the new interface in a browser. Outside work, I build Android apps, .NET tools and workflows for AI coding agents.`,
+  about: [
+    'At SPS software, I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software. Our systems test the windings in motors, generators and transformers.',
+    'I started out maintaining the Delphi application. Today I use Avalonia UI and WebAssembly to run the new interface in a browser.',
+    'Outside work, I build Android apps, .NET tools and workflows for AI coding agents.',
+  ],
   intro: [
     `I have ${years} years of experience at SPS software. I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software.`,
     'I build the browser interface in C# and .NET with Avalonia UI and WebAssembly. I also work on backend services, databases and infrastructure as needed.',
