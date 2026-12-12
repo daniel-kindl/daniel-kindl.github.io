@@ -9,8 +9,7 @@ import { getProjectStatusLabel } from '@lib/projectStatus';
 import { getProjectTimelineLabel } from '@lib/projectTimeline';
 import { mailto, pageTitle, siteConfig } from '@lib/siteConfig';
 
-const { name, role, location, summary, intro, employer, experience, skills, agentBuilt } =
-  technicalProfile;
+const { name, role, location, intro, employer, experience, skills, agentBuilt } = technicalProfile;
 const projects = await getSortedProjects();
 
 // Printed links lose their href, so the CV spells each URL out as text.
@@ -20,7 +19,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
 
 <Layout
   title={pageTitle('C# and .NET Software Engineer CV')}
-  description={`CV of ${name}. ${summary}`}
+  description={`CV of ${name}. C# and .NET engineer in Czechia, ${technicalProfile.experienceYears} years of experience. I build browser UIs for industrial test systems with Avalonia UI and WebAssembly.`}
 >
   <Container as="div" class="cv">
     <div class="mb-9 flex flex-wrap items-center justify-between gap-3 print:hidden">
