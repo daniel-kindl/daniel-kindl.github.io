@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { extractIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
+import { draftIds, extractIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const read = (file) => readFileSync(join(dist, file), 'utf8');
+const published = (section) => {
+  const dir = join(import.meta.dirname, '..', 'src', 'content', section);
+  return readdirSync(dir).filter((f) => /\.mdx?$/.test(f)).length - draftIds(dir).length;
+};
 
 test('primary destinations and contact links are present before JavaScript loads', () => {
   for (const file of listHtmlFiles(dist)) {
@@ -48,7 +52,7 @@ test('the homepage links to its selection and features the first entries from bo
       ),
     ];
     const all = entries(read(section + '/index.html'));
-    assert.ok(all.length > 0);
+    assert.equal(all.length, published(section));
     assert.deepEqual(entries(home), all.slice(0, count));
   }
 });
@@ -68,7 +72,7 @@ test('contents links match the reading order on phones and desktops', () => {
   const entries = listHtmlFiles(dist).filter((file) =>
     /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
   );
-  assert.ok(entries.length > 0);
+  assert.equal(entries.length, published('projects') + published('writing'));
   for (const file of entries) {
     const html = read(file);
     const headings = [...html.matchAll(/<h[23]\b[^>]*\sid="([^"]+)"/g)].map(

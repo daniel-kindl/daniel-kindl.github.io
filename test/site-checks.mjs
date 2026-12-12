@@ -17,9 +17,36 @@ export function listHtmlFiles(dir, base = dir) {
 
 export function extractLinks(html) {
   const links = [];
-  const re = /\s(?:href|src)="([^"]*)"/g;
-  for (const m of html.matchAll(re)) links.push(m[1].replaceAll('&amp;', '&'));
+  const decode = (value) => value.replaceAll('&amp;', '&');
+  const attribute = /\s(href|src|srcset)=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/gi;
+  for (const m of html.matchAll(attribute)) {
+    const value = decode(m[2] ?? m[3] ?? m[4]);
+    if (m[1].toLowerCase() === 'srcset') {
+      for (const candidate of value.split(/,\s+|,$/)) {
+        const url = candidate.trim().split(/\s+/)[0];
+        if (url) links.push(url);
+      }
+    } else links.push(value);
+  }
+  for (const tag of html.matchAll(/<meta\b[^>]*>/gi)) {
+    const attrs = attributes(tag[0]);
+    const key = (attrs.property ?? attrs.name ?? '').toLowerCase();
+    if ((key === 'og:image' || key === 'twitter:image') && attrs.content) {
+      const content = decode(attrs.content);
+      links.push(
+        content.startsWith(SITE_ORIGIN + '/') ? content.slice(SITE_ORIGIN.length) : content,
+      );
+    }
+  }
   return links;
+}
+
+/** Return links that open a new tab without rel="noopener" for one page. */
+export function findUnsafeBlankLinks(pageRel, html) {
+  return [...html.matchAll(/<a\b[^>]*>/gi)]
+    .map((m) => attributes(m[0]))
+    .filter((a) => a.target?.toLowerCase() === '_blank' && !/\bnoopener\b/i.test(a.rel ?? ''))
+    .map((a) => `${pageRel}: ${a.href ?? '(no href)'} opens a new tab without rel="noopener"`);
 }
 
 export function extractIds(html) {
@@ -112,7 +139,8 @@ export function expectedCanonical(pageRel) {
 
 function attributes(tag) {
   const attrs = {};
-  for (const m of tag.matchAll(/\s([a-zA-Z-]+)="([^"]*)"/g)) attrs[m[1].toLowerCase()] = m[2];
+  for (const m of tag.matchAll(/\s([a-zA-Z-:]+)=(?:"([^"]*)"|'([^']*)'|([^\s"'>]+))/g))
+    attrs[m[1].toLowerCase()] = m[2] ?? m[3] ?? m[4];
   return attrs;
 }
 
