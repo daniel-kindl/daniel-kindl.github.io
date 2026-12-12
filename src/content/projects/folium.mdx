@@ -1,10 +1,10 @@
 ---
 title: 'Folium'
-summary: 'An offline Android library built with C# and Avalonia. Import books from Open Library, track reading progress and back up the collection locally.'
+summary: 'Track books and reading progress offline on Android. Folium stores covers separately so changing a reading status never rewrites an unchanged image.'
 demo:
   src: '../../assets/projects/folium.png'
-  alt: 'Dark library view with books grouped in a list and reading filters above it.'
-  caption: 'Each row shows reading status and shelf membership.'
+  alt: 'Seven books in the library. Dune is marked Reading and appears on the Favourites and Science fiction shelves.'
+  caption: 'Filter by reading status or shelf without duplicating a book.'
 role: 'Solo Developer'
 stack: ['C#', '.NET 10', 'Avalonia', 'Android', 'xUnit', 'GitHub Actions']
 links:
@@ -19,9 +19,7 @@ weight: 50
 
 ## Context
 
-Folium keeps a personal book library on one Android device. You add, edit, and remove books, mark
-each one as to read, reading, or finished, and group books on named shelves. A book can be on more
-than one shelf. The library needs no account and no server, and it works offline.
+Your library lives on one Android device and needs no account. You can edit books, track what you plan to read or have finished, and put one book on several shelves. Searching Open Library is optional.
 
 It is written in C# on .NET 10 with Avalonia for the UI, and it needs Android 12 (API 31) or later.
 

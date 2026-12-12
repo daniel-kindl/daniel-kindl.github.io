@@ -1,10 +1,10 @@
 ---
 title: 'Ocho'
-summary: 'An Android interval timer for EMOM and Tabata workouts. Each interval starts on an absolute schedule so a late tick won’t throw off the next round.'
+summary: 'An Android interval timer for EMOM and Tabata workouts. Each round follows the original schedule, so a late tick won’t delay the next round.'
 demo:
   src: '../../assets/projects/ocho.png'
-  alt: 'Red workout screen with 43 seconds left in round 1 of 20.'
-  caption: 'The countdown stays centered above the pause and stop controls.'
+  alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
+  caption: 'The background changes with the phase so you can check it at a glance.'
 role: 'Solo Developer'
 stack: ['Kotlin', 'Jetpack Compose', 'Hilt', 'Android', 'GitHub Actions']
 links:
@@ -21,7 +21,7 @@ import Swatch from '@components/content/Swatch.astro';
 
 ## Context
 
-Built for reliability during physical exercise: a minimal, single-purpose workout interval timer for EMOM and Tabata sessions, rather than a general-purpose fitness app with a timer bolted on. The constraint driving every design decision is that you are mid-effort and usually not looking at the screen.
+Mid-workout, you’re usually looking away from the screen. Ocho signals each change of phase with sound and vibration so you can follow the timer without watching it. AI agents wrote the Kotlin and Jetpack Compose code under my direction.
 
 The name fits the same brief. An _ocho_ is a figure-eight step in tango, and it is Spanish for _eight_, the round count of a classic Tabata.
 
@@ -31,7 +31,7 @@ Kotlin and Jetpack Compose on Material 3, with Hilt for dependency injection and
 
 ## Drift-free timing
 
-Every interval boundary is an absolute timestamp anchored to `startTime + N × intervalMillis` and recalculated on each tick, rather than a sum of `delay()` calls. A late or missed tick self-corrects instead of compounding; over a twenty-minute session that is the difference between finishing on the minute and finishing several seconds late.
+On each tick, Ocho calculates the next boundary from `startTime + N × intervalMillis`. Chaining `delay()` calls would carry each delay into the next round. Recalculating from the start time keeps a missed tick from shifting the schedule.
 
 Pause works the same way, accumulating total paused duration and subtracting it:
 
@@ -39,11 +39,11 @@ Pause works the same way, accumulating total paused duration and subtracting it:
 effectiveElapsed = now - startTime - totalPausedMs
 ```
 
-The anchoring survives any number of pauses, because nothing is ever accumulated forward.
+After a pause, the timer still uses the original start time.
 
 ## The phase color system
 
-The session screen's background is the primary information channel, not decoration. Four states, each owning one full-bleed plate:
+The background fills the screen and changes with the phase.
 
 | Phase      | Light plate                | Dark plate                 | On-plate text |
 | ---------- | -------------------------- | -------------------------- | ------------- |
@@ -52,7 +52,7 @@ The session screen's background is the primary information channel, not decorati
 | `REST`     | <Swatch color="#B0D8BE" /> | <Swatch color="#5CA47C" /> | Ink           |
 | `COMPLETE` | <Swatch color="#7C6CF0" /> | <Swatch color="#5645C4" /> | White         |
 
-Rest is a light plate deliberately, and it is the one phase that does not drop to a 700 step in dark theme. Red-500 and green-500 sit at nearly the same lightness, so under deuteranopia (roughly 8% of men, in a category that skews male) work and rest converge into two similar mid-tones and the primary information channel fails outright. Separating them by lightness as well as hue keeps them distinct with no color vision at all, and the on-plate text flips from white to ink as a second, redundant signal.
+Work and rest can look alike when red and green have similar lightness. Rest stays light even in the dark theme. The text also changes from white to ink, so the two phases remain distinct in grayscale.
 
 ```kotlin
 fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
@@ -63,7 +63,7 @@ fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
 }
 ```
 
-Phase is never carried by color alone. The plate, the uppercase label, the audio tone, and the haptic all say the same thing. Because all four signal colors are spent on phases, errors cannot be red-on-red: they render as a tinted plate inside the layout instead, and an error raised mid-session waits for the next rest interval rather than covering the running clock.
+Errors appear in a separate panel. During a workout, Ocho waits until the next rest interval to show an error so it never covers the running clock.
 
 ## Distribution outside Google Play
 
@@ -75,11 +75,11 @@ Kotlin, detekt, and Android Lint all run with warnings-as-errors, and every publ
 
 ## Trade-offs
 
-Staying off the Play Store costs discovery, and it forces every user through the "install unknown apps" prompt. What it buys is that a release reaches devices the moment CI tags it, with no review queue in between, and the in-app updater closes the loop from there.
+GitHub releases skip the store review queue. The cost is lower visibility and an extra Android permission to install apps from an unknown source.
 
 Disabling Material You gives up personalization that Android users reasonably expect. I don't think a timer that encodes meaning in color can delegate its palette to a wallpaper. Work has to be red on every device.
 
-Warnings-as-errors and mandatory KDoc make small changes cost more up front. The payoff is that the domain layer stayed dependency-free long enough to be worth testing, instead of eroding one convenient import at a time.
+Treating warnings as errors and requiring KDoc adds work even for small changes.
 
 ## Outcome
 

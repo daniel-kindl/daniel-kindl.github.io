@@ -1,6 +1,6 @@
 ---
 title: 'dkstack'
-summary: 'Versioned rules, skills, and check scripts for AI coding agents. A project points its AGENTS.md at one URL and gets compatible updates through a v1 release branch.'
+summary: 'Shared rules and checks for AI coding agents. A release branch lets projects follow compatible updates and pin a known version if a rule breaks their workflow.'
 role: 'Solo Developer'
 stack: ['Markdown', 'JavaScript', 'Node.js', 'GitHub Actions']
 links:
@@ -15,18 +15,13 @@ weight: 30
 
 ## Context
 
-dkstack keeps the rules for AI coding agents in one repository: architecture, code, tests, UI,
-commits, versions, writing, and the review workflow. It is guidance only. It runs no service and
-changes nothing in a project by itself. A project's `AGENTS.md` points at one raw URL, the agent
-starts with a triage skill, and triage picks the rules that a task needs.
+I wanted to change a rule once across projects without sending every edit straight to every repository. A project points its `AGENTS.md` at a single URL. The triage skill selects the rules for the task.
 
-The aim is to update a rule once and have every consumer get it. This site is one consumer. So are
-Folium and AxView.
+The rules cover architecture, code, tests, UI, commits, versions, writing and review. They guide the agent and make no changes on their own.
 
 ## How consumers follow versions
 
-"Update once, all repos follow" conflicts with "a breaking change must not reach every repo at
-once". The first ADR compares three ways to resolve it:
+The first architecture decision record compares three ways to distribute updates.
 
 | Option               | Update                     | Rollback                  | Cost                                        |
 | -------------------- | -------------------------- | ------------------------- | ------------------------------------------- |
