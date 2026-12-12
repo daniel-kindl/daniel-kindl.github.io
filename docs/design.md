@@ -22,41 +22,51 @@ colors:
   meteor: '#fff0cf'
 typography:
   name:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
-    fontSize: 'clamp(3rem, 15.2vw, 6rem)'
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
+    fontSize: 'clamp(2.5rem, 14.6vw, 6rem)'
     fontWeight: 700
-    lineHeight: 1
-    letterSpacing: '-0.04em'
+    lineHeight: 1.05
+    letterSpacing: '-0.03em'
   title:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
     fontSize: 'clamp(2.5rem, 5.75vw, 5.5rem)'
-    fontWeight: 700
-    lineHeight: 1.08
-    letterSpacing: '-0.04em'
+    fontWeight: 670
+    lineHeight: 1.12
+    letterSpacing: '-0.025em'
   headline:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
     fontSize: 'clamp(2.15rem, 4.5vw, 4rem)'
-    fontWeight: 700
-    lineHeight: 1.09
-    letterSpacing: '-0.04em'
+    fontWeight: 670
+    lineHeight: 1.12
+    letterSpacing: '-0.025em'
   contact:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
-    fontSize: 'clamp(1.4rem, 1rem + 3.2vw, 3.8rem)'
-    fontWeight: 700
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
+    fontSize: 'clamp(1.4rem, 0.75rem + 3.4vw, 3.8rem)'
+    fontWeight: 670
     lineHeight: 1.2
-    letterSpacing: '-0.04em'
+    letterSpacing: '-0.025em'
   section:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
     fontSize: 'clamp(1.72rem, 3vw, 2.55rem)'
-    fontWeight: 700
-    lineHeight: 1.08
-    letterSpacing: '-0.04em'
+    fontWeight: 670
+    lineHeight: 1.12
+    letterSpacing: '-0.025em'
   item:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
     fontSize: 'clamp(1.38rem, 2.12vw, 1.88rem)'
-    fontWeight: 700
-    lineHeight: 1.18
-    letterSpacing: '-0.035em'
+    fontWeight: 650
+    lineHeight: 1.2
+    letterSpacing: '-0.015em'
+  navigation:
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '1rem'
+    fontWeight: 600
+    lineHeight: 1.25
+  button:
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '1rem'
+    fontWeight: 650
+    lineHeight: 1.4
   body:
     fontFamily: 'Kindl Sans, ui-sans-serif, system-ui, sans-serif'
     fontSize: '1rem'
@@ -71,10 +81,11 @@ typography:
     fontSize: 'clamp(1.05rem, 1rem + 0.2vw, 1.18rem)'
     lineHeight: 1.75
   prose-heading:
-    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontFamily: 'Oxanium, Oxanium Fallback, ui-sans-serif, system-ui, sans-serif'
     fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)'
-    fontWeight: 700
-    lineHeight: 1.25
+    fontWeight: 650
+    lineHeight: 1.28
+    letterSpacing: '-0.025em'
   small:
     fontFamily: 'Kindl Sans, ui-sans-serif, system-ui, sans-serif'
     fontSize: '0.9rem'
@@ -116,8 +127,11 @@ initial theme. A visitor can override it with the sun or moon button.
   controls and small icons. Keep the 2px `--accent-focus` outline visible on both themes.
 - Use `--button` with dark `--button-ink` and a solid lower edge for the main action. A text
   link takes less space for secondary actions. Underline links in prose and linked tags.
-- Space Grotesk sets the name, headlines, buttons and navigation. Use sentence case. Reserve
-  JetBrains Mono for code, dates, small labels and technical details.
+- Set Daniel’s name in Oxanium at 700. The square dots over the two i’s echo the green stop
+  after the name. Use 670 for page and section titles and 650 for smaller headings.
+- Keep the default spacing in Oxanium for navigation and text links at 600 and primary buttons
+  at 650. Use sentence case. Reserve JetBrains Mono for code, dates, small labels and technical
+  details.
 - Kindl Sans sets body copy. It is a Modified Version of IBM Plex Sans 3.201 under the SIL OFL 1.1.
   The three fonts are self-hosted. See [the font licenses](../LICENSE-CONTENT.md).
 

@@ -24,10 +24,11 @@ const NOTICE_IDS = new Set([0, 7, 8, 9, 13, 14]);
 
 const fontFiles = () => readdirSync(fontsDir).filter((file) => file.endsWith('.woff2'));
 
-// Returns each @font-face block as { family, url }. Works on source CSS and on minified CSS.
+// Reads the family and sources of each @font-face block. Works on source CSS and on minified CSS.
 function fontFaces(css) {
   return [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => ({
-    family: body.match(/font-family:\s*["']?([^;"']+)["']?/)?.[1].trim(),
+    family: body.match(/font-family\s*:\s*["']?([^;"']+)["']?/)?.[1].trim(),
+    src: body.match(/src\s*:\s*([^;}]+)/)?.[1].trim(),
     url: body.match(/url\(\s*["']?([^"')]+)["']?\s*\)/)?.[1],
   }));
 }
@@ -81,13 +82,26 @@ test('global.css does not use the reserved name and sets Kindl Sans as the sans 
   assert.match(css, new RegExp(`--font-sans:\\s*'${BODY_FAMILY}',`));
 });
 
-test('each @font-face loads a file in public/fonts whose name table has the same family', () => {
+test('each hosted face matches its font file and the display fallback only uses local fonts', () => {
   const faces = fontFaces(read('src/styles/global.css'));
   assert.ok(
     faces.some((face) => face.family === BODY_FAMILY),
     `no @font-face for ${BODY_FAMILY}`,
   );
-  for (const { family, url } of faces) {
+  assert.deepEqual(
+    faces
+      .filter(({ url }) => url)
+      .map(({ url }) => url)
+      .toSorted(),
+    fontFiles()
+      .map((file) => `/fonts/${file}`)
+      .toSorted(),
+  );
+  const fallback = faces.find(({ family }) => family === 'Oxanium Fallback');
+  assert.match(fallback?.src, /^local\('[^']+'\)(?:,\s*local\('[^']+'\))*$/);
+  for (const face of faces) {
+    if (face === fallback) continue;
+    const { family, url } = face;
     assert.ok(url?.startsWith('/fonts/'), `${family}: src is not in /fonts/`);
     const path = join(root, 'public', url);
     assert.ok(existsSync(path), `${family}: ${url} does not exist`);

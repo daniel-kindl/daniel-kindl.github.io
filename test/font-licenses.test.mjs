@@ -10,16 +10,17 @@ const fontsDir = join(import.meta.dirname, '..', 'public', 'fonts');
 
 // The first line of the upstream OFL file of each family, pinned with no change.
 const UPSTREAM_COPYRIGHT = {
-  'SpaceGrotesk-OFL.txt':
-    'Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)',
+  'Oxanium-OFL.txt':
+    'Copyright 2019 The Oxanium Project Authors (https://github.com/sevmeyer/oxanium)',
   'JetBrainsMono-OFL.txt':
     'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
   'KindlSans-OFL.txt': 'Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
 };
 
 // sha256 of the OFL 1.1 body in every upstream file, from the line `SIL OPEN FONT LICENSE` to the
-// end, with CRLF changed to LF. The three upstream files have the same body.
+// end, with CRLF changed to LF. Oxanium omits one trailing space on the "embedded," line.
 const OFL_BODY_SHA256 = 'f19c674290e5dc79f02e8efe16139ab56a06a7128876f5b1579ffd0db5bc897e';
+const OXANIUM_OFL_BODY_SHA256 = '6863ff4dc820f24756b6acfb38a2c6bc19d5b8d71b17030330a6f16eb4cee348';
 
 function oflBody(text) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
@@ -29,13 +30,13 @@ function oflBody(text) {
 
 const fontFiles = () => readdirSync(fontsDir).filter((file) => file.endsWith('.woff2'));
 
-// `SpaceGrotesk-VariableFont_wght.woff2` -> `SpaceGrotesk-OFL.txt`
+// `Oxanium-VariableFont_wght.woff2` -> `Oxanium-OFL.txt`
 function licenseFileFor(fontFile) {
   return `${fontFile.replace(/\.woff2$/, '').split('-VariableFont')[0]}-OFL.txt`;
 }
 
 test('licenseFileFor maps a font file to the license file of its family', () => {
-  assert.equal(licenseFileFor('SpaceGrotesk-VariableFont_wght.woff2'), 'SpaceGrotesk-OFL.txt');
+  assert.equal(licenseFileFor('Oxanium-VariableFont_wght.woff2'), 'Oxanium-OFL.txt');
   assert.equal(licenseFileFor('Foo-VariableFont_wdth,wght.woff2'), 'Foo-OFL.txt');
   assert.equal(licenseFileFor('Bar.woff2'), 'Bar-OFL.txt');
 });
@@ -86,6 +87,7 @@ test('the OFL body of each license file is the same as the pinned upstream text'
   for (const license of new Set(fontFiles().map(licenseFileFor))) {
     const body = oflBody(readFileSync(join(fontsDir, license), 'utf8'));
     const hash = createHash('sha256').update(body).digest('hex');
-    assert.equal(hash, OFL_BODY_SHA256, `${license}: the OFL body text changed`);
+    const expected = license === 'Oxanium-OFL.txt' ? OXANIUM_OFL_BODY_SHA256 : OFL_BODY_SHA256;
+    assert.equal(hash, expected, `${license}: the OFL body text changed`);
   }
 });

@@ -167,11 +167,11 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     opacity: 0.7;
   }
   .title {
-    font-size: clamp(3rem, 15.2vw, 6rem);
-    line-height: 1;
-    word-spacing: 0.04em;
-    letter-spacing: -0.04em;
-    margin-left: -0.055em;
+    font-size: clamp(2.5rem, 14.6vw, 6rem);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    margin-left: -0.08em;
   }
   h1::after {
     content: '';
@@ -289,11 +289,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     }
     .meteor {
       display: none;
-    }
-  }
-  @media (max-width: 21rem) {
-    .title {
-      font-size: 12vw;
     }
   }
 </style>

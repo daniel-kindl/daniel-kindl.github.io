@@ -3,7 +3,7 @@
 @theme {
   --font-sans: 'Kindl Sans', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-display: 'Space Grotesk', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Oxanium', 'Oxanium Fallback', ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -109,11 +109,24 @@
   }
 
   @font-face {
-    font-family: 'Space Grotesk';
-    src: url('/fonts/SpaceGrotesk-VariableFont_wght.woff2') format('woff2');
-    font-weight: 300 700;
+    font-family: 'Oxanium';
+    src: url('/fonts/Oxanium-VariableFont_wght.woff2') format('woff2');
+    font-weight: 600 700;
     font-style: normal;
     font-display: swap;
+  }
+
+  /* Match the width of the name and navigation, then scale Oxanium's 790/210/250 metrics. */
+  @font-face {
+    font-family: 'Oxanium Fallback';
+    src:
+      local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
+      local('Roboto Bold');
+    font-weight: 600 700;
+    size-adjust: 98.5%;
+    ascent-override: 80.2%;
+    descent-override: 21.32%;
+    line-gap-override: 25.38%;
   }
 
   ::view-transition-old(root),
@@ -176,13 +189,13 @@
     max-width: 60ch;
   }
   .prose :is(h2, h3, h4, h5, h6) {
-    font: 700 1.15em/1.25 var(--font-display);
-    letter-spacing: -0.03em;
+    font: 650 1.15em/1.28 var(--font-display);
+    letter-spacing: -0.015em;
     margin: 1.7em 0 0.6em;
   }
   .prose h2 {
     font-size: clamp(1.65rem, 2.4vw, 2.1rem);
-    letter-spacing: -0.04em;
+    letter-spacing: -0.025em;
   }
   .prose h3 {
     font-size: 1.3em;
@@ -384,21 +397,21 @@
   .section-title,
   .item-title {
     font-family: var(--font-display);
-    line-height: 1.08;
-    font-weight: 700;
-    letter-spacing: -0.04em;
+    line-height: 1.12;
+    font-weight: 670;
+    letter-spacing: -0.025em;
   }
   .title {
     font-size: clamp(2.5rem, 5.75vw, 5.5rem);
   }
   .section-title {
     font-size: clamp(1.72rem, 3vw, 2.55rem);
-    letter-spacing: -0.04em;
   }
   .item-title {
     font-size: clamp(1.38rem, 2.12vw, 1.88rem);
-    letter-spacing: -0.035em;
-    line-height: 1.18;
+    font-weight: 650;
+    letter-spacing: -0.015em;
+    line-height: 1.2;
   }
   .eyebrow {
     display: flex;
@@ -413,8 +426,7 @@
   }
   .action {
     border: 1px solid transparent;
-    font: 700 1rem/1.35 var(--font-display);
-    letter-spacing: -0.015em;
+    font: 650 1rem/1.4 var(--font-display);
     border-radius: 0.42rem;
     padding: 0.77rem 1.15rem;
     color: var(--button-ink);
@@ -449,8 +461,7 @@
     align-items: center;
     gap: 0.48rem;
     color: var(--accent);
-    font: 600 1rem/1.3 var(--font-display);
-    letter-spacing: -0.015em;
+    font: 600 1rem/1.4 var(--font-display);
   }
   .text-link:is(:hover, :active) {
     text-decoration: underline;

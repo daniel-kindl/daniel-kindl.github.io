@@ -754,3 +754,20 @@ needs no work now, but Node 26 has support for one more year. Use Node 25. It is
 change to Node 27 in `.nvmrc` or in a workflow fails the test until the range and the `NODE_MAJOR`
 constant in the test change on purpose. The rest of ADR #25 (`sha_pinning_required`) holds. ADR #1
 and ADR #25 stay as written.
+
+---
+
+## 28. Oxanium for display type
+
+**Status:** Accepted, 2026-12-12 (updates the display font in #8 and #26)
+
+**Context:** The display face has to fit the pixel lettering in the DK mark, the name against
+the sky and the navigation at 1rem. The three font files share a 96 KB budget.
+
+**Decision:** Replace Space Grotesk with [Oxanium](https://github.com/google/fonts/tree/main/ofl/oxanium).
+Its square dots and clipped corners repeat details in the artwork. Keep Kindl Sans for prose
+and JetBrains Mono for code and data.
+
+**Consequences:** One 15 KB WOFF2 file covers weights 600 through 700 and Latin text including
+Czech. The preload and the local fallback in the display stack keep the name on one line while
+the font loads. Recheck the fallback metrics if the display face changes.

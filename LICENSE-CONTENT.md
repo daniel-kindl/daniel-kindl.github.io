@@ -36,7 +36,7 @@ nor CC BY 4.0 changes this. The font files and their license files are in `publi
 
 | Font file                               | License file            |
 | --------------------------------------- | ----------------------- |
-| `SpaceGrotesk-VariableFont_wght.woff2`  | `SpaceGrotesk-OFL.txt`  |
+| `Oxanium-VariableFont_wght.woff2`       | `Oxanium-OFL.txt`       |
 | `JetBrainsMono-VariableFont_wght.woff2` | `JetBrainsMono-OFL.txt` |
 | `KindlSans-VariableFont_wght.woff2`     | `KindlSans-OFL.txt`     |
 
