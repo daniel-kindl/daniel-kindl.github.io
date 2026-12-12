@@ -46,9 +46,8 @@ export default defineConfig(
     },
   },
   {
-    // Plain JavaScript has no type annotations and tsconfig does not set checkJs, so every
-    // parameter is `any` and the unsafe-* rules report noise. The non-type-aware strict
-    // rules still apply.
+    // The .mjs scripts are untyped, so type-aware rules report about 560 findings, mostly
+    // unsafe-*. Typing them is follow-up work. The non-type-aware strict rules still apply.
     files: ['**/*.mjs'],
     extends: [tseslint.configs.disableTypeChecked],
   },
