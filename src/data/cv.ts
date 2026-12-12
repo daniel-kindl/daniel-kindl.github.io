@@ -28,16 +28,17 @@ export const technicalProfile = {
   coreStack: ['C#', '.NET', 'Avalonia UI'],
   now: 'Industrial test systems at SPS software',
   summary: `C# and .NET software engineer in Czechia with ${years} years of experience. I build browser interfaces for industrial test systems with Avalonia UI and WebAssembly.`,
-  about: `At SPS software, I’m responsible for the entire frontend of our next generation of industrial test systems. Our systems test the windings in motors, generators and transformers. I started out maintaining the Delphi application. Today I use Avalonia UI and WebAssembly to run the new interface in a browser. Outside work, I build Android apps, .NET tools and workflows for AI coding agents.`,
+  about: `At SPS software, I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software. Our systems test the windings in motors, generators and transformers. I started out maintaining the Delphi application. Today I use Avalonia UI and WebAssembly to run the new interface in a browser. Outside work, I build Android apps, .NET tools and workflows for AI coding agents.`,
   intro: [
-    `I have ${years} years of experience at SPS software. I’m responsible for the frontend and user experience of our next generation of industrial test software.`,
+    `I have ${years} years of experience at SPS software. I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software.`,
     'I build the browser interface in C# and .NET with Avalonia UI and WebAssembly. I also work on backend services, databases and infrastructure as needed.',
+    'I care about clear architecture and code the next person can follow. I also care about finishing. A problem is only solved when the software ships.',
   ],
   employer: {
     name: 'SPS software s.r.o.',
     location: 'Chomutov',
     context:
-      'We build software for SPS electronic systems that test windings in motors, generators and transformers. It automates test runs, displays live waveforms and reports results.',
+      'SPS software is part of SPS electronic, a German maker of electrical test equipment since 1980. We build software to test windings in motors, generators and transformers. It handles test programmes, automated test runs, live waveform analysis, results databases and reports.',
   },
   experience: [
     {
