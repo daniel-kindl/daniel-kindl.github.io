@@ -1,7 +1,6 @@
 ---
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
 import { getSortedProjects } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
@@ -15,14 +14,10 @@ const sortedProjects = await getSortedProjects();
 >
   <Container>
     <header class="page-head">
-      <p class="eyebrow">
-        <Icon name="folder" />
-        Case studies
-      </p>
       <h1 class="title">Projects</h1>
       <p class="lead">
-        How I keep a workout timer on schedule, protect a book library during interrupted saves and
-        preview an Avalonia view across two runtime versions.
+        Case studies on how I keep a workout timer on schedule, protect a book library during
+        interrupted saves and preview an Avalonia view across two runtime versions.
       </p>
     </header>
     <div class="project-grid">

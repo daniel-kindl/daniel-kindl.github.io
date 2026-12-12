@@ -182,7 +182,7 @@
   }
   .prose h2 {
     font-size: clamp(1.65rem, 2.4vw, 2.1rem);
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
   }
   .prose h3 {
     font-size: 1.3em;
@@ -368,6 +368,13 @@
   }
 }
 
+@media (scripting: none) {
+  #theme-toggle,
+  [data-print] {
+    display: none;
+  }
+}
+
 @layer components {
   .wrap {
     width: min(84%, 72rem);
@@ -379,14 +386,14 @@
     font-family: var(--font-display);
     line-height: 1.08;
     font-weight: 700;
-    letter-spacing: -0.055em;
+    letter-spacing: -0.04em;
   }
   .title {
     font-size: clamp(2.5rem, 5.75vw, 5.5rem);
   }
   .section-title {
     font-size: clamp(1.72rem, 3vw, 2.55rem);
-    letter-spacing: -0.045em;
+    letter-spacing: -0.04em;
   }
   .item-title {
     font-size: clamp(1.38rem, 2.12vw, 1.88rem);
@@ -427,16 +434,6 @@
   .action:active {
     transform: translateY(2px);
     box-shadow: 0 1px 0 var(--button-shadow);
-  }
-  .outline-action {
-    color: var(--text-primary);
-    background: transparent;
-    border-color: var(--border-interactive);
-    box-shadow: none;
-  }
-  .outline-action:is(:hover, :active) {
-    background: var(--surface-strong);
-    box-shadow: none;
   }
   .text-link {
     display: inline-flex;
