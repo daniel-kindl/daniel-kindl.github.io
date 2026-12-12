@@ -1,11 +1,15 @@
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { extractIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
+import { draftIds, extractIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const read = (file) => readFileSync(join(dist, file), 'utf8');
+const published = (section) => {
+  const dir = join(import.meta.dirname, '..', 'src', 'content', section);
+  return readdirSync(dir).filter((f) => /\.mdx?$/.test(f)).length - draftIds(dir).length;
+};
 
 test('primary destinations and contact links are present before JavaScript loads', () => {
   for (const file of listHtmlFiles(dist)) {
@@ -19,6 +23,17 @@ test('primary destinations and contact links are present before JavaScript loads
       assert.ok(footer.includes(path), file + ' footer is missing ' + path);
     }
   }
+});
+
+test('primary links can wrap and the home header stays in the document flow', () => {
+  const home = read('index.html');
+  const styles = extractLinks(home)
+    .filter((link) => link.endsWith('.css'))
+    .map(read)
+    .join('\n');
+  const css = (home + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+  assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
+  assert.ok(/\.mast\.home\s*\{[^}]*position:\s*relative/.test(css), 'home header is out of flow');
 });
 
 test('the homepage links to its selection and features the first entries from both indexes', () => {
@@ -37,8 +52,34 @@ test('the homepage links to its selection and features the first entries from bo
       ),
     ];
     const all = entries(read(section + '/index.html'));
-    assert.ok(all.length > 0);
+    assert.equal(all.length, published(section));
     assert.deepEqual(entries(home), all.slice(0, count));
+  }
+});
+
+test('writing rows link to the post once and keep tag links separate', () => {
+  const rows = read('writing/index.html').match(/<article\b.*?<\/article>/gs) ?? [];
+  assert.ok(
+    rows.some((row) => row.includes('href="/writing/tags/')),
+    'missing tag links',
+  );
+  for (const row of rows) {
+    const [post, ...tags] = extractLinks(row);
+    assert.match(post, /^\/writing\/[^/]+$/);
+    for (const tag of tags) assert.ok(tag.startsWith('/writing/tags/'), tag);
+    assert.doesNotMatch(row, /<a\b[^>]*>(?:(?!<\/a>).)*<a\b/s);
+  }
+});
+
+test('code blocks and table wrappers are keyboard focusable', () => {
+  for (const file of listHtmlFiles(dist)) {
+    const html = read(file);
+    for (const [pre] of html.matchAll(/<pre\b[^>]*>/g)) {
+      assert.match(pre, /\btabindex="0"/, file);
+    }
+    const tables = html.match(/<table\b/g) ?? [];
+    const wrappers = html.match(/<div\b[^>]*\btabindex="0"[^>]*>\s*<table\b/g) ?? [];
+    assert.equal(wrappers.length, tables.length, file);
   }
 });
 
@@ -57,7 +98,7 @@ test('contents links match the reading order on phones and desktops', () => {
   const entries = listHtmlFiles(dist).filter((file) =>
     /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
   );
-  assert.ok(entries.length > 0);
+  assert.equal(entries.length, published('projects') + published('writing'));
   for (const file of entries) {
     const html = read(file);
     const headings = [...html.matchAll(/<h[23]\b[^>]*\sid="([^"]+)"/g)].map(
