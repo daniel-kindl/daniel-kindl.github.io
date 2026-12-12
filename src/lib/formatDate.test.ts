@@ -14,25 +14,25 @@ after(() => {
  * Frontmatter dates parse as UTC midnight, so formatting them in the viewer's
  * zone renders the previous day for anyone west of Greenwich.
  */
-test('renders the UTC calendar day west of Greenwich', () => {
+await test('renders the UTC calendar day west of Greenwich', () => {
   process.env.TZ = 'America/New_York';
 
   assert.equal(formatDate(new Date('2026-01-01T00:00:00Z')), 'January 1, 2026');
 });
 
-test('renders the same calendar day east of Greenwich', () => {
+await test('renders the same calendar day east of Greenwich', () => {
   process.env.TZ = 'Asia/Tokyo';
 
   assert.equal(formatDate(new Date('2026-01-01T00:00:00Z')), 'January 1, 2026');
 });
 
-test('formats as long-form US English', () => {
+await test('formats as long-form US English', () => {
   process.env.TZ = 'UTC';
 
   assert.equal(formatDate(new Date('2026-07-18T00:00:00Z')), 'July 18, 2026');
 });
 
-test('emits the same calendar day as an ISO date, in any zone', () => {
+await test('emits the same calendar day as an ISO date, in any zone', () => {
   const date = new Date('2026-01-01T00:00:00Z');
 
   process.env.TZ = 'America/New_York';

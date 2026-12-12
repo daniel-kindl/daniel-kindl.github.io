@@ -61,12 +61,13 @@ logs, and `npx astro dev stop` stops it.
 `./eng/verify.sh` runs these steps and stops at the first failure:
 
 1. `npm ci`, in CI or when `node_modules` is missing.
-2. ESLint with no warnings allowed.
-3. The Prettier check.
-4. `astro check`. A warning or a hint fails the step.
-5. The unit tests in `src/lib/*.test.ts`.
-6. The production build. A build warning fails the step.
-7. The checks in `test/*.test.mjs` against `dist/`.
+2. `astro sync`, which generates the types that the type-aware lint needs.
+3. ESLint with no warnings allowed.
+4. The Prettier check.
+5. `astro check`. A warning or a hint fails the step.
+6. The unit tests in `src/lib/*.test.ts`.
+7. The production build. A build warning fails the step.
+8. The checks in `test/*.test.mjs` against `dist/`.
 
 Run it before you open a pull request. CI runs the same script. No coverage gate exists.
 

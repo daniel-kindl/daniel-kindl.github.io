@@ -11,7 +11,7 @@ const heading = (depth: number, text: string): MarkdownHeading => ({
   slug: text.toLowerCase(),
 });
 
-test('keeps only h2 and h3', () => {
+await test('keeps only h2 and h3', () => {
   const headings = [
     heading(1, 'Title'),
     heading(2, 'Section'),
@@ -25,7 +25,7 @@ test('keeps only h2 and h3', () => {
   );
 });
 
-test('preserves document order', () => {
+await test('preserves document order', () => {
   const headings = [heading(3, 'First'), heading(2, 'Second'), heading(3, 'Third')];
 
   assert.deepEqual(
@@ -34,7 +34,7 @@ test('preserves document order', () => {
   );
 });
 
-test('suppresses a rail with fewer than two entries', () => {
+await test('suppresses a rail with fewer than two entries', () => {
   assert.equal(hasToc([]), false);
   assert.equal(hasToc([heading(2, 'Only')]), false);
   assert.equal(hasToc([heading(2, 'One'), heading(3, 'Two')]), true);

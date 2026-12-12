@@ -5,7 +5,7 @@ import { getYearsOfExperience } from './experience.ts';
 
 const MS_PER_YEAR = 1000 * 60 * 60 * 24 * 365.25;
 
-test('counts only whole elapsed years', () => {
+await test('counts only whole elapsed years', () => {
   const justUnderTwo = new Date(Date.now() - MS_PER_YEAR * 2 + 60_000);
   const justOverTwo = new Date(Date.now() - MS_PER_YEAR * 2 - 60_000);
 
@@ -13,6 +13,6 @@ test('counts only whole elapsed years', () => {
   assert.equal(getYearsOfExperience(justOverTwo), 2);
 });
 
-test('reports zero before the first year completes', () => {
+await test('reports zero before the first year completes', () => {
   assert.equal(getYearsOfExperience(new Date(Date.now() - 60_000)), 0);
 });

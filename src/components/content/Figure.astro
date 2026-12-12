@@ -59,7 +59,7 @@ if ((src || Diagram) && !alt?.trim()) {
   {src && (
     <Image
       src={src}
-      alt={alt!}
+      alt={alt ?? ''}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       class={srcDark ? 'figure-light' : undefined}
@@ -68,7 +68,7 @@ if ((src || Diagram) && !alt?.trim()) {
   {srcDark && (
     <Image
       src={srcDark}
-      alt={alt!}
+      alt={alt ?? ''}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       class="figure-dark"
