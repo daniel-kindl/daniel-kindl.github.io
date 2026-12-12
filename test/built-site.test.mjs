@@ -90,14 +90,15 @@ test('meta descriptions are 50 to 160 characters, except case studies and posts'
   const problems = [];
   let checked = 0;
   for (const rel of listHtmlFiles(dist)) {
-    if (rel.startsWith('projects/') || /^writing\/(?!tags\/)[^/]+\//.test(rel)) continue;
+    if (/^projects\/[^/]+\//.test(rel) || /^writing\/(?!tags\/)[^/]+\//.test(rel)) continue;
     const match = readFileSync(join(dist, rel), 'utf8').match(
       /<meta\s+name="description"\s+content="([^"]*)"/,
     );
-    const description = (match?.[1] ?? '')
-      .replaceAll('&amp;', '&')
-      .replaceAll('&quot;', '"')
-      .replaceAll('&#39;', "'");
+    const entities = { amp: '&', quot: '"', '#39': "'" };
+    const description = (match?.[1] ?? '').replace(
+      /&(amp|quot|#39);/g,
+      (_, name) => entities[name],
+    );
     const length = [...description].length;
     checked += 1;
     if (length < 50 || length > 160) problems.push(`${rel}: ${length} characters`);
