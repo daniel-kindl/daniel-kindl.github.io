@@ -1,6 +1,6 @@
 ---
 title: 'AxView'
-summary: 'Preview AXAML as you edit it. AxView loads the same Avalonia 11 or 12 assemblies as your app and can render PNG snapshots in CI.'
+summary: 'Live preview of one Avalonia AXAML file on the runtime and Avalonia version of your own app, with a control gallery and a PNG snapshot mode for scripts and CI.'
 role: 'Solo Developer'
 stack: ['C#', '.NET 10', 'Avalonia', 'xUnit', 'GitHub Actions']
 links:
@@ -14,7 +14,7 @@ weight: 40
 
 ## Context
 
-Save an AXAML file and AxView reloads the preview. If the file fails to load, you can still see the last good preview alongside the error.
+Save an AXAML file and AxView reloads the preview. It runs on the runtime of your app and uses the same assemblies the app ships with, whether you use Avalonia 11 or 12. If the file fails to load, you can still see the last good preview alongside the error.
 
 Editing C# triggers a rebuild and restarts the preview. Changes to `App.axaml`, `StyleInclude` and `ResourceInclude` files also refresh the view.
 

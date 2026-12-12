@@ -15,13 +15,13 @@ weight: 30
 
 ## Context
 
-I wanted to change a rule once across projects without sending every edit straight to every repository. A project points its `AGENTS.md` at a single URL. The triage skill selects the rules for the task.
+I wanted to update a rule once and have every project follow it. This site, Folium and AxView all use dkstack. Each project points its `AGENTS.md` at a single URL. The triage skill selects the rules for the task.
 
-The rules cover architecture, code, tests, UI, commits, versions, writing and review. They guide the agent and make no changes on their own.
+dkstack covers architecture, code, tests, UI, commits, versions, writing and review. It is guidance only. It runs no service and changes nothing in a project by itself.
 
 ## How consumers follow versions
 
-The first architecture decision record compares three ways to distribute updates.
+I want every repository to pick up compatible updates automatically, but a breaking change must never reach every repository at once. The first architecture decision record compares three ways to resolve that conflict.
 
 | Option               | Update                     | Rollback                  | Cost                                        |
 | -------------------- | -------------------------- | ------------------------- | ------------------------------------------- |
