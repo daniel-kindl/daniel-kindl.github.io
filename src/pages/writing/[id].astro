@@ -49,8 +49,8 @@ const jsonLd = blogPostingJsonLd({
   <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
   <Container as="article" class="entry" data-pagefind-body>
     <header class="entry-head">
-      <div class="entry-meta">
-        <Button href="/writing" variant="link" data-pagefind-ignore>
+      <div class="entry-meta" data-pagefind-ignore>
+        <Button href="/writing" variant="link">
           <Icon name="arrow" class="rotate-180" size={18} /> Writing
         </Button>
         <span>
@@ -66,7 +66,11 @@ const jsonLd = blogPostingJsonLd({
       </div>
       <h1 class="title">{post.data.title}</h1>
       {post.data.tags.length > 0 && (
-        <div class="mt-5 flex flex-wrap gap-x-2">
+        <div
+          class="mt-5 flex flex-wrap gap-x-2"
+          data-pagefind-ignore
+          data-pagefind-meta={`tags:${post.data.tags.join(' ')}`}
+        >
           {post.data.tags.map((tag: string) => (
             <Tag label={tag} href={`/writing/tags/${slugify(tag)}`} />
           ))}

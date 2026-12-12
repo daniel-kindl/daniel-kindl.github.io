@@ -75,7 +75,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
 
 <style>
   .hill {
-    --sky-fill: #f9f1dc;
     min-height: clamp(34rem, 47vw, 44rem);
     isolation: isolate;
     display: grid;
@@ -83,9 +82,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     position: relative;
     background: var(--sky-fill);
     overflow: hidden;
-  }
-  :global([data-theme='dark']) .hill {
-    --sky-fill: var(--bg-primary);
   }
   .sky {
     position: absolute;
@@ -244,7 +240,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       display: block;
     }
     .intro {
-      padding-block: 6.75rem clamp(19rem, 50vw, 24rem);
+      padding-block: 2.25rem clamp(19rem, 50vw, 24rem);
     }
     .pitch {
       max-width: 30rem;
@@ -263,7 +259,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
   }
   @media (max-width: 36rem) {
     .intro {
-      padding-block: 8.25rem min(78vw, 23.5rem);
+      padding-block: 2.3rem min(78vw, 23.5rem);
     }
     .role {
       font-size: 1rem;

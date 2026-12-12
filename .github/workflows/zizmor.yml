@@ -1,0 +1,27 @@
+name: Workflow Lint
+
+on:
+  pull_request:
+    branches: [master]
+
+permissions: {}
+
+concurrency:
+  group: zizmor-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  zizmor:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The repository allows only GitHub-owned actions, so run zizmor from PyPI.
+      - name: Run zizmor
+        run: pipx run --spec zizmor==1.33.1 zizmor --offline --format=github .github
