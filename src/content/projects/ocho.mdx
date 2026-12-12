@@ -1,6 +1,6 @@
 ---
 title: 'Ocho'
-summary: 'An Android interval timer for EMOM and Tabata workouts. Each round follows the original schedule, so a late tick won’t delay the next round.'
+summary: 'An Android interval timer for EMOM, Tabata, AMRAP and custom workouts. Each round follows the original schedule, so a late tick won’t delay the next round.'
 demo:
   src: '../../assets/projects/ocho.png'
   alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
@@ -23,7 +23,7 @@ import Swatch from '@components/content/Swatch.astro';
 
 Mid-workout, you’re usually looking away from the screen. I wanted a timer you could follow by sound and vibration alone.
 
-The name fits the same brief. An _ocho_ is a figure-eight step in tango, and it is Spanish for _eight_, the round count of a classic Tabata.
+Ocho times EMOM, Tabata, AMRAP and custom intervals. The name fits the same brief. An _ocho_ is a figure-eight step in tango, and it is Spanish for _eight_, the round count of a classic Tabata.
 
 ## Architecture
 
@@ -69,9 +69,11 @@ Phase is never carried by color alone. The plate, the uppercase label, the audio
 
 All four signal colors are already in use. A red error during work would be red on red, so errors get a separate tinted plate inside the layout. A mid-session error waits for the next rest interval so it never covers the running clock.
 
-## Distribution outside Google Play
+## Distribution: GitHub and Google Play
 
-An in-app checker queries the GitHub Releases API and installs through `DownloadManager` and `PackageInstaller`, so the app updates itself without a store. Stable and dev channels ship as separate `applicationId`s with separate data, so a dev build installs alongside the stable one and neither offers the other's updates. Dev prereleases are cut on every push to `dev`, stable builds on every tag off `main`.
+Ocho ships in two flavors, `github` and `play`, from one code base. The `play` flavor is updated by Google Play and has no updater. The `github` flavor keeps an in-app checker that queries the GitHub Releases API and installs through `DownloadManager` and `PackageInstaller`, so it updates itself without a store.
+
+Stable and dev channels ship as separate `applicationId`s with separate data, so a dev build installs alongside the stable one and neither offers the other's updates. Dev prereleases are cut on every push to `dev`, stable builds on every tag off `main`.
 
 ## Build discipline
 
@@ -79,7 +81,7 @@ Kotlin, detekt, and Android Lint all run with warnings-as-errors, and every publ
 
 ## Trade-offs
 
-Staying off the Play Store costs discovery, and it forces every user through the "install unknown apps" prompt. What it buys is that a release reaches devices the moment CI tags it, with no review queue in between, and the in-app updater closes the loop from there.
+The GitHub channel costs discovery and forces every user through the "install unknown apps" prompt. What it buys is that a release reaches devices the moment CI tags it, with no review queue in between, and the in-app updater closes the loop from there. The Play flavor covers users who want the store, at the price of a second build to keep working.
 
 Disabling Material You gives up personalization that Android users reasonably expect. I don't think a timer that encodes meaning in color can delegate its palette to a wallpaper. Work has to be red on every device.
 
@@ -87,4 +89,4 @@ Warnings-as-errors and mandatory KDoc make small changes cost more up front. The
 
 ## Outcome
 
-Nine tagged releases so far, from `v1.0.0` through `v3.0.0`. That last one carried the rebrand from DK Timer to Ocho, a documented design system, and GPL-3.0 licensing with a dual-licensing provision. I still actively develop and maintain it.
+Eleven releases under the Ocho name, from `v3.0.0` on 2026-08-01 to `v3.7.1` on 2026-09-11. `v3.0.0` carried the rebrand from DK Timer to Ocho, a documented design system, and GPL-3.0 licensing with a dual-licensing provision. Later releases added AMRAP and Custom Timer modes, a timer that survives a locked screen, and the Play flavor. Development has slowed to dependency updates since September, so I maintain it rather than extend it.

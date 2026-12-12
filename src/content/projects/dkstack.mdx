@@ -1,6 +1,6 @@
 ---
 title: 'dkstack'
-summary: 'Shared rules and checks for AI coding agents. A release branch lets projects follow compatible updates and pin a known version if a rule breaks their workflow.'
+summary: 'A set of 18 skills that guide AI coding agents through design, build, review and docs. Install them with one command, update them, or pin a known version.'
 role: 'Solo Developer'
 stack: ['Markdown', 'JavaScript', 'Node.js', 'GitHub Actions']
 links:
@@ -15,13 +15,19 @@ weight: 30
 
 ## Context
 
-I wanted to update a rule once and have every project follow it. This site, Folium and AxView all use dkstack. Each project points its `AGENTS.md` at a single URL. The triage skill selects the rules for the task.
+I wanted to write a rule once and have every project follow it. This site, Folium and AxView all use dkstack. dkstack is a set of skills for AI coding agents: grill an idea, write a spec, plan, build, review, update the docs, and open a pull request. The `dk` skill picks the skills for a request, and `dk-deliver` takes a change from the request to a reviewed pull request.
 
-dkstack covers architecture, code, tests, UI, commits, versions, writing and review. It is guidance only. It runs no service and changes nothing in a project by itself.
+It is guidance only. It runs no service and changes nothing in a project by itself.
+
+## From one rule file to installable skills
+
+The first versions were one large set of rules that each project pointed to by URL. That grew to 29 skills by `v1.6.0`. In `v2.0.0` I cut it to ten installable skills and removed 31, because an agent that loads many rules follows each one less well. `v3.0.0` set a catalog of 17 skills, and `v3.2.0` added `dk-deliver` and replaced `dk-plain` with `dk-write`, which makes 18.
+
+Each project now installs the skills with `npx skills add daniel-kindl/dkstack` and updates them with `npx skills update`. The `dk-init` skill sets up a project and checks the setup.
 
 ## How consumers follow versions
 
-I want every repository to pick up compatible updates automatically, but a breaking change must never reach every repository at once. The first architecture decision record compares three ways to resolve that conflict.
+I want every repository to pick up compatible updates, but a breaking change must never reach every repository at once. The first architecture decision record compared three ways to resolve that conflict.
 
 | Option               | Update                     | Rollback                  | Cost                                        |
 | -------------------- | -------------------------- | ------------------------- | ------------------------------------------- |
@@ -29,46 +35,35 @@ I want every repository to pick up compatible updates automatically, but a break
 | Pin a `vX.Y.Z` tag   | One edit in each consumer  | Each consumer, by itself  | Consumers drift to old versions             |
 | Follow a `v1` branch | Nothing, for MINOR / PATCH | Pin the last good tag     | One more release step and one more ruleset  |
 
-I chose the `v1` branch. Each compatible release moves `v1` forward with a fast-forward push, and
-each release also gets a fixed `vX.Y.Z` tag. A breaking release starts `v2`. A moving `v1` tag was
-rejected, because moving a tag needs a force-push, and the project never force-pushes.
+I chose the `v1` branch, with a fixed `vX.Y.Z` tag for each release. A moving `v1` tag was rejected, because moving a tag needs a force-push, and the project never force-pushes. A merge to `main` reaches nobody until a release.
 
-This also separates merging from releasing. A merge to `main` reaches nobody until a release moves
-`v1`.
+The skill-based install changed this. A release is now a version tag that `npx skills` installs and updates, and you can pin one with the tag URL. The `v1` branch is frozen at the last `v1` rules, so projects that still follow it do not break. The first ADR is superseded by a later one. There is no `v2` branch.
 
 ## Breaking changes for documents
 
-SemVer for a set of documents needs its own definitions. In dkstack, MAJOR means a removed or renamed
-skill, page, or linked anchor, or a new hard limit. MINOR means a new skill, page, or duty. PATCH
-means a wording change only. A release that needs a consumer to act has a "Consumer action:" line in
-the changelog.
+SemVer for a set of documents needs its own definitions. In dkstack, MAJOR means a removed or renamed skill, page, or linked anchor, or a new hard limit. MINOR means a new skill, page, or duty. PATCH means a wording change only. A release that needs a consumer to act has a "Consumer action:" line in the changelog.
+
+I use MAJOR often because of these rules. `v2.0.0` removed 31 skills. `v3.0.0` replaced `dk-setup` with `dk-init` and changed the review outcome to APPROVE or REQUEST CHANGES, with the status INCOMPLETE. `v3.2.0` removed `dk-plain`.
 
 ## Checks
 
 The `validate` workflow runs on every pull request and every push to `main`. It checks:
 
 - Conventional Commits titles.
-- The folder and frontmatter of each skill.
+- The folder and frontmatter of each skill, and the catalog.
 - That relative links and links into the repository resolve, including anchors.
-- That workflows pin their actions and set permissions.
-- The changelog entry for the version in `package.json`.
-- The format of the maps, the glossary, and new ADRs.
+- That workflows pin their actions and pass actionlint and shellcheck.
+- That dependencies pass `pip-audit`.
+- The writing rules: no dash, no long step, no long sentence and no semicolon in the Markdown.
 
-The unit tests for the check scripts must cover at least 95% of the lines and 90% of the branches.
-The rules are written in ASD-STE100 Simplified Technical English. A writing check warns about long
-sentences and long steps.
+The unit tests for the check scripts must cover at least 95% of the lines and 90% of the branches. The rules are written in ASD-STE100 Simplified Technical English, and `dk-write` applies a strict profile when a project asks for it.
 
 ## Trade-offs
 
-The `v1` branch works only if version numbers are correct. A breaking change released as MINOR
-reaches every consumer at once. Twice, the owner decided to ship breaking changes on `v1` on purpose,
-and each decision is recorded as a dated amendment to the ADR.
+Semantic versions for documents depend on honest labels. A breaking change released as MINOR reaches every follower at once. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal is a MAJOR release with a consumer action.
 
-A release is one workflow run, and no agent can start it, tag a version, or move `v1`. Only I start
-the run, and its write job waits for my approval in a protected environment after I read the planned
-version.
+A release is one workflow run, and no agent can start it, tag a version, or publish it. Only I start the run, and its write job waits for my approval in a protected environment.
 
 ## Outcome
 
-Eleven releases from `v1.0.0` on 2026-10-28 to `v1.6.0` on 2026-11-21. The repository has 29
-skills, from `triage` and `start-issue` to `code-review` and `release`. dkstack is MIT-licensed.
+Eleven GitHub releases from `v1.3.1` on 2026-11-11 to `v3.2.0` on 2026-12-11, and tags back to `v1.0.0`. The catalog has 18 skills, from `dk-grill` and `dk-build` to `dk-review` and `dk-deliver`. dkstack is MIT-licensed.
