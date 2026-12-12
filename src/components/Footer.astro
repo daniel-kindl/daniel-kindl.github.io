@@ -78,13 +78,13 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     width: clamp(13rem, 23vw, 19rem);
     aspect-ratio: 144/70;
     image-rendering: pixelated;
-    /* Four frames side by side: resting, blink, tail right, tail left. */
-    background: url('/art/mail-cat.webp') 0 0 / 400% 100% no-repeat;
+    /* Seven frames side by side: rest, blink, glance, tail right 1 and 2, tail left 1 and 2. */
+    background: url('/art/mail-cat.webp') 0 0 / 700% 100% no-repeat;
   }
-  /* The cat blinks and flicks its tail while the footer is on screen. */
+  /* While the footer is on screen the cat sweeps its tail, glances at the mailbox and blinks. */
   @media (prefers-reduced-motion: no-preference) {
     .mail.awake {
-      animation: cat 6s steps(1, end) infinite;
+      animation: cat 5s steps(1, end) infinite;
     }
   }
   @keyframes cat {
@@ -92,25 +92,61 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     100% {
       background-position-x: 0%;
     }
-    40% {
-      background-position-x: 33.333%;
+    8% {
+      background-position-x: 50%;
     }
-    43% {
+    11% {
+      background-position-x: 66.667%;
+    }
+    14% {
+      background-position-x: 50%;
+    }
+    17% {
       background-position-x: 0%;
     }
-    70% {
-      background-position-x: 66.667%;
+    20% {
+      background-position-x: 83.333%;
     }
-    74% {
+    23% {
       background-position-x: 100%;
     }
-    78% {
+    26% {
+      background-position-x: 83.333%;
+    }
+    29% {
+      background-position-x: 50%;
+    }
+    32% {
       background-position-x: 66.667%;
     }
-    82% {
-      background-position-x: 100%;
+    35% {
+      background-position-x: 50%;
     }
-    86% {
+    38% {
+      background-position-x: 0%;
+    }
+    52% {
+      background-position-x: 33.333%;
+    }
+    68% {
+      background-position-x: 0%;
+    }
+    72% {
+      background-position-x: 16.667%;
+    }
+    75% {
+      background-position-x: 0%;
+    }
+    84% {
+      background-position-x: 50%;
+    }
+    87% {
+      background-position-x: 66.667%;
+    }
+    90% {
+      background-position-x: 50%;
+    }
+    93% {
       background-position-x: 0%;
     }
   }
