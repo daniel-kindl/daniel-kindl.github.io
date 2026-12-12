@@ -37,7 +37,7 @@ typography:
     letterSpacing: '-0.025em'
   meta:
     fontFamily: 'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
-    fontSize: '0.625rem'
+    fontSize: '0.75rem'
     fontWeight: 400
     lineHeight: 1.4
     letterSpacing: '-0.025em'
@@ -159,21 +159,21 @@ Version of IBM Plex Sans 3.201 under the SIL OFL 1.1. See
 
 ### Hierarchy
 
-| Level         | Weight | Size                                                      | Use                                                                                                  |
-| :------------ | :----- | :-------------------------------------------------------- | :--------------------------------------------------------------------------------------------------- |
-| Hero H1       | 700    | `text-4xl` to `text-6xl`                                  | The home page headline only.                                                                         |
-| H1            | 700    | `text-3xl` to `text-4xl`, tight leading                   | Page titles.                                                                                         |
-| H2            | 700    | `text-xl` to `text-2xl`                                   | Section headings.                                                                                    |
-| H3            | 700    | `text-base` to `text-lg`. `0.875rem` on a timeline event. | Card and subsection headings.                                                                        |
-| H4 to H6      | 700    | `0.875rem`, tight tracking                                | A rare nested heading in a post.                                                                     |
-| Body          | 400    | `1rem`, line height 1.625                                 | Paragraph text. Long text uses `leading-relaxed`.                                                    |
-| Eyebrow       | 400    | `0.75rem`, `tracking-wider`, uppercase, graphite          | The small label above a section or a card, for example "Selected Work".                              |
-| Mono and meta | 400    | `0.75rem` or `0.625rem`, `tracking-tight`                 | Buttons at `0.75rem`. Tags, dates and rail entries at `0.625rem`. Timeline dates use `tabular-nums`. |
+| Level         | Weight | Size                                                      | Use                                                                       |
+| :------------ | :----- | :-------------------------------------------------------- | :------------------------------------------------------------------------ |
+| Hero H1       | 700    | `text-4xl` to `text-6xl`                                  | The home page headline only.                                              |
+| H1            | 700    | `text-3xl` to `text-4xl`, tight leading                   | Page titles.                                                              |
+| H2            | 700    | `text-xl` to `text-2xl`                                   | Section headings.                                                         |
+| H3            | 700    | `text-base` to `text-lg`. `0.875rem` on a timeline event. | Card and subsection headings.                                             |
+| H4 to H6      | 700    | `0.875rem`, tight tracking                                | A rare nested heading in a post.                                          |
+| Body          | 400    | `1rem`, line height 1.625                                 | Paragraph text. Long text uses `leading-relaxed`.                         |
+| Eyebrow       | 400    | `0.75rem`, `tracking-wider`, uppercase, graphite          | The small label above a section or a card, for example "Selected Work".   |
+| Mono and meta | 400    | `0.75rem`, `tracking-tight`                               | Buttons, tags, dates and rail entries. Timeline dates use `tabular-nums`. |
 
 - The hero H1 uses `leading-tight` below the `sm:` breakpoint and `leading-none` at `sm:` and
   above. On a narrow phone the headline wraps to three lines, and `leading-none` makes the lines
   touch.
-- Use `0.625rem` only for short labels and values. Text that reads as a sentence uses at least
+- Text that reads as a sentence uses at least
   `text-sm` (`0.875rem`), also inside a metadata block.
 - H1 to H3 are always uppercase with tight tracking. No heading uses sentence case.
 
@@ -205,11 +205,8 @@ Permanent navigation labels and body text never use brackets.
 - `Container` (`max-w-5xl`, `px-4`, `md:px-8`) owns the horizontal inset. The header, the footer
   and the page content all use it, so they share the same left and right edge. The `<main>`
   element has no width limit and no padding.
-- Major sections use `py-20`. Page headers use `py-12` to `py-20`.
-- The project card is the one exception to the single column. At `md:` it is a 12-column grid with
-  a 7/5 split. The two parts change sides from one card to the next.
-- A left rail (`border-l`) marks a secondary or metadata column. Examples are the project status
-  readout, the profile readout on `/about` and the CV timeline.
+- The homepage uses `py-10` on phones and `md:py-12` between sections. The hero grows with its text.
+- A left rail marks secondary information on the About page and the CV timeline.
 
 ## Elevation and shapes
 
@@ -250,7 +247,7 @@ Each control looks plain. Borders and mono labels carry the meaning, not radius 
 - **Shape:** a square-cornered rectangle. Each variant has a 44 by 44 px minimum target.
 - **Primary:** a 1px graphite border, paper background, ink text, mono uppercase at `0.75rem`,
   `8px 16px` padding. On hover the colors invert fully: ink background, paper text.
-- **Secondary:** no border. Graphite text with a hairline underline. On hover the text and the
+- **Secondary:** no border. Graphite text with a graphite underline. On hover the text and the
   underline change to ink.
 - **Transition:** `150ms ease-out`.
 - **Focus:** a 2px ink outline with a 4px offset.
@@ -259,20 +256,16 @@ Each control looks plain. Borders and mono labels carry the meaning, not radius 
 
 ### Tags
 
-- The chip is at least 24px high. It has square corners, a 1px graphite border, paper background
-  and graphite text in mono, uppercase, at `10px`. A tag that is a link has a 44 by 44 px target
-  around the chip.
-- A tag that is a link, for example a post tag, changes its border and text to ink on hover and on
-  press. A static tag, for example a stack tag on a project, has no state.
+- Tags use uppercase 12px mono text. Static stack labels have a hairline border.
+- Linked tags have a graphite border, an underline and a 44 by 44 px minimum target. The text
+  and border change to ink on hover and press.
 
 ### Project card (signature component)
 
-- Same background as the page. No radius and no shadow.
-- A `border-b` divider between entries, and `pb-12` below each entry.
-- At `md:` and above, a 7/5 grid. The case study is on one side. A mono metadata readout (status,
-  timeline, stack count) is on the other side, behind a `border-l` rail. The two parts change sides
-  from one card to the next. `gap-6` separates the two columns.
-- Below `md:`, one mono line shows the same status and timeline, with no rail and no grid.
+- Keep titles, summaries and actions on the left. A hairline separates projects.
+- Show the status and dates on one mono line and let the full stack wrap below it.
+- At `md:` and above, the right column holds an optional screenshot and caption. On phones,
+  show the screenshot only in the case study so readers can scan the project list.
 
 ### Post card
 
@@ -287,7 +280,7 @@ The same divider as the project card, with no metadata rail. It shows a muted mo
 - The wordmark is the text "Daniel Kindl" in bold uppercase, with no icon. It shows an underline
   on hover.
 - A `|` character separates the links from the theme toggle.
-- On mobile the row wraps. There is no separate mobile menu.
+- On mobile the wordmark and theme toggle share the first row. Navigation fills the second row. There is no separate mobile menu.
 
 ### Timeline (signature component)
 
@@ -299,7 +292,7 @@ On mobile they stack.
 
 - Mono `text-xs` links in a `<nav>`. It shows only when an entry has two or more H2 or H3 headings.
 - On desktop, the page places it. A post gives it a sticky column with a `border-l` rail. A case
-  study puts it in the metadata column, above the summary.
+  study puts it beside the article. The summary follows the title on all screen sizes.
 - On mobile, it is a bordered `<details>` element with the label `[+] On This Page`.
 - An `IntersectionObserver` marks the current section. Its link changes to ink and bold.
 

@@ -58,7 +58,7 @@ demo:
 The original captures are [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
 and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
 
-## Write a case study
+### Write a case study
 
 - Start with `## Context` and end with `## Outcome`.
 - Between them, write one `##` section for each important topic, for example the mechanism, the
