@@ -78,7 +78,41 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     width: clamp(13rem, 23vw, 19rem);
     aspect-ratio: 144/70;
     image-rendering: pixelated;
-    background: center / contain no-repeat url('/art/mail.webp');
+    /* Four frames side by side: resting, blink, tail right, tail left. */
+    background: url('/art/mail-cat.webp') 0 0 / 400% 100% no-repeat;
+  }
+  /* The cat blinks and flicks its tail while the footer is on screen. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mail.awake {
+      animation: cat 6s steps(1, end) infinite;
+    }
+  }
+  @keyframes cat {
+    0%,
+    100% {
+      background-position-x: 0%;
+    }
+    40% {
+      background-position-x: 33.333%;
+    }
+    43% {
+      background-position-x: 0%;
+    }
+    70% {
+      background-position-x: 66.667%;
+    }
+    74% {
+      background-position-x: 100%;
+    }
+    78% {
+      background-position-x: 66.667%;
+    }
+    82% {
+      background-position-x: 100%;
+    }
+    86% {
+      background-position-x: 0%;
+    }
   }
   .links {
     column-gap: clamp(0.85rem, 2vw, 2rem);
@@ -120,3 +154,16 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     }
   }
 </style>
+<script>
+  // Run the cat loop only while the footer is visible.
+  function wakeCat() {
+    const cat = document.querySelector<HTMLElement>('footer .mail');
+    if (!cat || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([entry]) =>
+      cat.classList.toggle('awake', entry.isIntersecting),
+    ).observe(cat);
+  }
+
+  wakeCat();
+  document.addEventListener('astro:after-swap', wakeCat);
+</script>
