@@ -1,22 +1,22 @@
 ---
 name: Signal Hill
-description: Daniel Kindl’s portfolio and blog. A pixel-art radio station at dawn and dusk, project illustrations and a quiet reading column.
+description: Daniel Kindl’s portfolio and blog. A pixel-art radio station at dawn and dusk, a green accent and a quiet reading column.
 colors:
   paper: '#fff9ef'
   ink: '#201e32'
   muted: '#625968'
   surface: '#fffef9'
   rule: '#dbd3cb'
-  accent: '#aa3916'
+  accent: '#1e6b3f'
   night: '#111222'
   cream: '#fff6e8'
   muted-dark: '#bbb9cf'
   surface-dark: '#1a1b30'
   rule-dark: '#37374e'
-  accent-dark: '#ffb078'
-  button: '#ffac70'
+  accent-dark: '#7fe0a0'
+  button: '#7fd39a'
   button-ink: '#1b1729'
-  button-edge: '#b4512d'
+  button-edge: '#2c7a4a'
   beacon: '#ff6554'
   beacon-glow: '#ff3d47'
   meteor: '#fff0cf'
@@ -83,8 +83,8 @@ rounded:
 
 # Signal Hill
 
-A radio station overlooks a valley at dawn and dusk. Its lit windows, the oscilloscope on the About
-page and the mailbox by the contact links give the portfolio a setting. The station is fictional.
+A radio station overlooks a valley at dawn and dusk. Its lit windows and the mailbox by the
+contact links give the portfolio a setting. The station is fictional.
 Daniel’s profile and project details come from [the CV data](../src/data/cv.ts) and the
 [content collections](content.md).
 
@@ -129,12 +129,11 @@ theme control sit beside the navigation.
 
 The dawn and dusk scenes share a 1280 × 300 pixel grid. The home page positions a blinking
 beacon and a passing meteor relative to that grid. Both animations stop within five seconds.
-Reduced motion keeps the sky still. The scenes, workbench and mailbox are static WebP files in
+Reduced motion keeps the sky still. The scenes and the mailbox are static WebP files in
 `public/art/`. Use pixelated scaling and keep decorative art hidden from assistive technology.
 
-A project can have a decorative cover, a real screenshot, both or neither. Keep the subject of
-a cover in the center. A case study with a screenshot places the capture over the middle of
-the cover. The link opens the capture at full size.
+Projects have no illustrated covers. A case study can show a real screenshot. The link opens
+the capture at full size. Keep pixel art to the home scenes, the 404 page and the footer.
 
 Use `Figure` for evidence in a case study. Include a caption that explains what to look for
 and alt text that describes the image. Import images through `astro:assets` so they have

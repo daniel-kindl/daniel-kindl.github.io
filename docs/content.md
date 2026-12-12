@@ -45,10 +45,6 @@ No other registration is necessary. The project shows on `/projects` and gets it
 
 ### Project art and screenshots
 
-For an optional illustrated cover, put a 256 × 96 pixel WebP in `src/assets/covers/<slug>.webp`.
-Use the same slug as the MDX file. `Cover.astro` picks it up for the card and the case study
-without a frontmatter change. Leave the file out if the project has no illustration.
-
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
 The case study shows it beside or below the introduction and links to the full-size image.
 Ocho uses the following fields.

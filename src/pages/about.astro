@@ -32,7 +32,6 @@ const { name, role, location, summary, about, experienceYears, coreStack } = tec
       </div>
     </div>
     <aside aria-label="Profile summary">
-      <div class="workbench" aria-hidden="true"></div>
       <dl>
         <div>
           <dt>Experience</dt>
@@ -65,15 +64,6 @@ const { name, role, location, summary, about, experienceYears, coreStack } = tec
     color: var(--accent);
     font: 600 clamp(1.05rem, 1.55vw, 1.3rem)/1.35 var(--font-display);
     margin: 0.9rem 0 2rem;
-  }
-  .workbench {
-    background: center / cover url('/art/station.webp');
-    image-rendering: pixelated;
-    aspect-ratio: 200/152;
-    border-radius: 0.75rem;
-  }
-  dl {
-    margin-top: 1.55rem;
   }
   dl div {
     display: grid;
