@@ -196,7 +196,7 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     const cat = document.querySelector<HTMLElement>('footer .mail');
     if (!cat || !('IntersectionObserver' in window)) return;
     new IntersectionObserver(([entry]) =>
-      cat.classList.toggle('awake', entry.isIntersecting),
+      cat.classList.toggle('awake', entry?.isIntersecting ?? false),
     ).observe(cat);
   }
 

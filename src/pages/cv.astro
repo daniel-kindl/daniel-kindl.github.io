@@ -106,8 +106,8 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
                 {project.data.links?.repository && (
                   <>
                     {' · '}
-                    <a href={project.data.links?.repository}>
-                      {displayUrl(project.data.links?.repository)}
+                    <a href={project.data.links.repository}>
+                      {displayUrl(project.data.links.repository)}
                     </a>
                   </>
                 )}

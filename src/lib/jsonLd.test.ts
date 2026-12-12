@@ -14,7 +14,7 @@ const post: BlogPostingInput = {
   authorUrl: 'https://danielkindl.dev/',
 };
 
-test('builds a BlogPosting with the fields that rich results read', () => {
+await test('builds a BlogPosting with the fields that rich results read', () => {
   assert.deepEqual(blogPostingJsonLd(post), {
     '@context': 'https://schema.org',
     '@type': 'BlogPosting',
@@ -32,17 +32,17 @@ test('builds a BlogPosting with the fields that rich results read', () => {
   });
 });
 
-test('adds dateModified only when the post was updated', () => {
+await test('adds dateModified only when the post was updated', () => {
   assert.equal('dateModified' in blogPostingJsonLd(post), false);
   const updated = blogPostingJsonLd({ ...post, dateModified: new Date('2026-11-02T00:00:00Z') });
   assert.equal(updated.dateModified, '2026-11-02');
 });
 
-test('omits keywords when the post has no tags', () => {
+await test('omits keywords when the post has no tags', () => {
   assert.equal('keywords' in blogPostingJsonLd({ ...post, keywords: [] }), false);
 });
 
-test('uses the UTC calendar day, in any zone', () => {
+await test('uses the UTC calendar day, in any zone', () => {
   const zone = process.env.TZ;
   process.env.TZ = 'America/New_York';
   try {
@@ -53,21 +53,24 @@ test('uses the UTC calendar day, in any zone', () => {
   }
 });
 
-test('serialized JSON parses back to the same data', () => {
+await test('serialized JSON parses back to the same data', () => {
   const data = blogPostingJsonLd(post);
   assert.deepEqual(JSON.parse(serializeJsonLd(data)), data);
 });
 
-test('serialized JSON cannot close the script tag or start a comment', () => {
+await test('serialized JSON cannot close the script tag or start a comment', () => {
   const data = blogPostingJsonLd({ ...post, title: '</script><script>alert(1)</script> <!-- & x' });
   const text = serializeJsonLd(data);
   assert.ok(!text.includes('<'), 'text has a raw <');
   assert.ok(!text.includes('>'), 'text has a raw >');
-  assert.equal(JSON.parse(text).headline, '</script><script>alert(1)</script> <!-- & x');
+  assert.equal(
+    (JSON.parse(text) as { headline: string }).headline,
+    '</script><script>alert(1)</script> <!-- & x',
+  );
 });
 
-test('serialized JSON escapes the line and paragraph separators', () => {
+await test('serialized JSON escapes the line and paragraph separators', () => {
   const text = serializeJsonLd({ a: 'x\u2028y\u2029z' });
   assert.ok(!text.includes('\u2028') && !text.includes('\u2029'));
-  assert.equal(JSON.parse(text).a, 'x\u2028y\u2029z');
+  assert.equal((JSON.parse(text) as { a: string }).a, 'x\u2028y\u2029z');
 });

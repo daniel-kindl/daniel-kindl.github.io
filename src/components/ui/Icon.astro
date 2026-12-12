@@ -18,7 +18,7 @@ interface Props {
   class?: string;
   size?: number;
 }
-const { name, class: className, size = 20 } = Astro.props;
+const { name: iconName, class: className, size = 20 } = Astro.props;
 ---
 
 <svg
@@ -30,5 +30,5 @@ const { name, class: className, size = 20 } = Astro.props;
   viewBox="0 0 24 24"
   fill="currentColor"
 >
-  <path fill-rule="evenodd" d={shapes[name]} />
+  <path fill-rule="evenodd" d={shapes[iconName]} />
 </svg>
