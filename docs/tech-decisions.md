@@ -791,3 +791,31 @@ Both WOFF2 files are Latin subsets with Czech diacritics under the SIL OFL 1.1.
 on demand. The old three preloads totaled 57,904 bytes. Recheck fallback widths against
 Daniel’s name and the logging article after a font change. Check the printed CV on A4 and
 US Letter as well.
+
+---
+
+## 30. Split deploy jobs, lint workflows with zizmor, Dependabot cooldown, updating ADR #18 and ADR #21
+
+**Status:** Accepted, 2026-12-12 (corrects a statement in #21)
+
+**Context:** `deploy.yml` ran `npm ci` and the build in the job that held `pages: write` and
+`id-token: write`, so a dependency script ran with the Pages deploy token. No checkout set
+`persist-credentials: false`, and no linter checked the workflow files. Dependabot opened a pull
+request as soon as a release appeared. ADR #21 says `lighthouserc.json` is "one run" of the five
+URLs. That is wrong: `lighthouserc.json` sets `numberOfRuns` to 3, and
+`test/lighthouse-config.test.mjs` asserts 3.
+
+**Decision:** Split `deploy.yml` into two jobs. `build` has `contents: read`, runs
+`./eng/verify.sh` and uploads `dist/`. `deploy` needs `build`, has only `pages: write` and
+`id-token: write`, and runs `actions/deploy-pages`. The workflow-level permissions are `{}`. Every
+`actions/checkout` sets `persist-credentials: false`. `.github/workflows/zizmor.yml` runs zizmor
+on a pull request to `master`, with its action pinned to a commit SHA. It is not a required check,
+and the ruleset is unchanged. Dependabot waits 7 days (`cooldown.default-days`) in both ecosystems
+before it proposes a new release. The job names `validate`, `lighthouse` and `pr-title` stay.
+
+**Consequences:** The build runs without a write token, and only the deploy job can publish. The
+deploy workflow cannot be run end to end before a merge, so the first run on `master` is its test.
+Check that run (`docs/operations.md`). zizmor can report new findings when a new version adds an
+audit. A security update from Dependabot is not delayed by the cooldown. The Lighthouse gate in
+#21 collects three runs, not one, so the noise note in #21 applies to a three-run result. ADR #21
+stays as written.
