@@ -23,9 +23,10 @@ of the workflow. To restore the site, deploy `master` again.
 
 A merge to `master` starts `.github/workflows/deploy.yml`:
 
-1. The workflow runs `./eng/verify.sh`. A failure stops the deploy, and the live site does not
-   change.
-2. The workflow uploads `dist/` and deploys it to GitHub Pages.
+1. The `build` job runs `./eng/verify.sh` and uploads `dist/`. It has read access only. A failure
+   stops the deploy, and the live site does not change.
+2. The `deploy` job publishes the artifact to GitHub Pages. Only this job has `pages: write` and
+   `id-token: write`, and it runs no repository code.
 
 A deploy takes about one minute. Only one deploy runs at a time, and a new deploy waits for the
 current one.
@@ -75,14 +76,14 @@ GitHub Pages certificate is not valid.
 
 ## Common failures
 
-| Indicator                                                 | Cause                                                       | Recovery                                                        |
-| :-------------------------------------------------------- | :---------------------------------------------------------- | :-------------------------------------------------------------- |
-| The `Production Deployment` run fails at `Verify`.        | A check failed on `master`. The site keeps the last deploy. | Read the step log. Fix the problem in a pull request.           |
-| The run fails at `Deploy to GitHub Pages`.                | A GitHub Pages or Actions problem.                          | Check the GitHub status page. Start the workflow again by hand. |
-| Visitors get a certificate error.                         | A request reached GitHub Pages without Cloudflare.          | Turn the Cloudflare proxy on for the DNS records.               |
-| The site loops between HTTP and HTTPS.                    | The SSL/TLS mode is Flexible.                               | Set the SSL/TLS mode to Full (ADR #24).                         |
-| A `mailto:` link points to `/cdn-cgi/l/email-protection`. | Email Address Obfuscation is on.                            | Turn it off (ADR #24).                                          |
-| A response header from ADR #24 is missing.                | The Cloudflare rule or setting changed.                     | Restore the rule or setting from ADR #24.                       |
+| Indicator                                                        | Cause                                                       | Recovery                                                        |
+| :--------------------------------------------------------------- | :---------------------------------------------------------- | :-------------------------------------------------------------- |
+| The `Production Deployment` run fails at `Verify` (`build` job). | A check failed on `master`. The site keeps the last deploy. | Read the step log. Fix the problem in a pull request.           |
+| The `deploy` job fails at `Deploy to GitHub Pages`.              | A GitHub Pages or Actions problem.                          | Check the GitHub status page. Start the workflow again by hand. |
+| Visitors get a certificate error.                                | A request reached GitHub Pages without Cloudflare.          | Turn the Cloudflare proxy on for the DNS records.               |
+| The site loops between HTTP and HTTPS.                           | The SSL/TLS mode is Flexible.                               | Set the SSL/TLS mode to Full (ADR #24).                         |
+| A `mailto:` link points to `/cdn-cgi/l/email-protection`.        | Email Address Obfuscation is on.                            | Turn it off (ADR #24).                                          |
+| A response header from ADR #24 is missing.                       | The Cloudflare rule or setting changed.                     | Restore the rule or setting from ADR #24.                       |
 
 ## Security
 

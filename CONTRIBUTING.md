@@ -54,7 +54,7 @@ logs, and `npx astro dev stop` stops it.
 | `public/`                   | Static illustrations in `art/`, fonts, icons and the share image.                           |
 | `test/`                     | Checks of `dist/` and of the repository files. They need a fresh build.                     |
 | `eng/verify.sh`             | The one gate for local runs, CI and deploy.                                                 |
-| `.github/workflows/`        | CI, Lighthouse, the pull request title check and the deploy.                                |
+| `.github/workflows/`        | CI, Lighthouse, the pull request title check, zizmor and the deploy.                        |
 
 ## Checks
 
@@ -76,6 +76,9 @@ A pull request to `master` must pass three checks before it can merge:
 - `lighthouse`: the budgets in [`lighthouserc.json`](lighthouserc.json), on the URLs listed there
   (`.github/workflows/lighthouse.yml`). The budgets include 30 KB of script and 96 KB of fonts.
 - `pr-title`: the title format (`.github/workflows/pr-title.yml`).
+
+The `zizmor` workflow (`.github/workflows/zizmor.yml`) lints the workflow files on each pull request.
+It is not a required check. Every checkout sets `persist-credentials: false`.
 
 The repository has no command that runs the `lighthouse` check locally. Read its result on the
 pull request.
