@@ -12,6 +12,7 @@
     color-scheme: light;
     --metadata: 500 0.9rem/1.45 var(--font-sans);
     --bg-primary: #fff9ef;
+    --sky-fill: #f9f1dc;
     --surface: #fffef9;
     --surface-strong: #f1e9de;
     --text-primary: #201e32;
@@ -40,6 +41,7 @@
   :root[data-theme='dark'] {
     color-scheme: dark;
     --bg-primary: #111222;
+    --sky-fill: var(--bg-primary);
     --surface: #1a1b30;
     --surface-strong: #27283f;
     --text-primary: #fff6e8;
