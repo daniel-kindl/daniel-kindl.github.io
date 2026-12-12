@@ -44,13 +44,10 @@ const { title, summary, stack, links, status } = project.data;
     overflow: hidden;
     background: var(--surface);
     border: 1px solid var(--border-color);
-    transition:
-      border-color 0.2s,
-      transform 0.2s;
+    transition: border-color 0.15s;
   }
   article:has(.item-title a:is(:hover, :focus-visible)) {
     border-color: var(--accent);
-    transform: translateY(-3px);
   }
   article:has(.item-title a:focus-visible) {
     outline: 2px solid var(--accent-focus);
@@ -107,8 +104,5 @@ const { title, summary, stack, links, status } = project.data;
     color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 0.25rem;
-  }
-  article:active {
-    transform: none;
   }
 </style>

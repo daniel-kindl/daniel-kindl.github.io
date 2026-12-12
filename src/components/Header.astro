@@ -91,16 +91,20 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     height: auto;
   }
   nav {
-    gap: clamp(1.1rem, 2.9vw, 2.8rem);
+    --pad: 0.6rem;
+    gap: max(0rem, clamp(1.1rem, 2.9vw, 2.8rem) - 2 * var(--pad));
     font: 600 1rem/1.25 var(--font-display);
   }
+  /* Padding widens short labels such as CV to a 44px target without moving the words. */
   nav a {
     position: relative;
+    min-width: 2.75rem;
+    padding-inline: var(--pad);
   }
   nav a[aria-current]::after {
     content: '';
     position: absolute;
-    inset: auto 0 0.25em;
+    inset: auto var(--pad) 0.25em;
     height: 3px;
     background: var(--accent);
   }
@@ -139,10 +143,6 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       gap: 0;
       justify-content: space-between;
     }
-    nav {
-      font-size: clamp(0.82rem, 3.7vw, 0.96rem);
-      gap: clamp(0.6rem, 3.2vw, 1.1rem);
-    }
     .mark {
       margin: 0;
       justify-content: start;
@@ -161,7 +161,8 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       width: 2.45rem;
     }
   }
-  @media (max-width: 21rem) {
+  /* Phones: the mark and tools share the first row, the four sections get a row of their own. */
+  @media (max-width: 36rem) {
     .bar {
       flex-wrap: wrap;
       padding-top: 0.45rem;
@@ -170,6 +171,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       order: 1;
       width: 100%;
       justify-content: space-between;
+      gap: 0;
+    }
+    nav {
+      --pad: 0.25rem;
+      margin-inline: calc(-1 * var(--pad));
     }
   }
 </style>

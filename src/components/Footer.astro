@@ -12,7 +12,7 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
   <Container as="div">
     <div class="contact">
       <div>
-        <p class="eyebrow">Get in touch</p>
+        <h2 class="sr-only">Get in touch</h2>
         <a class="address" href={mailto}>
           {siteConfig.email} <Icon name="external" />
         </a>
@@ -59,15 +59,12 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
   .contact {
     padding-block: clamp(2rem, 4vw, 4rem);
   }
-  .eyebrow {
-    margin-bottom: 0.55rem;
-  }
   .address {
     display: inline-flex;
     align-items: center;
     gap: 0.22em;
     letter-spacing: -0.04em;
-    font: 700 clamp(1.6rem, 4vw, 3.8rem)/1.2 var(--font-display);
+    font: 700 clamp(1.4rem, 1rem + 3.2vw, 3.8rem)/1.2 var(--font-display);
     overflow-wrap: anywhere;
     min-height: 2.75rem;
   }
@@ -105,7 +102,7 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
   .credits {
     border-top: 1px solid var(--border-color);
     padding-block: 1.25rem;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     color: var(--text-muted);
   }
   @media (max-width: 44rem) {
@@ -118,9 +115,6 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     .mail {
       width: 14rem;
       margin-inline: auto;
-    }
-    .address {
-      font-size: clamp(1.4rem, 7.7vw, 2.4rem);
     }
   }
 </style>

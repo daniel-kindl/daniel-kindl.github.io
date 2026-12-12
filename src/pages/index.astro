@@ -167,7 +167,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     opacity: 0.7;
   }
   .title {
-    font-size: clamp(3.9rem, 7vw, 6rem);
+    font-size: clamp(3rem, 15.2vw, 6rem);
     line-height: 1;
     word-spacing: 0.04em;
     letter-spacing: -0.04em;
@@ -184,7 +184,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
   .pitch {
     margin: 1.28rem 0 1.85rem;
     max-width: min(43%, 29rem);
-    font-size: clamp(1.05rem, 1.42vw, 1.28rem);
+    font-size: clamp(1.12rem, 1.55vw, 1.35rem);
     line-height: 1.55;
     text-wrap: pretty;
   }
@@ -246,9 +246,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     .intro {
       padding-block: 6.75rem clamp(19rem, 50vw, 24rem);
     }
-    .title {
-      font-size: clamp(3rem, 15.2vw, 5.75rem);
-    }
     .pitch {
       max-width: 30rem;
     }
@@ -266,7 +263,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
   }
   @media (max-width: 36rem) {
     .intro {
-      padding-block: 6.25rem min(78vw, 23.5rem);
+      padding-block: 8.25rem min(78vw, 23.5rem);
     }
     .role {
       font-size: 1rem;
@@ -283,7 +280,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       padding-inline: 0.88rem;
     }
     .actions :global(.text-link) {
-      font-size: 0.94rem;
+      font-size: 0.9rem;
     }
     .sky {
       width: min(390%, 119rem);
@@ -295,9 +292,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     }
   }
   @media (max-width: 21rem) {
-    .intro {
-      padding-top: 8.25rem;
-    }
     .title {
       font-size: 12vw;
     }

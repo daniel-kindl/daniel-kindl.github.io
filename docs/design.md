@@ -23,7 +23,7 @@ colors:
 typography:
   name:
     fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
-    fontSize: 'clamp(3.9rem, 7vw, 6rem)'
+    fontSize: 'clamp(3rem, 15.2vw, 6rem)'
     fontWeight: 700
     lineHeight: 1
     letterSpacing: '-0.04em'
@@ -32,6 +32,18 @@ typography:
     fontSize: 'clamp(2.5rem, 5.75vw, 5.5rem)'
     fontWeight: 700
     lineHeight: 1.08
+    letterSpacing: '-0.04em'
+  headline:
+    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontSize: 'clamp(2.15rem, 4.5vw, 4rem)'
+    fontWeight: 700
+    lineHeight: 1.09
+    letterSpacing: '-0.04em'
+  contact:
+    fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
+    fontSize: 'clamp(1.4rem, 1rem + 3.2vw, 3.8rem)'
+    fontWeight: 700
+    lineHeight: 1.2
     letterSpacing: '-0.04em'
   section:
     fontFamily: 'Space Grotesk, ui-sans-serif, system-ui, sans-serif'
@@ -63,6 +75,10 @@ typography:
     fontSize: 'clamp(1.65rem, 2.4vw, 2.1rem)'
     fontWeight: 700
     lineHeight: 1.25
+  small:
+    fontFamily: 'Kindl Sans, ui-sans-serif, system-ui, sans-serif'
+    fontSize: '0.9rem'
+    lineHeight: 1.45
   mono:
     fontFamily: 'JetBrains Mono, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace'
     fontSize: '0.8rem'
@@ -79,6 +95,7 @@ rounded:
   code: '0.6rem'
   illustration: '0.75rem'
   card: '0.8rem'
+  device: '1rem'
 ---
 
 # Signal Hill
@@ -108,7 +125,8 @@ initial theme. A visitor can override it with the sun or moon button.
 
 `Container` aligns the header, main sections and footer. It uses up to 72rem, with 1.25rem
 gutters on phones. Keep the primary navigation visible. The DK mark goes home. Search and the
-theme control sit beside the navigation.
+theme control sit beside the navigation. At 36rem and below the header uses two rows: the mark
+and tools on top, the four sections spread across the second row.
 
 - **Home.** Place Daniel’s name, role, location and introduction against the quiet side of the
   sky. At 56rem and below, move the station under the introduction. Check the last few words of
@@ -119,7 +137,7 @@ theme control sit beside the navigation.
   complete stack, dates, role and status in the case study.
 - **Writing.** Each row pairs the date and reading time with a headline. Include the summary and
   linked tags in the indexes. Keep the home page list compact.
-- **Reading.** Posts and case studies use `ReadingBody`. Prose measures up to 43rem. Two or more
+- **Reading.** Posts and case studies use `ReadingBody`. Prose measures up to 43rem, and paragraphs, list items and captions stop at 60ch (about 75 characters in Kindl Sans). Two or more
   H2 or H3 headings add a sticky table of contents on the right, or a disclosure above the text
   below 56rem. Code and wide tables scroll inside their own containers.
 - **CV.** Keep the contact details and repository addresses legible on paper. Print uses dark
@@ -129,7 +147,10 @@ theme control sit beside the navigation.
 
 The dawn and dusk scenes share a 1280 × 300 pixel grid. The home page positions a blinking
 beacon and a passing meteor relative to that grid. Both animations stop within five seconds.
-Reduced motion keeps the sky still. The scenes and the mailbox are static WebP files in
+Reduced motion keeps the sky still.
+Hover changes color only; nothing moves under the pointer. Movement (the button press, the
+beacon, the meteor) is opt-in under `prefers-reduced-motion: no-preference`. Reduced motion keeps
+the 120ms page cross-fade and color feedback. The scenes and the mailbox are static WebP files in
 `public/art/`. Use pixelated scaling and keep decorative art hidden from assistive technology.
 
 Projects have no illustrated covers. A case study can show a real screenshot. The link opens

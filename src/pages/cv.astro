@@ -68,7 +68,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
         <p class="font-bold">
           {employer.name}, {employer.location}
         </p>
-        <p class="mt-1 mb-6">{employer.context}</p>
+        <p class="mt-1 mb-6 max-w-[60ch]">{employer.context}</p>
         <div class="space-y-5">
           {experience.map((item) => (
             <article class="break-inside-avoid">
@@ -165,7 +165,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
     flex-wrap: wrap;
     column-gap: 1.2rem;
     margin-top: 0.7rem;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
   }
   .contacts a {
     display: inline-flex;
