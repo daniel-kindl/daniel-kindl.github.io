@@ -1,8 +1,9 @@
 ---
 interface Props {
   id: string;
+  backdrop?: boolean;
 }
-const { id } = Astro.props;
+const { id, backdrop = false } = Astro.props;
 const covers = import.meta.glob<string>('/src/assets/covers/*.webp', {
   eager: true,
   query: '?url',
@@ -12,14 +13,34 @@ const cover = covers[`/src/assets/covers/${id}.webp`];
 ---
 
 {cover && (
-  <div class="cover" aria-hidden="true" style={{ backgroundImage: `url("${cover}")` }}></div>
+  <div
+    class:list={['cover', { backdrop }]}
+    aria-hidden="true"
+    style={{ '--art': `url("${cover}")` }}
+  ></div>
 )}
 <style>
   .cover {
     width: 100%;
     aspect-ratio: 8/3;
     image-rendering: pixelated;
+    background-image: var(--art);
     background-size: cover;
     background-position: center;
+  }
+  /* The capture covers the center. Keep the two edges of the landscape at their native ratio. */
+  .backdrop {
+    display: flex;
+    overflow: hidden;
+    background: none;
+  }
+  .backdrop::before,
+  .backdrop::after {
+    content: '';
+    width: 50%;
+    background: var(--art) left center / auto 100% no-repeat;
+  }
+  .backdrop::after {
+    background-position: right center;
   }
 </style>

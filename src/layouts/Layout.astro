@@ -123,48 +123,5 @@ const imageURL = new URL(ogImage, Astro.site);
     </main>
 
     <Footer />
-
-    <script>
-      function initCodeCopyButtons() {
-        const blocks = document.querySelectorAll<HTMLPreElement>('.prose pre');
-
-        blocks.forEach((pre) => {
-          if (pre.closest('.code-block-wrapper')) return;
-
-          // The button must anchor to a non-scrolling wrapper, not to `pre`
-          // itself — `pre` is the horizontally-scrolling element, so a button
-          // absolutely positioned against it scrolls away with the code.
-          const wrapper = document.createElement('div');
-          wrapper.className = 'code-block-wrapper group relative';
-          pre.replaceWith(wrapper);
-          wrapper.appendChild(pre);
-
-          const button = document.createElement('button');
-          button.type = 'button';
-          button.className =
-            'copy-code-button absolute right-2 top-2 flex min-h-[44px] min-w-[44px] items-center justify-center border border-(--border-color) bg-(--bg-primary) px-2 font-mono text-xs uppercase tracking-tight text-(--text-muted) opacity-0 transition-opacity duration-150 group-hover:opacity-100 hover:border-(--text-primary) hover:text-(--text-primary) focus-visible:opacity-100 [@media(hover:none)]:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent-focus)';
-          button.textContent = '[Copy]';
-          button.setAttribute('aria-label', 'Copy code to clipboard');
-
-          button.addEventListener('click', async () => {
-            const code = pre.querySelector('code')?.textContent ?? '';
-            try {
-              await navigator.clipboard.writeText(code);
-              button.textContent = '[Copied]';
-            } catch {
-              button.textContent = '[Failed]';
-            }
-            setTimeout(() => {
-              button.textContent = '[Copy]';
-            }, 1500);
-          });
-
-          wrapper.appendChild(button);
-        });
-      }
-
-      initCodeCopyButtons();
-      document.addEventListener('astro:page-load', initCodeCopyButtons);
-    </script>
   </body>
 </html>

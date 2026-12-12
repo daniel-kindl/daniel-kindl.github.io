@@ -19,11 +19,12 @@ interface Props {
   poster?: string;
   /** Required for images; video is decorative-by-default and describes itself via the caption. */
   alt?: string;
+  eager?: boolean;
   caption: string;
   /** Constrains a tall portrait asset (e.g. a phone screenshot) so it doesn't dominate the column. */
   maxWidth?: string;
 }
-const { src, srcDark, video, poster, alt, caption, maxWidth }: Props = Astro.props;
+const { src, srcDark, video, poster, alt, caption, maxWidth, eager = false }: Props = Astro.props;
 
 if (!src && !video) {
   throw new Error('Figure requires either `src` (image) or `video`.');
@@ -44,13 +45,19 @@ if (src && alt === undefined) {
     <Image
       src={src}
       alt={alt!}
-      loading="lazy"
+      loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       class={srcDark ? 'figure-light' : undefined}
     />
   )}
   {srcDark && (
-    <Image src={srcDark} alt={alt!} loading="lazy" decoding="async" class="figure-dark" />
+    <Image
+      src={srcDark}
+      alt={alt!}
+      loading={eager ? 'eager' : 'lazy'}
+      decoding="async"
+      class="figure-dark"
+    />
   )}
   {video && (
     <video

@@ -41,3 +41,30 @@ test('the homepage links to its selection and features the first entries from bo
     assert.deepEqual(entries(home), all.slice(0, count));
   }
 });
+
+test('every case study leads to the next project in the index, wrapping at the end', () => {
+  const links = extractLinks(read('projects/index.html'));
+  const projects = [...new Set(links.filter((link) => link.startsWith('/projects/')))];
+  assert.ok(projects.length > 1);
+  projects.forEach((path, i) => {
+    const next = projects[(i + 1) % projects.length];
+    const html = read(path.slice(1) + '/index.html');
+    assert.ok(extractLinks(html).includes(next), path + ' should link to ' + next);
+  });
+});
+
+test('contents links match the reading order on phones and desktops', () => {
+  const entries = listHtmlFiles(dist).filter((file) =>
+    /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
+  );
+  assert.ok(entries.length > 0);
+  for (const file of entries) {
+    const html = read(file);
+    const headings = [...html.matchAll(/<h[23]\b[^>]*\sid="([^"]+)"/g)].map(
+      (match) => '#' + match[1],
+    );
+    const lists = [...html.matchAll(/<ul\b[^>]*\bdata-toc\b[^>]*>.*?<\/ul>/gs)];
+    assert.equal(lists.length, headings.length >= 2 ? 2 : 0, file);
+    for (const [list] of lists) assert.deepEqual(extractLinks(list), headings, file);
+  }
+});
