@@ -43,7 +43,7 @@ No other registration is necessary. The project shows on `/projects` and gets it
 | `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                 |
 | `weight`    | An integer. A higher weight comes first. The home page shows the two projects with the highest weights. `/projects` shows all projects in the same order. |
 
-### Project art and screenshots
+### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
 The case study shows it beside or below the introduction and links to the full-size image.
@@ -52,8 +52,8 @@ Ocho uses the following fields.
 ```yaml
 demo:
   src: '../../assets/projects/ocho.png'
-  alt: 'Red workout screen with 43 seconds left in round 1 of 20.'
-  caption: 'The countdown stays centered above the pause and stop controls.'
+  alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
+  caption: 'The background changes with the phase so you can check it at a glance.'
 ```
 
 The original captures are [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)

@@ -187,7 +187,7 @@ the capture at full size. Keep pixel art to the home scenes, the 404 page and th
 Use `Figure` for evidence in a case study. Include a caption that explains what to look for
 and alt text that describes the image. Import images through `astro:assets` so they have
 intrinsic dimensions. Use MP4 or WebM with a poster for motion. `Swatch` pairs a color chip
-with its hex value. See [the authoring guide](content.md#project-art-and-screenshots).
+with its hex value. See [the authoring guide](content.md#project-screenshots).
 
 ## Check a change
 
