@@ -22,11 +22,14 @@ const sectionClass = 'border-t border-(--border-color) pt-6 print:break-inside-a
 const linkClass = buttonVariants.link;
 ---
 
-<Layout title={pageTitle('CV')} description={`CV of ${name}. ${summary}`}>
+<Layout
+  title={pageTitle('C# and .NET Software Engineer CV')}
+  description={`CV of ${name}. ${summary}`}
+>
   <Container class="max-w-3xl! py-12 text-sm md:py-16 print:max-w-none! print:p-0! print:text-[10pt]">
     <div class="mb-10 flex flex-wrap items-center gap-4 print:hidden">
       <Button type="button" variant="primary" data-print>
-        [Save as PDF]
+        Print or save as PDF
       </Button>
       <a href="/about" class={linkClass}>
         ← Back to About
@@ -62,7 +65,7 @@ const linkClass = buttonVariants.link;
           Profile
         </Typography>
         <div class="space-y-2 leading-relaxed">
-          {intro.slice(0, 2).map((paragraph) => (
+          {intro.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
         </div>
@@ -141,7 +144,7 @@ const linkClass = buttonVariants.link;
           ))}
         </dl>
         <p class="mt-3 text-(--text-muted)">
-          Built with AI agents, outside my core stack:{' '}
+          AI agents wrote the following under my direction, outside my core stack.{' '}
           {agentBuilt.map((entry) => `${entry.stack} (${entry.where})`).join('; ')}.
         </p>
       </section>
