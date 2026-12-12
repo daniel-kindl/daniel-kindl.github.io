@@ -38,8 +38,10 @@ export async function getStaticPaths() {
 const { tagLabel, posts } = Astro.props;
 
 // Search results show about 160 characters, so the description lists titles up to that limit.
-const countText = `${posts.length} ${posts.length === 1 ? 'post' : 'posts'}`;
-const fullDescription = `${countText} tagged ${tagLabel}, latest ${formatDate(posts[0].data.date)}: ${posts.map((post) => post.data.title).join(', ')}.`;
+const [latest] = posts;
+if (!latest) throw new Error(`Tag ${tagLabel} has no posts`);
+const countText = `${String(posts.length)} ${posts.length === 1 ? 'post' : 'posts'}`;
+const fullDescription = `${countText} tagged ${tagLabel}, latest ${formatDate(latest.data.date)}: ${posts.map((post) => post.data.title).join(', ')}.`;
 const maxDescriptionLength = 160;
 const description =
   fullDescription.length <= maxDescriptionLength
