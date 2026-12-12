@@ -38,7 +38,7 @@ const readingTime = getReadingTime(post.body ?? '');
     )}
     <div class="mt-4">
       <Button href={`/writing/${post.id}`} variant="secondary">
-        Read Post →
+        Read post<span class="sr-only"> {post.data.title}</span> →
       </Button>
     </div>
   </div>

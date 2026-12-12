@@ -1,6 +1,6 @@
 ---
 title: 'Proving a Specification Is Implemented, Automatically'
-summary: 'Turning requirements traceability into something an automated report can answer, by tagging TDD unit tests with the issue number of the specification they verify.'
+summary: 'I tag unit tests with the issue number of the requirement they check. A report can then show which specifications have tests and whether those tests pass.'
 date: 2026-07-18
 tags: ['.NET', 'TDD', 'Testing', 'CI/CD']
 draft: false
@@ -8,7 +8,7 @@ draft: false
 
 ## The problem
 
-A software specification is only useful if you can tell whether it's actually implemented. On paper this sounds trivial: read the spec, check the code, done. In practice, on a codebase being rebuilt from a twenty-year-old predecessor, specifications live in a ticket system as one-off issues, and nobody maintains a mapping back to the code that satisfies them. The mapping exists in someone's head for a while, then it doesn't.
+We’re rebuilding a twenty-year-old system. Each specification has its own ticket, but the link from a ticket to the code that satisfies it lives in someone’s head. How can we tell which requirements we’ve implemented?
 
 The usual fix is a traceability matrix: a spreadsheet linking requirement IDs to code or test IDs, updated by hand. It's accurate the day someone writes it and wrong a week later, because nothing forces it to stay in sync with the actual code.
 

@@ -1,6 +1,6 @@
 ---
 title: 'What AI-Assisted Development Actually Looks Like, Day to Day'
-summary: 'Building and maintaining this site with Claude Code: why the CI pipeline is the real guardrail, and why a feature working correctly is not the same as it being the right call.'
+summary: 'Claude Code helped me track down a production search failure. The harder question was how to spot a feature that passed CI but didn’t belong on the site.'
 date: 2026-07-18
 tags: ['AI-Assisted Development', 'Workflow', 'CI/CD']
 draft: false
@@ -8,7 +8,7 @@ draft: false
 
 ## The setup
 
-This site is built and maintained with Claude Code doing most of the typing. That sentence tends to get read two different ways: either as a productivity flex or as a confession that a human didn't really do the work. Neither is accurate. What it actually looks like is closer to managing a very fast, very literal contributor who needs the same guardrails as anyone else committing to a shared repo, plus a few new ones specific to how it fails.
+Claude Code does most of the typing on this site. I treat it like a fast, literal contributor. CI catches a broken build. I still have to decide whether the change belongs here.
 
 ## The gate does the trusting, not me
 
