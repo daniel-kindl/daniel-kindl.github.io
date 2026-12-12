@@ -9,6 +9,7 @@ export function filterSymbolMatches<T extends IndexedPage>(query: string, pages:
     .toLowerCase()
     .replaceAll('"', '')
     .split(/\s+/)
+    .map((term) => term.replace(/^[^\p{L}\p{N}#+.]+|[^\p{L}\p{N}#+.]+$/gu, ''))
     .filter((term) => /[#+]/.test(term));
   if (!terms.length) return pages;
 

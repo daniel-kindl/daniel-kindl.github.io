@@ -17,3 +17,7 @@ test('symbol terms must appear in the body or metadata, regardless of case', () 
 test('ordinary terms keep Pagefind ranking and stemming', () => {
   assert.deepEqual(filterSymbolMatches('apps', pages), pages);
 });
+
+test('punctuation around a symbol term is ignored', () => {
+  assert.deepEqual(filterSymbolMatches('(C#),', pages), pages.slice(0, 2));
+});
