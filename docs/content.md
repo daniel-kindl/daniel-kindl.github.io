@@ -43,7 +43,22 @@ No other registration is necessary. The project shows on `/projects` and gets it
 | `dates.end` | `null` for a project that continues. The page then shows no end date.                                                                                     |
 | `weight`    | An integer. A higher weight comes first. The home page shows the two projects with the highest weights. `/projects` shows all projects in the same order. |
 
-### Write a case study
+### Project screenshots
+
+Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
+The case study shows it beside or below the introduction. For example, Ocho uses:
+
+```yaml
+demo:
+  src: '../../assets/projects/ocho.png'
+  alt: 'Red workout screen with 43 seconds left in round 1 of 20.'
+  caption: 'The countdown stays centered above the pause and stop controls.'
+```
+
+The original captures are [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
+and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
+
+## Write a case study
 
 - Start with `## Context` and end with `## Outcome`.
 - Between them, write one `##` section for each important topic, for example the mechanism, the
