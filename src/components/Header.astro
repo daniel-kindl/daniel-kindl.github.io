@@ -1,91 +1,195 @@
 ---
-import { focusRingStyles } from '@lib/buttonStyles';
 import Container from '@components/ui/Container.astro';
+import Icon from '@components/ui/Icon.astro';
+import { siteConfig } from '@lib/siteConfig';
 
 const navItems = [
   { href: '/projects', label: 'Projects' },
   { href: '/writing', label: 'Writing' },
   { href: '/about', label: 'About' },
-  { href: '/search', label: 'Search' },
+  { href: '/cv', label: 'CV' },
 ];
 
-const pathname = Astro.url.pathname;
-const isActive = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+const path = Astro.url.pathname;
+const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="mb-12 w-full border-b border-(--border-color) py-4 print:hidden">
-  <Container
-    as="div"
-    class="flex flex-wrap items-center justify-between gap-x-4 gap-y-3 font-mono text-xs tracking-tight"
-  >
+<header class:list={['mast', { home: path === '/' }, 'print:hidden']}>
+  <Container as="div" class="bar">
     <a
       href="/"
-      class={`inline-flex min-h-[44px] items-center font-bold tracking-normal text-(--text-primary) uppercase transition-colors hover:underline active:underline ${focusRingStyles}`}
+      class="mark"
+      aria-label={`${siteConfig.name} home`}
+      aria-current={path === '/' ? 'page' : undefined}
     >
-      Daniel Kindl
+      <svg width="51" height="30" viewBox="0 0 17 10" fill="currentColor" aria-hidden="true">
+        <path
+          fill-rule="evenodd"
+          d="M0 0h6v1h1v1h1v6H7v1H6v1H0zM3 2v6h2V2zM9 0h3v4h1V2h1V0h3v3h-1v1h-1v2h1v1h1v3h-3V8h-1V6h-1v4H9z"
+        />
+      </svg>
     </a>
-
-    <div class="flex flex-wrap items-center gap-2">
-      <nav aria-label="Primary" class="flex flex-wrap items-center gap-2">
-        {navItems.map((item) => (
-          <a
-            href={item.href}
-            aria-current={isActive(item.href) ? 'page' : undefined}
-            class={`inline-flex min-h-[44px] items-center px-1 uppercase transition-colors sm:px-3 ${focusRingStyles} ${
-              isActive(item.href)
-                ? 'text-(--text-primary) underline decoration-(--text-primary) underline-offset-4'
-                : 'text-(--text-muted) hover:text-(--text-primary) active:text-(--text-primary)'
-            }`}
-          >
-            {item.label}
-          </a>
-        ))}
-      </nav>
-
-      <span aria-hidden="true" class="text-(--text-muted)">
-        |
-      </span>
-
-      <button
-        id="theme-toggle"
-        class={`inline-flex min-h-[44px] cursor-pointer items-center px-1 text-(--text-muted) uppercase transition-colors hover:text-(--text-primary) active:text-(--text-primary) sm:px-3 ${focusRingStyles}`}
-        aria-label="Toggle color theme"
+    <nav aria-label="Primary">
+      {navItems.map(({ href, label }) => (
+        <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
+          {label}
+        </a>
+      ))}
+    </nav>
+    <div class="tools">
+      <a
+        href="/search"
+        aria-label="Search"
+        title="Search"
+        aria-current={isActive('/search') ? 'page' : undefined}
       >
-        [<span class="theme-label-light">Light</span>
-        <span class="theme-label-dark">Dark</span>]
+        <Icon name="search" />
+      </a>
+      <button type="button" id="theme-toggle" aria-label="Dark mode" title="Change theme">
+        <Icon name="sun" class="theme-label-dark" size={22} />
+        <Icon name="moon" class="theme-label-light" size={22} />
       </button>
     </div>
   </Container>
 </header>
 
+<style>
+  .mast {
+    border-bottom: 1px solid var(--border-color);
+  }
+  .mast.home {
+    position: absolute;
+    inset: 0 0 auto;
+    z-index: 2;
+    border: 0;
+  }
+  .bar,
+  nav,
+  .tools,
+  a,
+  button {
+    display: flex;
+    align-items: center;
+  }
+  .bar {
+    min-height: clamp(4.5rem, 7vw, 6.25rem);
+    gap: clamp(0.65rem, 2.4vw, 2.25rem);
+  }
+  a,
+  button {
+    min-height: 2.75rem;
+    justify-content: center;
+    transition: color 0.15s;
+  }
+  .mark {
+    margin-right: auto;
+    color: var(--accent);
+    min-width: 2.75rem;
+  }
+  .mark svg {
+    width: clamp(2.35rem, 4vw, 3.1875rem);
+    height: auto;
+  }
+  nav {
+    --pad: 0.6rem;
+    gap: max(0rem, clamp(1.1rem, 2.9vw, 2.8rem) - 2 * var(--pad));
+    font: 600 1rem/1.25 var(--font-sans);
+  }
+  /* Padding widens short labels such as CV to a 44px target without moving the words. */
+  nav a {
+    position: relative;
+    min-width: 2.75rem;
+    padding-inline: var(--pad);
+  }
+  nav a[aria-current]::after {
+    content: '';
+    position: absolute;
+    inset: auto var(--pad) 0.25em;
+    height: 3px;
+    background: var(--accent);
+  }
+  .tools {
+    position: relative;
+    padding-left: clamp(0.5rem, 1.8vw, 1.7rem);
+    margin-right: -0.65rem;
+    gap: 0.1rem;
+  }
+  .tools::before {
+    position: absolute;
+    content: '';
+    left: 0;
+    height: 1.3rem;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.28;
+  }
+  .tools > * {
+    width: 2.75rem;
+  }
+  button {
+    cursor: pointer;
+  }
+  a:is(:hover, :active),
+  button:is(:hover, :active),
+  .tools a[aria-current] {
+    color: var(--accent);
+  }
+  .mark:hover {
+    color: var(--text-primary);
+  }
+  @media (max-width: 36rem) {
+    .bar {
+      min-height: 4rem;
+      gap: 0;
+      justify-content: space-between;
+    }
+    .mark {
+      margin: 0;
+      justify-content: start;
+    }
+    .mark svg {
+      width: 2.125rem;
+    }
+    .tools {
+      padding: 0;
+      gap: 0;
+    }
+    .tools::before {
+      display: none;
+    }
+    .tools > * {
+      width: 2.45rem;
+    }
+  }
+  /* Phones: the mark and tools share the first row, the four sections get a row of their own. */
+  @media (max-width: 36rem) {
+    .bar {
+      flex-wrap: wrap;
+      padding-top: 0.45rem;
+    }
+    nav {
+      order: 1;
+      width: 100%;
+      justify-content: space-between;
+      gap: 0;
+    }
+    nav {
+      --pad: 0.25rem;
+      margin-inline: calc(-1 * var(--pad));
+    }
+  }
+</style>
 <script>
   function initializeThemeToggle() {
     const toggle = document.getElementById('theme-toggle');
-    // astro:page-load fires on the initial load as well as after a navigation, so
-    // this runs twice on a hard load. Marking the element makes the second run a
-    // no-op — a swap brings an unmarked element, which rebinds correctly.
-    if (!toggle || toggle.dataset.themeToggleBound === 'true') return;
-    toggle.dataset.themeToggleBound = 'true';
-
-    // ThemeScript owns the write, so persistence and <meta name="theme-color">
-    // stay on one code path instead of being reconciled after the fact.
+    if (!toggle) return;
     const setTheme = (window as Window & { __setTheme?: (theme: string) => void }).__setTheme;
 
-    const syncPressed = () =>
-      toggle.setAttribute(
-        'aria-pressed',
-        String(document.documentElement.getAttribute('data-theme') === 'dark'),
-      );
-
-    syncPressed();
-    toggle.addEventListener('click', () => {
-      const current = document.documentElement.getAttribute('data-theme');
-      setTheme?.(current === 'dark' ? 'light' : 'dark');
-      syncPressed();
-    });
+    toggle.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
+    toggle.onclick = () =>
+      setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
   }
 
-  // Fire on standard load and after Astro swaps components during navigation
   initializeThemeToggle();
   document.addEventListener('astro:page-load', initializeThemeToggle);
 </script>

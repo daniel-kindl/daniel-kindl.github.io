@@ -1,6 +1,6 @@
 ---
 title: 'Avoiding Unnecessary Hashing: A Tiered Comparison Strategy for Directory Sync'
-summary: 'Why comparing two directories efficiently means avoiding SHA-256 hashing whenever possible, and how a three-tier check (size, timestamp, hash) gets you both speed and correctness.'
+summary: 'Checking size and modification time first saves disk reads but can miss a same-size edit. Here’s when dirsync skips SHA-256 and when it hashes every file.'
 date: 2026-07-12
 tags: ['C#', '.NET', 'File Systems', 'Performance']
 draft: false
@@ -11,7 +11,7 @@ project: directory-sync-tool
 
 Reliably mirroring one directory to another means answering one question, over and over, for every file: _has this changed?_
 
-The naive answer is to hash both files and compare. It's also the slowest possible answer. Hashing every file on every sync run means reading the full contents of every file, every time. For a directory with gigabytes of mostly-unchanged data, that's a lot of wasted disk I/O for files that didn't change at all.
+Hash both copies and you have an answer. You also have to read every byte of both directories on every run. For gigabytes of mostly unchanged data, that’s a lot of disk I/O to find one changed file.
 
 ## Three tiers, cheapest first
 

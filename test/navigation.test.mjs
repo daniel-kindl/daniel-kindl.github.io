@@ -1,0 +1,83 @@
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { test } from 'node:test';
+import { extractIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
+
+const dist = join(import.meta.dirname, '..', 'dist');
+const read = (file) => readFileSync(join(dist, file), 'utf8');
+
+test('primary destinations and contact links are present before JavaScript loads', () => {
+  for (const file of listHtmlFiles(dist)) {
+    const html = read(file);
+    const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
+    const footer = extractLinks(html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '');
+    for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {
+      assert.ok(header.includes(path), file + ' header is missing ' + path);
+    }
+    for (const path of ['mailto:hello@danielkindl.dev', '/rss.xml', '/colophon']) {
+      assert.ok(footer.includes(path), file + ' footer is missing ' + path);
+    }
+  }
+});
+
+test('the homepage links to its selection and features the first entries from both indexes', () => {
+  const home = read('index.html');
+  assert.ok(extractLinks(home).includes('#projects'));
+  assert.ok(extractIds(home).has('projects'));
+  for (const [section, count] of [
+    ['projects', 2],
+    ['writing', 3],
+  ]) {
+    const entries = (html) => [
+      ...new Set(
+        extractLinks(html).filter(
+          (link) => link.startsWith('/' + section + '/') && !link.includes('/tags/'),
+        ),
+      ),
+    ];
+    const all = entries(read(section + '/index.html'));
+    assert.ok(all.length > 0);
+    assert.deepEqual(entries(home), all.slice(0, count));
+  }
+});
+
+test('every case study leads to the next project in the index, wrapping at the end', () => {
+  const links = extractLinks(read('projects/index.html'));
+  const projects = [...new Set(links.filter((link) => link.startsWith('/projects/')))];
+  assert.ok(projects.length > 1);
+  projects.forEach((path, i) => {
+    const next = projects[(i + 1) % projects.length];
+    const html = read(path.slice(1) + '/index.html');
+    assert.ok(extractLinks(html).includes(next), path + ' should link to ' + next);
+  });
+});
+
+test('contents links match the reading order on phones and desktops', () => {
+  const entries = listHtmlFiles(dist).filter((file) =>
+    /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
+  );
+  assert.ok(entries.length > 0);
+  for (const file of entries) {
+    const html = read(file);
+    const headings = [...html.matchAll(/<h[23]\b[^>]*\sid="([^"]+)"/g)].map(
+      (match) => '#' + match[1],
+    );
+    const lists = [...html.matchAll(/<ul\b[^>]*\bdata-toc\b[^>]*>.*?<\/ul>/gs)];
+    assert.equal(lists.length, headings.length >= 2 ? 2 : 0, file);
+    for (const [list] of lists) assert.deepEqual(extractLinks(list), headings, file);
+  }
+});
+
+test('search offers a labelled input and a browsable directory without the index', () => {
+  const page = read('search/index.html');
+  assert.match(page, /<label\b[^>]*for="search-input"/);
+  assert.match(page, /<input\b[^>]*id="search-input"/);
+  const directory = page.match(/<ul\b[^>]*id="search-directory".*?<\/ul>/s)?.[0] ?? '';
+  const files = listHtmlFiles(dist).filter(
+    (file) => file === 'about/index.html' || /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
+  );
+  for (const file of files) assert.match(read(file), /<\w+\b[^>]*\sdata-pagefind-body\b/, file);
+  const urls = files.map((file) => '/' + file.replace('/index.html', ''));
+  assert.deepEqual(extractLinks(directory).sort(), urls.sort());
+});

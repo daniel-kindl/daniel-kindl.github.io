@@ -1,73 +1,108 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Typography from '@components/ui/Typography.astro';
-import Tag from '@components/ui/Tag.astro';
-import Button from '@components/ui/Button.astro';
+import Icon from '@components/ui/Icon.astro';
 import ExternalLink from '@components/ui/ExternalLink.astro';
-import { getProjectTimelineLabel } from '@lib/projectTimeline';
 import { getProjectStatusLabel } from '@lib/projectStatus';
 
 interface Props {
   project: CollectionEntry<'projects'>;
-  index: number;
   headingLevel?: 'h2' | 'h3';
-  class?: string;
 }
 
-const { project, index, headingLevel = 'h2', class: className = '' }: Props = Astro.props;
-const isEven = index % 2 === 0;
-
-const timelineLabel = getProjectTimelineLabel(project.data.dates);
-const visibleStack = project.data.stack.slice(0, 4);
-const hiddenStackCount = project.data.stack.length - visibleStack.length;
+const { project, headingLevel: Heading = 'h2' }: Props = Astro.props;
+const { title, summary, stack, links, status } = project.data;
 ---
 
-<article
-  data-pagefind-ignore
-  class={`grid grid-cols-1 md:grid-cols-12 gap-6 items-start border-b border-(--border-color) pb-12 last:border-0 ${isEven ? 'md:pt-4' : 'md:pt-16'} ${className}`}
->
-  <div class={`md:col-span-7 flex flex-col ${isEven ? 'md:order-1' : 'md:order-2'}`}>
-    <Typography variant="eyebrow">
-      Project {String(index + 1).padStart(2, '0')} · {project.data.role}
-    </Typography>
-    <Typography variant="h2" as={headingLevel} class="mb-4">
-      {project.data.title}
-    </Typography>
-    <Typography variant="body" class="mb-6 max-w-xl text-(--text-muted)">
-      {project.data.summary}
-    </Typography>
-    <div class="mb-4 font-mono text-[10px] text-(--text-muted) uppercase md:hidden">
-      Status: {getProjectStatusLabel(project.data.status)} · Timeline: {timelineLabel}
-    </div>
-    <div class="mb-6 flex flex-wrap gap-2">
-      {visibleStack.map((tech: string) => (
-        <Tag label={tech} />
-      ))}
-      {hiddenStackCount > 0 && <Tag label={`+${hiddenStackCount} more`} />}
-    </div>
-    <div class="flex gap-3">
-      <Button href={`/projects/${project.id}`} variant="primary">
-        {' '}
-        Read Case Study →{' '}
-      </Button>
-      {project.data.links?.repository && (
-        <ExternalLink href={project.data.links.repository} variant="secondary">
-          Repository
+<article data-pagefind-ignore>
+  <div class="detail">
+    <Heading class="item-title">
+      <a href={`/projects/${project.id}`}>
+        {title}
+        <span class="sr-only"> case study</span>
+        <Icon name="arrow" class="shrink-0" size={24} />
+      </a>
+    </Heading>
+    <p class="stack">{stack.slice(0, 3).join(' · ')}</p>
+    <p>{summary}</p>
+    <div class="meta">
+      <span>{getProjectStatusLabel(status)}</span>
+      {links?.repository && (
+        <ExternalLink href={links.repository}>
+          GitHub<span class="sr-only"> for {title}</span>
         </ExternalLink>
       )}
     </div>
   </div>
-
-  <div
-    class={`hidden md:block md:col-span-5 font-mono text-[10px] text-(--text-muted) uppercase border-l border-(--border-color) pl-4 h-full self-stretch ${isEven ? 'md:order-2' : 'md:order-1'}`}
-  >
-    <div class="space-y-1">
-      <div>Status: {getProjectStatusLabel(project.data.status)}</div>
-      <div>Timeline: {timelineLabel}</div>
-      <div>
-        Stack: {project.data.stack.length}{' '}
-        {project.data.stack.length === 1 ? 'technology' : 'technologies'}
-      </div>
-    </div>
-  </div>
 </article>
+
+<style>
+  article {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    border-radius: 0.8rem;
+    overflow: hidden;
+    background: var(--surface);
+    border: 1px solid var(--border-color);
+    transition: border-color 0.15s;
+  }
+  article:has(.item-title a:is(:hover, :focus-visible)) {
+    border-color: var(--accent);
+  }
+  article:has(.item-title a:focus-visible) {
+    outline: 2px solid var(--accent-focus);
+    outline-offset: 4px;
+  }
+  .detail {
+    padding: clamp(1.25rem, 2.3vw, 2rem);
+    padding-bottom: 1rem;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+  .item-title a {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    outline: none;
+  }
+  .item-title a::after {
+    position: absolute;
+    content: '';
+    inset: 0;
+  }
+  .item-title :global(svg) {
+    color: var(--accent);
+  }
+  .stack {
+    font: var(--metadata);
+    color: var(--accent);
+    margin: 0.48rem 0 1.1rem;
+  }
+  p {
+    line-height: 1.55;
+    font-size: 1.06rem;
+    text-wrap: pretty;
+  }
+  .meta {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+    margin-top: auto;
+    padding-top: 1.2rem;
+  }
+  .meta :global(a) {
+    position: relative;
+    font-weight: 600;
+  }
+  .meta :global(a:hover) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.25rem;
+  }
+</style>

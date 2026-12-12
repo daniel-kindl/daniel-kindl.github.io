@@ -1,18 +1,17 @@
 ---
 title: 'Why Logging Matters'
-summary: 'A production fault leaves one record: what the system wrote down. How to decide what to log, how to shape it, and where the logs go.'
+summary: 'A payment fails once in production. What would you need in the logs to investigate it? How I choose what to record, where to send it and why to set a retention limit.'
 date: 2026-10-23
 tags: ['Software Design', 'Observability', 'Logging', 'Architecture']
 draft: false
 ---
 
 import Figure from '@components/content/Figure.astro';
-import architectureLight from '@assets/writing/logging-architecture-light.svg';
-import architectureDark from '@assets/writing/logging-architecture-dark.svg';
+import Architecture from '@assets/writing/logging-architecture.svg';
 
 ## The fault you cannot reproduce
 
-Take this example. A user reports that a payment page failed at 14:05. You open the code. It looks correct. You run the same steps on your machine. Everything works.
+A user reports that a payment page failed at 14:05. The code looks correct. You try the same steps on your machine and everything works.
 
 The failure happened once, in production, with data you do not have. You cannot replay it. You should not stop a live system to debug it. The only evidence is what the system wrote down at the time.
 
@@ -62,10 +61,9 @@ Logging is a cross-cutting concern. Almost every part of a system needs it. This
 The way to control this is to keep the parts separate. Business code calls one small logging interface. It does not know where the logs go. Collection, storage, and alerting are separate parts. You can change any of them without touching business code.
 
 <Figure
-  src={architectureLight}
-  srcDark={architectureDark}
-  alt="Diagram of a logging flow. Application code sends logs to a collector, then to storage. Storage feeds two branches: search and dashboards, and alert rules. A band below shows three guardrails: redaction, sampling, and a retention limit."
-  caption="Logs flow from application code to a collector, then to storage. Storage feeds two branches: search for investigation, and alert rules for notification. Redaction, sampling, and a retention limit guard the flow."
+  diagram={Architecture}
+  alt="Application logs pass through a collector into storage. Search, dashboards and alert rules read from storage. Redaction, sampling and retention limits apply across the flow."
+  caption="The same stored events support two tasks. Alerts tell you when to look. Search helps you investigate."
 />
 
 Read the figure from left to right.

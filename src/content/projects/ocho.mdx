@@ -1,6 +1,10 @@
 ---
 title: 'Ocho'
-summary: 'Minimal, drift-free EMOM and Tabata interval timer for Android, with full-screen phase colors legible mid-effort and self-updating release channels outside Google Play.'
+summary: 'An Android interval timer for EMOM and Tabata workouts. Each round follows the original schedule, so a late tick won’t delay the next round.'
+demo:
+  src: '../../assets/projects/ocho.png'
+  alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
+  caption: 'The background changes with the phase so you can check it at a glance.'
 role: 'Solo Developer'
 stack: ['Kotlin', 'Jetpack Compose', 'Hilt', 'Android', 'GitHub Actions']
 links:
@@ -17,17 +21,17 @@ import Swatch from '@components/content/Swatch.astro';
 
 ## Context
 
-Built for reliability during physical exercise: a minimal, single-purpose workout interval timer for EMOM and Tabata sessions, rather than a general-purpose fitness app with a timer bolted on. The constraint driving every design decision is that you are mid-effort and usually not looking at the screen.
+Mid-workout, you’re usually looking away from the screen. I wanted a timer you could follow by sound and vibration alone.
 
 The name fits the same brief. An _ocho_ is a figure-eight step in tango, and it is Spanish for _eight_, the round count of a classic Tabata.
 
 ## Architecture
 
-Kotlin and Jetpack Compose on Material 3, with Hilt for dependency injection and a clean-architecture split across `domain`, `data`, and `ui`. The domain layer carries no `android.*` imports, which is what makes the timing logic testable without an emulator. The engines, the config models, and the version comparison all run as plain JVM unit tests.
+AI agents wrote the Kotlin and Jetpack Compose code under my direction. Ocho uses Material 3, Hilt for dependency injection and a clean-architecture split across `domain`, `data`, and `ui`. The domain layer carries no `android.*` imports, which is what makes the timing logic testable without an emulator. The engines, the config models, and the version comparison all run as plain JVM unit tests.
 
 ## Drift-free timing
 
-Every interval boundary is an absolute timestamp anchored to `startTime + N × intervalMillis` and recalculated on each tick, rather than a sum of `delay()` calls. A late or missed tick self-corrects instead of compounding; over a twenty-minute session that is the difference between finishing on the minute and finishing several seconds late.
+On each tick, Ocho recalculates the next boundary from `startTime + N × intervalMillis`. Chaining `delay()` calls would carry each late tick into the next round. Over a twenty-minute session that’s the difference between finishing on the minute and finishing several seconds late.
 
 Pause works the same way, accumulating total paused duration and subtracting it:
 
@@ -35,11 +39,11 @@ Pause works the same way, accumulating total paused duration and subtracting it:
 effectiveElapsed = now - startTime - totalPausedMs
 ```
 
-The anchoring survives any number of pauses, because nothing is ever accumulated forward.
+The anchor survives any number of pauses because no timing error accumulates from one round to the next.
 
 ## The phase color system
 
-The session screen's background is the primary information channel, not decoration. Four states, each owning one full-bleed plate:
+The background is the primary information channel when you glance at the screen. Each phase gets a full-screen plate.
 
 | Phase      | Light plate                | Dark plate                 | On-plate text |
 | ---------- | -------------------------- | -------------------------- | ------------- |
@@ -48,7 +52,9 @@ The session screen's background is the primary information channel, not decorati
 | `REST`     | <Swatch color="#B0D8BE" /> | <Swatch color="#5CA47C" /> | Ink           |
 | `COMPLETE` | <Swatch color="#7C6CF0" /> | <Swatch color="#5645C4" /> | White         |
 
-Rest is a light plate deliberately, and it is the one phase that does not drop to a 700 step in dark theme. Red-500 and green-500 sit at nearly the same lightness, so under deuteranopia (roughly 8% of men, in a category that skews male) work and rest converge into two similar mid-tones and the primary information channel fails outright. Separating them by lightness as well as hue keeps them distinct with no color vision at all, and the on-plate text flips from white to ink as a second, redundant signal.
+Red-500 and green-500 sit at nearly the same lightness. With deuteranopia, work and rest would look like two similar mid-tones. Red-green color vision deficiency affects roughly 8% of men.
+
+That’s why I kept rest light. It’s the only phase that doesn’t drop to a 700 step in the dark theme. Separating work and rest by lightness as well as hue keeps them distinct even in grayscale. The text flips from white to ink as a second cue.
 
 ```kotlin
 fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
@@ -59,7 +65,9 @@ fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
 }
 ```
 
-Phase is never carried by color alone. The plate, the uppercase label, the audio tone, and the haptic all say the same thing. Because all four signal colors are spent on phases, errors cannot be red-on-red: they render as a tinted plate inside the layout instead, and an error raised mid-session waits for the next rest interval rather than covering the running clock.
+Phase is never carried by color alone. The plate, the uppercase label, the audio tone and the haptic all say the same thing.
+
+All four signal colors are already in use. A red error during work would be red on red, so errors get a separate tinted plate inside the layout. A mid-session error waits for the next rest interval so it never covers the running clock.
 
 ## Distribution outside Google Play
 
