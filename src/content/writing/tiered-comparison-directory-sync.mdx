@@ -11,7 +11,7 @@ project: directory-sync-tool
 
 Reliably mirroring one directory to another means answering one question, over and over, for every file: _has this changed?_
 
-Hash both copies and you have an answer. You also have to read every byte of both directories on every run, even if only one file changed.
+Hash both copies and you have an answer. You also have to read every byte of both directories on every run. For gigabytes of mostly unchanged data, that’s a lot of disk I/O to find one changed file.
 
 ## Three tiers, cheapest first
 
