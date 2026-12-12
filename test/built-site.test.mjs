@@ -11,6 +11,7 @@ import {
   findBrokenLinks,
   findFigureImageProblems,
   findHeadMetadataProblems,
+  findUnsafeBlankLinks,
   hasNoindex,
   listHtmlFiles,
   resolvePath,
@@ -30,6 +31,14 @@ test('internal links and anchors resolve', () => {
     broken.push(...findBrokenLinks(dist, rel, readFileSync(join(dist, rel), 'utf8')));
   }
   assert.deepEqual(broken, []);
+});
+
+test('links that open a new tab have rel="noopener"', () => {
+  const problems = [];
+  for (const rel of listHtmlFiles(dist)) {
+    problems.push(...findUnsafeBlankLinks(rel, readFileSync(join(dist, rel), 'utf8')));
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('RSS feed is well formed and every item points at a built page', () => {
