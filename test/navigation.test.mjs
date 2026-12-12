@@ -21,6 +21,17 @@ test('primary destinations and contact links are present before JavaScript loads
   }
 });
 
+test('primary links can wrap and the home header stays in the document flow', () => {
+  const home = read('index.html');
+  const styles = extractLinks(home)
+    .filter((link) => link.endsWith('.css'))
+    .map(read)
+    .join('\n');
+  const css = (home + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+  assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
+  assert.ok(/\.mast\.home\s*\{[^}]*position:\s*relative/.test(css), 'home header is out of flow');
+});
+
 test('the homepage links to its selection and features the first entries from both indexes', () => {
   const home = read('index.html');
   assert.ok(extractLinks(home).includes('#projects'));
