@@ -44,9 +44,9 @@ logs, and `npx astro dev stop` stops it.
 | `src/content/`              | The entries: `projects/` and `writing/`. See [`docs/content.md`](docs/content.md).          |
 | `src/content.config.ts`     | The schemas of the two collections.                                                         |
 | `src/components/ui/`        | Shared controls, icons, container and table of contents.                                    |
-| `src/components/portfolio/` | Project covers, project cards and writing lists.                                            |
+| `src/components/portfolio/` | Project cards and writing lists.                                                            |
 | `src/components/content/`   | `ReadingBody` with code copying, plus `Figure` and `Swatch` for MDX.                        |
-| `src/assets/`               | Project illustrations in `covers/` and real screenshots in `projects/`.                     |
+| `src/assets/`               | Real screenshots in `projects/` and diagrams in `writing/`.                                 |
 | `src/layouts/Layout.astro`  | Page metadata, theme setup, navigation, header and footer.                                  |
 | `src/data/cv.ts`            | Profile data for the home page, About, CV and search directory.                             |
 | `src/lib/`                  | Helpers and their unit tests.                                                               |
