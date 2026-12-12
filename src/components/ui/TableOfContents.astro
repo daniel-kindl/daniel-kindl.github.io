@@ -12,7 +12,7 @@ interface Props {
 }
 const { headings, variant }: Props = Astro.props;
 
-const linkClasses = `block text-(--text-muted) underline decoration-(--border-color) underline-offset-2 transition-colors hover:text-(--text-primary) hover:decoration-(--text-primary) ${focusRingStyles}`;
+const linkClasses = `block text-(--text-muted) underline decoration-(--text-muted) underline-offset-2 transition-colors hover:text-(--text-primary) hover:decoration-(--text-primary) ${focusRingStyles}`;
 ---
 
 {variant === 'mobile' ? (
@@ -32,7 +32,7 @@ const linkClasses = `block text-(--text-muted) underline decoration-(--border-co
   </details>
 ) : (
   <nav aria-label="Table of contents" class="space-y-2">
-    <p class="font-mono text-[10px] text-(--text-muted) uppercase">On This Page</p>
+    <p class="font-mono text-xs text-(--text-muted) uppercase">On This Page</p>
     <ul class="space-y-1 font-mono text-xs" data-toc>
       {headings.map((heading) => (
         <li class={heading.depth === 3 ? 'pl-4' : ''}>

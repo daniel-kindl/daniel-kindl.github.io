@@ -139,7 +139,7 @@ const imageURL = new URL(ogImage, Astro.site);
           const button = document.createElement('button');
           button.type = 'button';
           button.className =
-            'copy-code-button absolute right-2 top-2 flex min-h-[44px] min-w-[44px] items-center justify-center border border-(--border-color) bg-(--bg-primary) px-2 font-mono text-[10px] uppercase tracking-tight text-(--text-muted) opacity-0 transition-opacity duration-150 group-hover:opacity-100 hover:border-(--text-primary) hover:text-(--text-primary) focus-visible:opacity-100 [@media(hover:none)]:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent-focus)';
+            'copy-code-button absolute right-2 top-2 flex min-h-[44px] min-w-[44px] items-center justify-center border border-(--border-color) bg-(--bg-primary) px-2 font-mono text-xs uppercase tracking-tight text-(--text-muted) opacity-0 transition-opacity duration-150 group-hover:opacity-100 hover:border-(--text-primary) hover:text-(--text-primary) focus-visible:opacity-100 [@media(hover:none)]:opacity-100 outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--accent-focus)';
           button.textContent = '[Copy]';
           button.setAttribute('aria-label', 'Copy code to clipboard');
 

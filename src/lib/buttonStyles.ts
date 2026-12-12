@@ -19,7 +19,7 @@ const sizing: Record<ButtonVariant, string> = {
 };
 
 const underlinedLink =
-  'text-(--text-muted) hover:text-(--text-primary) underline underline-offset-4 decoration-(--border-color) hover:decoration-(--text-primary) active:text-(--text-primary) active:decoration-(--text-primary)';
+  'text-(--text-muted) hover:text-(--text-primary) underline underline-offset-4 decoration-(--text-muted) hover:decoration-(--text-primary) active:text-(--text-primary) active:decoration-(--text-primary)';
 
 const appearance: Record<ButtonVariant, string> = {
   primary:

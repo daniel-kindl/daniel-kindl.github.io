@@ -21,12 +21,12 @@ const { title, time, promotedFrom }: Props = Astro.props;
     <Typography variant="h3" class="text-sm! font-bold tracking-tight">
       {title}
     </Typography>
-    <span class="font-mono text-[10px] tracking-wider text-(--text-muted) uppercase tabular-nums">
+    <span class="font-mono text-xs tracking-wider text-(--text-muted) uppercase tabular-nums">
       {time}
     </span>
   </div>
   {promotedFrom && (
-    <div class="mt-1 font-mono text-[10px] tracking-wider text-(--text-muted) uppercase">
+    <div class="mt-1 font-mono text-xs tracking-wider text-(--text-muted) uppercase">
       [Promoted from {promotedFrom}]
     </div>
   )}

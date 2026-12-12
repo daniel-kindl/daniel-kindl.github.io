@@ -97,7 +97,7 @@ const linkLabels = [
             )}
           </div>
           <div class="mt-6 flex flex-wrap items-center gap-2">
-            <span class="mr-1 font-mono text-[10px] text-(--text-muted) uppercase">Built with</span>
+            <span class="mr-1 font-mono text-xs text-(--text-muted) uppercase">Built with</span>
             {project.data.stack.map((tech: string) => (
               <Tag label={tech} />
             ))}
@@ -111,7 +111,7 @@ const linkLabels = [
       </Container>
     </div>
 
-    <div class="border-b border-(--border-color) bg-(--bg-primary) py-8 font-mono text-[10px] text-(--text-muted)">
+    <div class="border-b border-(--border-color) bg-(--bg-primary) py-8 font-mono text-xs text-(--text-muted)">
       {/* A <div> wrapping each <dt>/<dd> pair is valid inside <dl> and keeps the
           grid items intact, so the band gains description-list semantics without
           any layout change. */}
@@ -147,7 +147,7 @@ const linkLabels = [
         <aside
           class:list={[
             !relatedPosts.length && 'hidden md:block',
-            'h-fit space-y-4 border-l border-(--border-color) pl-6 font-mono text-[10px] text-(--text-muted) md:sticky md:top-6 md:col-span-4',
+            'h-fit space-y-4 border-l border-(--border-color) pl-6 font-mono text-xs text-(--text-muted) md:sticky md:top-6 md:col-span-4',
           ]}
         >
           {hasToc && (
@@ -163,7 +163,7 @@ const linkLabels = [
                   <li>
                     <a
                       href={`/writing/${post.id}`}
-                      class="leading-relaxed text-(--text-primary) underline decoration-(--border-color) underline-offset-2 hover:decoration-(--text-primary)"
+                      class="leading-relaxed text-(--text-primary) underline decoration-(--text-muted) underline-offset-2 hover:decoration-(--text-primary)"
                     >
                       {post.data.title}
                     </a>

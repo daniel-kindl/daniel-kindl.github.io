@@ -224,7 +224,7 @@
     color: var(--text-primary);
     text-decoration: underline;
     text-underline-offset: 2px;
-    text-decoration-color: var(--border-color);
+    text-decoration-color: var(--text-muted);
     transition: text-decoration-color 0.15s ease;
   }
 
