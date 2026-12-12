@@ -68,3 +68,16 @@ test('contents links match the reading order on phones and desktops', () => {
     for (const [list] of lists) assert.deepEqual(extractLinks(list), headings, file);
   }
 });
+
+test('search offers a labelled input and a browsable directory without the index', () => {
+  const page = read('search/index.html');
+  assert.match(page, /<label\b[^>]*for="search-input"/);
+  assert.match(page, /<input\b[^>]*id="search-input"/);
+  const directory = page.match(/<ul\b[^>]*id="search-directory".*?<\/ul>/s)?.[0] ?? '';
+  const files = listHtmlFiles(dist).filter(
+    (file) => file === 'about/index.html' || /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
+  );
+  for (const file of files) assert.match(read(file), /<\w+\b[^>]*\sdata-pagefind-body\b/, file);
+  const urls = files.map((file) => '/' + file.replace('/index.html', ''));
+  assert.deepEqual(extractLinks(directory).sort(), urls.sort());
+});
