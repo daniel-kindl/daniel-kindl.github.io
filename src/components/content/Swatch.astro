@@ -16,5 +16,5 @@ const { color, label }: Props = Astro.props;
     style={`background-color: ${color}`}
     aria-hidden="true"
   ></span>
-  <code class="font-mono text-xs tracking-tight uppercase">{label ?? color}</code>
+  <span class="text-sm font-medium uppercase tabular-nums">{label ?? color}</span>
 </span>

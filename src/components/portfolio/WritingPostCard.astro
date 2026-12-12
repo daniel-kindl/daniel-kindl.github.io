@@ -58,7 +58,8 @@ const { title, date, summary, tags } = post.data;
     display: flex;
     gap: 0.44rem;
     flex-direction: column;
-    font: 400 0.81rem/1.55 var(--font-mono);
+    font: var(--metadata);
+    font-variant-numeric: tabular-nums;
   }
   .item-title a {
     display: flex;
@@ -97,7 +98,6 @@ const { title, date, summary, tags } = post.data;
     .byline {
       flex-direction: row;
       flex-wrap: wrap;
-      font-size: 0.77rem;
     }
     .byline span::before {
       content: '·';

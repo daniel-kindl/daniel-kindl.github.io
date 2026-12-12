@@ -112,14 +112,14 @@ const directory = [
   }
   li span {
     color: var(--text-muted);
-    font: 500 0.8rem/1.5 var(--font-mono);
+    font: var(--metadata);
   }
   li :global(svg) {
     color: var(--accent);
     align-self: center;
   }
   strong {
-    font: 600 1.1rem/1.4 var(--font-display);
+    font: 600 1.1rem/1.4 var(--font-sans);
     letter-spacing: -0.02em;
   }
   .search :global(a:is(:hover, :active)) {
@@ -129,7 +129,7 @@ const directory = [
     display: block;
   }
   #search-results :global(strong) {
-    font: 700 1.34rem/1.3 var(--font-display);
+    font: 700 1.34rem/1.3 var(--font-sans);
     letter-spacing: -0.02em;
   }
   #search-results :global(p) {

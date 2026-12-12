@@ -122,8 +122,9 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 | `WORK` | <Swatch color="#E5484D" /> | White    |
 ```
 
-- `Figure` takes an imported image in `src` or the path of a video under `public/` in `video`.
-  Do not give both. `caption` is always necessary, and `alt` is necessary for an image.
+- Give `Figure` one source. Use `src` for an imported image, `diagram` for an imported SVG
+  component or `video` for a video under `public/`. Inline diagrams inherit the page font and
+  theme colors. Give every figure a `caption` and every image or diagram an `alt` description.
   `./eng/verify.sh` fails when the caption or the alt text is missing.
 - Put images in `src/assets/` and import them. Do not use a URL string. The import lets
   `astro:assets` convert the image to AVIF and WebP and set its size.

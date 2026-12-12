@@ -771,3 +771,23 @@ and JetBrains Mono for code and data.
 **Consequences:** One 15 KB WOFF2 file covers weights 600 through 700 and Latin text including
 Czech. The preload and the local fallback in the display stack keep the name on one line while
 the font loads. Recheck the fallback metrics if the display face changes.
+
+---
+
+## 29. Finlandica for text and JetBrains Mono for code
+
+**Status:** Accepted, 2026-12-12 (supersedes #8, #26 and #28)
+
+**Context:** The home name fills the sky at 6rem. The same family needs to read well in
+long articles at 17–19px and distinguish dates and tags from surrounding text.
+
+**Decision:** Use [Finlandica](https://github.com/google/fonts/tree/main/ofl/finlandica)
+at weights 400 through 700. Its square dots and angular strokes fit the station artwork.
+Set metadata in medium weight and use tabular figures for dates. Keep
+[JetBrains Mono](https://github.com/google/fonts/tree/main/ofl/jetbrainsmono) at 400 for code.
+Both WOFF2 files are Latin subsets with Czech diacritics under the SIL OFL 1.1.
+
+**Consequences:** The home page preloads 23,616 bytes of text type. Code adds 11,984 bytes
+on demand. The old three preloads totaled 57,904 bytes. Recheck fallback widths against
+Daniel’s name and the logging article after a font change. Check the printed CV on A4 and
+US Letter as well.

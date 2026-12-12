@@ -68,7 +68,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
         <p class="font-bold">
           {employer.name}, {employer.location}
         </p>
-        <p class="mt-1 mb-6 max-w-[60ch]">{employer.context}</p>
+        <p class="mt-1 mb-6 max-w-[54ch]">{employer.context}</p>
         <div class="space-y-5">
           {experience.map((item) => (
             <article class="break-inside-avoid">
@@ -155,8 +155,8 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
     overflow-wrap: anywhere;
   }
   .role {
-    font: 600 1.4rem/1.5 var(--font-display);
-    letter-spacing: -0.015em;
+    font: 600 1.4rem/1.5 var(--font-sans);
+    letter-spacing: -0.01em;
     color: var(--text-muted);
     margin-top: 0.45rem;
   }
@@ -186,18 +186,21 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
     padding-top: 2.1rem;
   }
   h2 {
-    font: 670 clamp(1.65rem, 2.4vw, 2.2rem)/1.12 var(--font-display);
-    letter-spacing: -0.025em;
+    font: 680 clamp(1.65rem, 2.4vw, 2.2rem)/1.14 var(--font-sans);
+    letter-spacing: -0.02em;
     margin-bottom: 1.15rem;
     break-after: avoid;
   }
   h3 {
-    font: 650 1.22rem/1.4 var(--font-display);
-    letter-spacing: -0.025em;
+    font: 650 1.22rem/1.4 var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .period {
+    font-variant-numeric: tabular-nums;
   }
   .period,
   .stack {
-    font: 400 0.815rem/1.6 var(--font-mono);
+    font: var(--metadata);
     color: var(--text-muted);
   }
   .stack {
@@ -211,7 +214,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
   }
   @media print {
     .cv {
-      font-size: 10.75pt;
+      font-size: 11pt;
       line-height: 1.4;
       max-width: none;
       padding-top: 0;
@@ -252,7 +255,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
     }
     .period,
     .stack {
-      font-size: 8pt;
+      font-size: 9pt;
       line-height: 1.3;
     }
     .stack {

@@ -7,8 +7,7 @@ draft: false
 ---
 
 import Figure from '@components/content/Figure.astro';
-import architectureLight from '@assets/writing/logging-architecture-light.svg';
-import architectureDark from '@assets/writing/logging-architecture-dark.svg';
+import Architecture from '@assets/writing/logging-architecture.svg';
 
 ## The fault you cannot reproduce
 
@@ -62,8 +61,7 @@ Logging is a cross-cutting concern. Almost every part of a system needs it. This
 The way to control this is to keep the parts separate. Business code calls one small logging interface. It does not know where the logs go. Collection, storage, and alerting are separate parts. You can change any of them without touching business code.
 
 <Figure
-  src={architectureLight}
-  srcDark={architectureDark}
+  diagram={Architecture}
   alt="Application logs pass through a collector into storage. Search, dashboards and alert rules read from storage. Redaction, sampling and retention limits apply across the flow."
   caption="The same stored events support two tasks. Alerts tell you when to look. Search helps you investigate."
 />

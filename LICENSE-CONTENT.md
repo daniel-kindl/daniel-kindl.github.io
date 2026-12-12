@@ -34,15 +34,13 @@ All other content stays all rights reserved by Daniel Kindl. This includes:
 The fonts keep their own license, SIL Open Font License 1.1 (SIL OFL 1.1). Neither the MIT license
 nor CC BY 4.0 changes this. The font files and their license files are in `public/fonts`:
 
-| Font file                               | License file            |
-| --------------------------------------- | ----------------------- |
-| `Oxanium-VariableFont_wght.woff2`       | `Oxanium-OFL.txt`       |
-| `JetBrainsMono-VariableFont_wght.woff2` | `JetBrainsMono-OFL.txt` |
-| `KindlSans-VariableFont_wght.woff2`     | `KindlSans-OFL.txt`     |
+| Font file                            | License file            |
+| ------------------------------------ | ----------------------- |
+| `Finlandica-VariableFont_wght.woff2` | `Finlandica-OFL.txt`    |
+| `JetBrainsMono.woff2`                | `JetBrainsMono-OFL.txt` |
 
-Each license file is the upstream SIL OFL 1.1 text with the upstream copyright line, with no change except line ends.
+Both files are Latin subsets with Czech diacritics. Finlandica 1.064 keeps its weight range
+of 400 to 700. JetBrains Mono 2.211 uses the regular weight (400).
 
-Kindl Sans is a Modified Version of IBM Plex Sans 3.201 under the SIL OFL 1.1. It is based on IBM
-Plex Sans by IBM Corp. It is a subset with a new name, because the OFL does not let a Modified
-Version use the Reserved Font Name "Plex". `KindlSans-OFL.txt` is the IBM Plex license text. The
-steps that made the file are in `public/fonts/KindlSans-README.txt`.
+Each license includes the upstream copyright line and the full SIL OFL 1.1 text. The Finlandica
+license file omits the GitHub navigation links that follow the license in the upstream file.
