@@ -78,7 +78,77 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     width: clamp(13rem, 23vw, 19rem);
     aspect-ratio: 144/70;
     image-rendering: pixelated;
-    background: center / contain no-repeat url('/art/mail.webp');
+    /* Seven frames side by side: rest, blink, glance, tail right 1 and 2, tail left 1 and 2. */
+    background: url('/art/mail-cat.webp') 0 0 / 700% 100% no-repeat;
+  }
+  /* While the footer is on screen the cat sweeps its tail, glances at the mailbox and blinks. */
+  @media (prefers-reduced-motion: no-preference) {
+    .mail.awake {
+      animation: cat 5s steps(1, end) infinite;
+    }
+  }
+  @keyframes cat {
+    0%,
+    100% {
+      background-position-x: 0%;
+    }
+    8% {
+      background-position-x: 50%;
+    }
+    11% {
+      background-position-x: 66.667%;
+    }
+    14% {
+      background-position-x: 50%;
+    }
+    17% {
+      background-position-x: 0%;
+    }
+    20% {
+      background-position-x: 83.333%;
+    }
+    23% {
+      background-position-x: 100%;
+    }
+    26% {
+      background-position-x: 83.333%;
+    }
+    29% {
+      background-position-x: 50%;
+    }
+    32% {
+      background-position-x: 66.667%;
+    }
+    35% {
+      background-position-x: 50%;
+    }
+    38% {
+      background-position-x: 0%;
+    }
+    52% {
+      background-position-x: 33.333%;
+    }
+    68% {
+      background-position-x: 0%;
+    }
+    72% {
+      background-position-x: 16.667%;
+    }
+    75% {
+      background-position-x: 0%;
+    }
+    84% {
+      background-position-x: 50%;
+    }
+    87% {
+      background-position-x: 66.667%;
+    }
+    90% {
+      background-position-x: 50%;
+    }
+    93% {
+      background-position-x: 0%;
+    }
   }
   .links {
     column-gap: clamp(0.85rem, 2vw, 2rem);
@@ -120,3 +190,16 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
     }
   }
 </style>
+<script>
+  // Run the cat loop only while the footer is visible.
+  function wakeCat() {
+    const cat = document.querySelector<HTMLElement>('footer .mail');
+    if (!cat || !('IntersectionObserver' in window)) return;
+    new IntersectionObserver(([entry]) =>
+      cat.classList.toggle('awake', entry.isIntersecting),
+    ).observe(cat);
+  }
+
+  wakeCat();
+  document.addEventListener('astro:after-swap', wakeCat);
+</script>

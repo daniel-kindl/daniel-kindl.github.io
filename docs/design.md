@@ -176,10 +176,15 @@ and tools on top, the four sections spread across the second row.
 The dawn and dusk scenes share a 1280 × 300 pixel grid. The home page positions a blinking
 beacon and a passing meteor relative to that grid. Both animations stop within five seconds.
 Reduced motion keeps the sky still.
+The cat by the footer mailbox sweeps its tail, glances at the mailbox and blinks on a 5-second
+loop. The loop runs only while the footer is on screen. `public/art/mail-cat.webp` holds seven
+144 × 70 frames side by side: rest, blink, glance, tail right by one and two pixels, tail left by
+one and two pixels. Edit the frames together so the scene stays aligned.
 Hover changes color only; nothing moves under the pointer. Movement (the button press, the
-beacon, the meteor) is opt-in under `prefers-reduced-motion: no-preference`. Reduced motion keeps
-the 120ms page cross-fade and color feedback. The scenes and the mailbox are static WebP files in
-`public/art/`. Use pixelated scaling and keep decorative art hidden from assistive technology.
+beacon, the meteor, the cat) is opt-in under `prefers-reduced-motion: no-preference`. Reduced
+motion keeps the 120ms page cross-fade and color feedback and shows the resting cat. The scenes
+and the mailbox are WebP files in `public/art/`. Use pixelated scaling and keep decorative art
+hidden from assistive technology.
 
 Projects have no illustrated covers. A case study can show a real screenshot. The link opens
 the capture at full size. Keep pixel art to the home scenes, the 404 page and the footer.
