@@ -48,7 +48,7 @@ const relatedPosts = await getRelatedPosts(project.id);
         </div>
         <h1 class:list={['title', { long: title.length > 18 }]}>{title}</h1>
         <p class="lead">{summary}</p>
-        <dl>
+        <dl data-pagefind-ignore>
           <div>
             <dt>Role</dt>
             <dd>{role}</dd>
@@ -63,11 +63,11 @@ const relatedPosts = await getRelatedPosts(project.id);
           </div>
           <div>
             <dt>Stack</dt>
-            <dd>{stack.join(' · ')}</dd>
+            <dd data-pagefind-meta="stack">{stack.join(' · ')}</dd>
           </div>
         </dl>
         {actions.length > 0 && (
-          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" data-pagefind-ignore>
             {actions.map((action, index) => (
               <ExternalLink href={action.href!} variant={index === 0 ? 'primary' : 'link'}>
                 {action.label}
@@ -80,7 +80,7 @@ const relatedPosts = await getRelatedPosts(project.id);
         {demo && fullSize && (
           <a class="capture" href={fullSize.src} data-astro-reload>
             <Figure {...demo} eager />
-            <span>
+            <span data-pagefind-ignore>
               Full size <Icon name="external" size={14} />
             </span>
           </a>

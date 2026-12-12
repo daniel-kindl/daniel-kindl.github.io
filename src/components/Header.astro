@@ -55,13 +55,21 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 
 <style>
   .mast {
+    --bar-height: clamp(4.5rem, 7vw, 6.25rem);
     border-bottom: 1px solid var(--border-color);
   }
   .mast.home {
-    position: absolute;
-    inset: 0 0 auto;
+    position: relative;
     z-index: 2;
     border: 0;
+    background: var(--sky-fill);
+  }
+  /* Overlap the desktop sky by one bar. Extra rows still push the intro down. */
+  @media (width > 56rem) {
+    .mast.home {
+      margin-bottom: calc(-1 * var(--bar-height));
+      background: transparent;
+    }
   }
   .bar,
   nav,
@@ -72,7 +80,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     align-items: center;
   }
   .bar {
-    min-height: clamp(4.5rem, 7vw, 6.25rem);
+    min-height: var(--bar-height);
     gap: clamp(0.65rem, 2.4vw, 2.25rem);
   }
   a,
@@ -92,6 +100,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   }
   nav {
     --pad: 0.6rem;
+    flex-wrap: wrap;
     gap: max(0rem, clamp(1.1rem, 2.9vw, 2.8rem) - 2 * var(--pad));
     font: 600 1rem/1.25 var(--font-sans);
   }
@@ -169,11 +178,9 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     }
     nav {
       order: 1;
-      width: 100%;
+      flex: 1 0 100%;
       justify-content: space-between;
       gap: 0;
-    }
-    nav {
       --pad: 0.25rem;
       margin-inline: calc(-1 * var(--pad));
     }

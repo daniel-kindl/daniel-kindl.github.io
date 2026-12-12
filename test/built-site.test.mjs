@@ -11,6 +11,7 @@ import {
   findBrokenLinks,
   findFigureImageProblems,
   findHeadMetadataProblems,
+  findUnsafeBlankLinks,
   hasNoindex,
   listHtmlFiles,
   resolvePath,
@@ -30,6 +31,14 @@ test('internal links and anchors resolve', () => {
     broken.push(...findBrokenLinks(dist, rel, readFileSync(join(dist, rel), 'utf8')));
   }
   assert.deepEqual(broken, []);
+});
+
+test('links that open a new tab have rel="noopener"', () => {
+  const problems = [];
+  for (const rel of listHtmlFiles(dist)) {
+    problems.push(...findUnsafeBlankLinks(rel, readFileSync(join(dist, rel), 'utf8')));
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('RSS feed is well formed and every item points at a built page', () => {
@@ -89,6 +98,15 @@ test('only the 404 page is noindex', () => {
     hasNoindex(readFileSync(join(dist, rel), 'utf8')),
   );
   assert.deepEqual(noindex, ['404.html']);
+});
+
+test('the 404 page references both valley scenes', () => {
+  const page = readFileSync(join(dist, '404.html'), 'utf8');
+  for (const scene of ['dawn', 'dusk']) {
+    const path = `art/${scene}.webp`;
+    assert.ok(page.includes('/' + path), `404.html is missing ${path}`);
+    assert.ok(existsSync(join(dist, path)), `dist is missing ${path}`);
+  }
 });
 
 // Fixture tests: prove the checkers fail on known-bad input.
