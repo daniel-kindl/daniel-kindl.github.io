@@ -43,10 +43,13 @@ import Icon from '@components/ui/Icon.astro';
     color: var(--accent);
   }
   .valley {
-    background: url('/art/dusk.webp') 72% center / cover;
+    background: url('/art/dawn.webp') 72% center / cover;
     image-rendering: pixelated;
     aspect-ratio: 1.3;
     border-radius: 0.75rem;
+  }
+  :global([data-theme='dark']) .valley {
+    background-image: url('/art/dusk.webp');
   }
   @media (max-width: 48rem) {
     .lost {

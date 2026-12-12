@@ -11,6 +11,7 @@ import {
   findBrokenLinks,
   findFigureImageProblems,
   findHeadMetadataProblems,
+  findUnsafeBlankLinks,
   hasNoindex,
   listHtmlFiles,
   resolvePath,
@@ -30,6 +31,14 @@ test('internal links and anchors resolve', () => {
     broken.push(...findBrokenLinks(dist, rel, readFileSync(join(dist, rel), 'utf8')));
   }
   assert.deepEqual(broken, []);
+});
+
+test('links that open a new tab have rel="noopener"', () => {
+  const problems = [];
+  for (const rel of listHtmlFiles(dist)) {
+    problems.push(...findUnsafeBlankLinks(rel, readFileSync(join(dist, rel), 'utf8')));
+  }
+  assert.deepEqual(problems, []);
 });
 
 test('RSS feed is well formed and every item points at a built page', () => {
@@ -84,11 +93,43 @@ test('every built page has a title, a description, one canonical URL, and one h1
   assert.deepEqual(problems, []);
 });
 
+// Search results show about 160 characters. Case studies and posts take their
+// description from the owner's summary, so their wording is not checked here.
+test('meta descriptions are 50 to 160 characters, except case studies and posts', () => {
+  const problems = [];
+  let checked = 0;
+  for (const rel of listHtmlFiles(dist)) {
+    if (/^projects\/[^/]+\//.test(rel) || /^writing\/(?!tags\/)[^/]+\//.test(rel)) continue;
+    const match = readFileSync(join(dist, rel), 'utf8').match(
+      /<meta\s+name="description"\s+content="([^"]*)"/,
+    );
+    const entities = { amp: '&', quot: '"', '#39': "'" };
+    const description = (match?.[1] ?? '').replace(
+      /&(amp|quot|#39);/g,
+      (_, name) => entities[name],
+    );
+    const length = [...description].length;
+    checked += 1;
+    if (length < 50 || length > 160) problems.push(`${rel}: ${length} characters`);
+  }
+  assert.ok(checked > 0, 'no pages were checked');
+  assert.deepEqual(problems, []);
+});
+
 test('only the 404 page is noindex', () => {
   const noindex = listHtmlFiles(dist).filter((rel) =>
     hasNoindex(readFileSync(join(dist, rel), 'utf8')),
   );
   assert.deepEqual(noindex, ['404.html']);
+});
+
+test('the 404 page references both valley scenes', () => {
+  const page = readFileSync(join(dist, '404.html'), 'utf8');
+  for (const scene of ['dawn', 'dusk']) {
+    const path = `art/${scene}.webp`;
+    assert.ok(page.includes('/' + path), `404.html is missing ${path}`);
+    assert.ok(existsSync(join(dist, path)), `dist is missing ${path}`);
+  }
 });
 
 // Fixture tests: prove the checkers fail on known-bad input.

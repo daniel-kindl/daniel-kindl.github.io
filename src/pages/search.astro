@@ -156,10 +156,13 @@ const directory = [
 </style>
 
 <script>
+  import { filterSymbolMatches } from '@lib/search';
+
   interface PagefindResult {
+    content: string;
     url: string;
     excerpt: string;
-    meta: { title?: string };
+    meta: Record<string, string>;
   }
 
   interface PagefindModule {
@@ -199,8 +202,9 @@ const directory = [
         const indexUrl = '/pagefind/pagefind.js';
         const pagefind = (await import(/* @vite-ignore */ indexUrl)) as PagefindModule;
         const search = await pagefind.search(query);
-        const matches = await Promise.all(search.results.map((result) => result.data()));
+        const pages = await Promise.all(search.results.map((result) => result.data()));
         if (version !== revision) return;
+        const matches = filterSymbolMatches(query, pages);
         status.textContent =
           matches.length === 0
             ? 'No matches. Try another word.'
@@ -221,8 +225,7 @@ const directory = [
       }
     };
 
-    const update = () => {
-      const query = input.value.trim();
+    const update = (query: string) => {
       clearTimeout(timer);
       revision++;
       results.replaceChildren();
@@ -234,8 +237,16 @@ const directory = [
       }
       timer = setTimeout(() => runSearch(query, revision), 180);
     };
-    input.addEventListener('input', update);
-    if (input.value) update();
+    input.addEventListener('input', () => {
+      const url = new URL(location.href);
+      const query = input.value.trim();
+      if (query) url.searchParams.set('q', query);
+      else url.searchParams.delete('q');
+      history.replaceState(history.state, '', url);
+      update(query);
+    });
+    input.value = new URL(location.href).searchParams.get('q') ?? '';
+    if (input.value) update(input.value.trim());
   }
 
   initSearch();
