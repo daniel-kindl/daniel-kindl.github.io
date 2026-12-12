@@ -1,7 +1,7 @@
 ---
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Typography from '@components/ui/Typography.astro';
+import Icon from '@components/ui/Icon.astro';
 import Button from '@components/ui/Button.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
 import { slugify } from '@lib/slug';
@@ -38,25 +38,18 @@ const { tagLabel, posts } = Astro.props;
 ---
 
 <Layout title={`${tagLabel} — Writing`} description={`Posts tagged “${tagLabel}”.`}>
-  <Container class="py-12 md:py-20">
-    <header class="mb-12">
+  <Container>
+    <header class="page-head">
       <Button href="/writing" variant="link" class="mb-4">
-        ← Back to Writing
+        <Icon name="arrow" class="rotate-180" size={18} /> Writing
       </Button>
-      <Typography variant="eyebrow">Tag</Typography>
-      <Typography variant="h1" class="mb-4">
-        {tagLabel}
-      </Typography>
-      <Typography variant="body" class="max-w-2xl text-(--text-muted)">
-        {posts.length}
-        {posts.length === 1 ? 'post' : 'posts'} tagged "{tagLabel}".
-      </Typography>
+      <h1 class="title">{tagLabel}</h1>
+      <p class="lead">
+        {posts.length} {posts.length === 1 ? 'post' : 'posts'} on this topic
+      </p>
     </header>
-
-    <div class="space-y-12">
-      {posts.map((post) => (
-        <WritingPostCard post={post} />
-      ))}
-    </div>
+    {posts.map((post) => (
+      <WritingPostCard post={post} />
+    ))}
   </Container>
 </Layout>

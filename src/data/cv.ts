@@ -26,22 +26,23 @@ export const technicalProfile = {
   location: 'Czechia',
   experienceYears: years,
   coreStack: ['C#', '.NET', 'Avalonia UI'],
-  now: 'Frontend of the new-generation test software at SPS software',
-  /** Meta description and the CV summary line. */
-  summary: `Software engineer in Czechia. C# and .NET first, across desktop, web, mobile, backend services and developer tools. ${years} years of professional experience.`,
-  /** The one paragraph on /about. */
-  about: `I’m a software engineer in Czechia. I build in C# and .NET first, across desktop, web, mobile, backend services and developer tools. At SPS software, I’m responsible for the complete frontend, UI and UX, of the new generation of their industrial test software. In my own projects I build Android apps, .NET tools, and workflows for AI coding agents.`,
-  /** The CV summary paragraphs. */
+  now: 'Industrial test systems at SPS software',
+  summary: `C# and .NET software engineer in Czechia with ${years} years of experience. I build browser interfaces for industrial test systems with Avalonia UI and WebAssembly.`,
+  about: [
+    'At SPS software, I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software. Our systems test the windings in motors, generators and transformers.',
+    'I started out maintaining the Delphi application. Today I use Avalonia UI and WebAssembly to run the new interface in a browser.',
+    'Outside work, I build Android apps, .NET tools and workflows for AI coding agents.',
+  ],
   intro: [
-    'I’m a software engineer based in Czechia. I build in C# and .NET first, and I work across the stack: desktop, web, mobile, backend services and developer tools.',
-    'I care about the code as much as about what it does. That means clear architecture, a structure that the next person can follow, and code that stays easy to change. I also care about finishing. An idea or an annoying problem is only solved when the software ships.',
-    `At SPS software, I’m responsible for the complete frontend, UI and UX, of the new generation of their industrial test software, and I work on the backend, the database and the infrastructure when needed. I’ve worked there for ${years} years. In my own projects I build Android apps, .NET tools, and workflows for AI coding agents.`,
+    `I have ${years} years of experience at SPS software. I’m responsible for the complete frontend, UI and UX for our next generation of industrial test software.`,
+    'I build the browser interface in C# and .NET with Avalonia UI and WebAssembly. I also work on backend services, databases and infrastructure as needed.',
+    'I care about clear architecture and code the next person can follow. I also care about finishing. A problem is only solved when the software ships.',
   ],
   employer: {
     name: 'SPS software s.r.o.',
     location: 'Chomutov',
     context:
-      'Part of the SPS electronic group, a German maker of electrical test equipment since 1980. We build the software that runs SPS test systems for the windings in electric motors, generators and transformers: test programmes, automated test runs, live waveform analysis, results databases and reports.',
+      'SPS software is part of SPS electronic, a German maker of electrical test equipment since 1980. We build software to test windings in motors, generators and transformers. It handles test programmes, automated test runs, live waveform analysis, results databases and reports.',
   },
   experience: [
     {
@@ -49,10 +50,9 @@ export const technicalProfile = {
       role: 'Software Engineer',
       period: '2026 - Present',
       achievements: [
-        'Responsible for the complete frontend, UI and UX, of the new generation of the test software: a new product, separate from the existing Delphi software.',
-        'Building it in C# and .NET with Avalonia UI, running in the browser through WebAssembly, on MVVM with ReactiveUI. LiveCharts for charts, Serilog for logging, GNU gettext for localization.',
-        'Set up the CI/CD quality-gate pipeline in OneDev for the new generation, after the team tested it as a new platform.',
-        'Work across the rest of the stack when needed: backend, database, DevOps and infrastructure.',
+        'Design and build the UI for a new product separate from the existing Delphi application.',
+        'Use ReactiveUI for MVVM, LiveCharts for charts, Serilog for logging and GNU gettext for localization.',
+        'Set up the OneDev CI/CD pipeline and its quality checks for the new product.',
       ],
     },
     {

@@ -1,9 +1,5 @@
-// OFL 1.1 clause 3: a Modified Version must not use a Reserved Font Name as its primary font name.
-// The body font is a subset of IBM Plex Sans (Reserved Font Name "Plex"), so it ships as
-// Kindl Sans. These tests check the font name table, the CSS, the preload links, the file names
-// and the built site.
 import assert from 'node:assert/strict';
-import { existsSync, readdirSync, readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { tmpdir } from 'node:os';
@@ -16,18 +12,29 @@ const fontsDir = join(root, 'public', 'fonts');
 const dist = join(root, 'dist');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 
-const RESERVED = /plex/i;
-const BODY_FAMILY = 'Kindl Sans';
-const BODY_FILE = 'KindlSans-VariableFont_wght.woff2';
-// Name IDs that may name IBM: copyright, trademark, manufacturer, designer, license, license URL.
-const NOTICE_IDS = new Set([0, 7, 8, 9, 13, 14]);
+const textFile = 'Finlandica-VariableFont_wght.woff2';
+const fonts = [
+  { file: textFile, family: 'Finlandica', license: 'Finlandica-OFL.txt', weight: '400 700' },
+  {
+    file: 'JetBrainsMono.woff2',
+    family: 'JetBrains Mono',
+    license: 'JetBrainsMono-OFL.txt',
+    weight: '400',
+  },
+];
 
 const fontFiles = () => readdirSync(fontsDir).filter((file) => file.endsWith('.woff2'));
 
-// Returns each @font-face block as { family, url }. Works on source CSS and on minified CSS.
+// Reads the family and sources of each @font-face block. Works on source CSS and on minified CSS.
 function fontFaces(css) {
   return [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => ({
-    family: body.match(/font-family:\s*["']?([^;"']+)["']?/)?.[1].trim(),
+    weight: body.match(/font-weight\s*:\s*([^;}]+)/)?.[1].trim(),
+    display: body.match(/font-display\s*:\s*([^;}]+)/)?.[1].trim(),
+    metrics: ['ascent-override', 'descent-override', 'line-gap-override'].every((name) =>
+      body.includes(name),
+    ),
+    family: body.match(/font-family\s*:\s*["']?([^;"']+)["']?/)?.[1].trim(),
+    src: body.match(/src\s*:\s*([^;}]+)/)?.[1].trim(),
     url: body.match(/url\(\s*["']?([^"')]+)["']?\s*\)/)?.[1],
   }));
 }
@@ -37,91 +44,80 @@ const preloadHrefs = (html) =>
     .map(([tag]) => tag.match(/\bhref="([^"]+)"/)?.[1])
     .filter((href) => href?.startsWith('/fonts/'));
 
-test('no file in public/fonts has the reserved name in its file name', () => {
-  const files = readdirSync(fontsDir).filter((file) => RESERVED.test(file));
-  assert.deepEqual(files, []);
-});
-
-test('the body font name table uses Kindl Sans and no record uses the reserved name', () => {
-  const records = readNameRecords(join(fontsDir, BODY_FILE));
-  assert.equal(familyName(join(fontsDir, BODY_FILE)), BODY_FAMILY);
-  const reserved = records.filter((r) => RESERVED.test(r.text));
-  assert.deepEqual(reserved, [], 'a name record uses the reserved name');
-  const branded = records.filter((r) => !NOTICE_IDS.has(r.nameID) && /\bIBM/.test(r.text));
-  assert.deepEqual(branded, [], 'a font name record names IBM');
-});
-
-// OFL FAQ 3.1: do not remove the copyright statement from a font file. Name ID 0 is that record.
-const IBM_COPYRIGHT = 'Copyright 2019 IBM Corp.';
-const hasIbmCopyright = (records) =>
-  records.some((r) => r.nameID === 0 && r.platformID === 3 && r.text.includes(IBM_COPYRIGHT));
-
-test('hasIbmCopyright needs name ID 0 with the IBM copyright text', () => {
-  const ibm = { nameID: 0, platformID: 3, text: `${IBM_COPYRIGHT} All rights reserved.` };
-  assert.equal(hasIbmCopyright([ibm]), true);
-  assert.equal(hasIbmCopyright([]), false, 'name ID 0 removed');
-  assert.equal(hasIbmCopyright([{ ...ibm, text: 'Copyright 2026 Kindl' }]), false);
-  assert.equal(hasIbmCopyright([{ ...ibm, nameID: 7 }]), false, 'text in another record');
-});
-
-test('the body font keeps the IBM copyright record (name ID 0)', () => {
-  assert.ok(hasIbmCopyright(readNameRecords(join(fontsDir, BODY_FILE))));
-});
-
-test('every font file in public/fonts has no reserved name in its name table', () => {
-  for (const file of fontFiles()) {
-    const reserved = readNameRecords(join(fontsDir, file)).filter((r) => RESERVED.test(r.text));
-    assert.deepEqual(reserved, [], `${file} uses the reserved name`);
+test('only the two licensed families ship, with their original copyright records', () => {
+  assert.deepEqual(fontFiles().toSorted(), fonts.map(({ file }) => file).toSorted());
+  for (const { file, family, license } of fonts) {
+    const path = join(fontsDir, file);
+    assert.equal(familyName(path), family);
+    const [copyright] = read('public/fonts/' + license).split('\n');
+    const records = readNameRecords(path);
+    assert.ok(
+      records.some((r) => r.nameID === 0 && r.platformID === 3 && r.text === copyright),
+      file,
+    );
   }
 });
 
-test('global.css does not use the reserved name and sets Kindl Sans as the sans font', () => {
+test('the text and code stacks use local metric fallbacks and swap in only the weights shipped', () => {
   const css = read('src/styles/global.css');
-  assert.doesNotMatch(css, RESERVED);
-  assert.match(css, new RegExp(`--font-sans:\\s*'${BODY_FAMILY}',`));
+  assert.match(css, /--font-sans:\s*'Finlandica', 'Finlandica Fallback',/);
+  assert.match(css, /--font-mono:\s*'JetBrains Mono', 'JetBrains Mono Fallback',/);
+  const faces = fontFaces(css);
+  assert.equal(faces.filter(({ url }) => url).length, fonts.length);
+  for (const { file, family, weight } of fonts) {
+    const hosted = faces.find((face) => face.family === family);
+    assert.equal(hosted?.url, '/fonts/' + file);
+    assert.equal(hosted.weight, weight);
+    assert.equal(hosted.display, 'swap');
+    const fallbacks = faces.filter((face) => face.family === family + ' Fallback');
+    assert.ok(fallbacks.length > 0, family);
+    for (const fallback of fallbacks) {
+      assert.match(fallback.src, /^local\('[^']+'\)(?:,\s*local\('[^']+'\))*$/);
+      assert.ok(fallback.metrics, family);
+    }
+  }
 });
 
-test('each @font-face loads a file in public/fonts whose name table has the same family', () => {
-  const faces = fontFaces(read('src/styles/global.css'));
-  assert.ok(
-    faces.some((face) => face.family === BODY_FAMILY),
-    `no @font-face for ${BODY_FAMILY}`,
+test('only inline and block code select the mono stack in the site styles', () => {
+  const css = read('src/styles/global.css');
+  const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-mono\)[^{}]*\}/g)];
+  assert.deepEqual(
+    selectors.map((match) => match[1].trim()),
+    ['.prose code:not(pre code)', '.prose pre code'],
   );
-  for (const { family, url } of faces) {
-    assert.ok(url?.startsWith('/fonts/'), `${family}: src is not in /fonts/`);
-    const path = join(root, 'public', url);
-    assert.ok(existsSync(path), `${family}: ${url} does not exist`);
-    assert.equal(familyName(path), family, `${url}: name table family`);
+  const src = join(root, 'src');
+  for (const file of readdirSync(src, { recursive: true }).filter((name) =>
+    /\.(astro|svg)$/.test(name),
+  )) {
+    assert.doesNotMatch(
+      readFileSync(join(src, file), 'utf8'),
+      /font-mono|monospace|font-family:[^;{}]*JetBrains Mono/,
+      file,
+    );
   }
 });
 
-test('the preload links point at existing font files with no reserved name', () => {
-  const hrefs = preloadHrefs(read('src/layouts/Layout.astro'));
-  assert.ok(hrefs.includes(`/fonts/${BODY_FILE}`), `no preload link for ${BODY_FILE}`);
-  for (const href of hrefs) {
-    assert.doesNotMatch(href, RESERVED);
-    assert.ok(existsSync(join(root, 'public', href)), `${href} does not exist`);
+test('only the text font is preloaded in the layout and the build', () => {
+  for (const file of ['src/layouts/Layout.astro', 'dist/index.html']) {
+    assert.deepEqual(preloadHrefs(read(file)), ['/fonts/' + textFile], file);
   }
 });
 
-test('LICENSE-CONTENT.md credits IBM Plex Sans as the source of Kindl Sans under the OFL', () => {
-  const text = read('LICENSE-CONTENT.md').replace(/\s+/g, ' ');
-  assert.ok(text.includes('Kindl Sans is a Modified Version of IBM Plex Sans'), 'no credit line');
-  assert.ok(text.includes('public/fonts/KindlSans-README.txt'), 'it must point at the steps');
-  assert.ok(text.includes('KindlSans-OFL.txt'), 'it must point at the license file');
-});
-
-test('the built site ships Kindl Sans: CSS, preload and font file in dist', () => {
-  const html = readFileSync(join(dist, 'index.html'), 'utf8');
-  assert.ok(preloadHrefs(html).includes(`/fonts/${BODY_FILE}`), 'no preload in dist/index.html');
-  assert.doesNotMatch(html, RESERVED);
+test('both font files and licenses are listed in LICENSE-CONTENT.md and shipped in dist', () => {
+  const text = read('LICENSE-CONTENT.md');
   const cssFiles = readdirSync(join(dist, '_astro')).filter((file) => file.endsWith('.css'));
-  const css = cssFiles.map((file) => readFileSync(join(dist, '_astro', file), 'utf8')).join('\n');
-  const face = fontFaces(css).find(({ family }) => family === BODY_FAMILY);
-  assert.ok(face, `no @font-face for ${BODY_FAMILY} in the built CSS`);
-  assert.equal(face.url, `/fonts/${BODY_FILE}`);
-  assert.ok(existsSync(join(dist, 'fonts', BODY_FILE)), `dist/fonts/${BODY_FILE} is missing`);
-  assert.equal(familyName(join(dist, 'fonts', BODY_FILE)), BODY_FAMILY);
+  const faces = fontFaces(
+    cssFiles.map((file) => readFileSync(join(dist, '_astro', file), 'utf8')).join('\n'),
+  );
+  for (const { file, family, license } of fonts) {
+    assert.ok(text.includes(file) && text.includes(license), family);
+    assert.ok(
+      faces.some((face) => face.family === family && face.url === '/fonts/' + file),
+      family,
+    );
+    assert.equal(familyName(join(dist, 'fonts', file)), family);
+    assert.equal(read('dist/fonts/' + license), read('public/fonts/' + license));
+  }
 });
 
 test('the colophon font list names the families of the font files, not the old family', () => {
@@ -135,7 +131,6 @@ test('the colophon font list names the families of the font files, not the old f
       .map((file) => familyName(join(fontsDir, file)))
       .toSorted(),
   );
-  assert.doesNotMatch(list, RESERVED);
 });
 
 test('readBase128 rejects a leading zero byte (WOFF2 spec section 5.1)', () => {

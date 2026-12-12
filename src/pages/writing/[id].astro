@@ -2,17 +2,16 @@
 import { getEntry, render } from 'astro:content';
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Typography from '@components/ui/Typography.astro';
+import Icon from '@components/ui/Icon.astro';
 import Tag from '@components/ui/Tag.astro';
 import Button from '@components/ui/Button.astro';
-import TableOfContents from '@components/ui/TableOfContents.astro';
+import ReadingBody from '@components/content/ReadingBody.astro';
 import { slugify } from '@lib/slug';
 import { getPublishedPosts } from '@lib/content';
 import { formatDate, toIsoDate } from '@lib/formatDate';
 import { blogPostingJsonLd, serializeJsonLd } from '@lib/jsonLd';
 import { siteConfig } from '@lib/siteConfig';
 import { getReadingTime } from '@lib/readingTime';
-import { getTocHeadings, hasToc as hasTocEntries } from '@lib/toc';
 
 export async function getStaticPaths() {
   const posts = await getPublishedPosts();
@@ -26,8 +25,6 @@ const { post } = Astro.props;
 const { Content, headings } = await render(post);
 const relatedProject = post.data.project ? await getEntry(post.data.project) : undefined;
 const readingTime = getReadingTime(post.body ?? '');
-const tocHeadings = getTocHeadings(headings);
-const hasToc = hasTocEntries(tocHeadings);
 
 const ogImage = '/assets/meta/og-default.png';
 const jsonLd = blogPostingJsonLd({
@@ -50,66 +47,50 @@ const jsonLd = blogPostingJsonLd({
   {ogImage}
 >
   <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
-  <article data-pagefind-body>
-    <div class="border-b border-(--border-color) bg-(--bg-primary) py-12 md:py-20">
-      <Container>
-        <div class="mb-4">
-          <Button href="/writing" variant="link">
-            ← Back to Writing
-          </Button>
-        </div>
-        <Typography variant="eyebrow">
+  <Container as="article" class="entry" data-pagefind-body>
+    <header class="entry-head">
+      <div class="entry-meta">
+        <Button href="/writing" variant="link" data-pagefind-ignore>
+          <Icon name="arrow" class="rotate-180" size={18} /> Writing
+        </Button>
+        <span>
           <time datetime={toIsoDate(post.data.date)}>{formatDate(post.data.date)}</time> ·{' '}
           {readingTime} min read
-          {post.data.updated && (
-            <>
-              {' · Updated '}
-              <time datetime={toIsoDate(post.data.updated)}>{formatDate(post.data.updated)}</time>
-            </>
-          )}
-        </Typography>
-        <Typography variant="h1" class="mb-6 max-w-4xl">
-          {post.data.title}
-        </Typography>
-        {post.data.tags.length > 0 && (
-          <div class="flex flex-wrap gap-2">
-            {post.data.tags.map((tag: string) => (
-              <Tag label={tag} href={`/writing/tags/${slugify(tag)}`} />
-            ))}
-          </div>
-        )}
-      </Container>
-    </div>
-
-    <Container class="py-12 md:py-16">
-      <div class="grid grid-cols-1 gap-8 md:grid-cols-12">
-        <div class={hasToc ? 'md:col-span-8' : 'md:col-span-12'}>
-          {hasToc && <TableOfContents headings={tocHeadings} variant="mobile" />}
-          <div class="prose max-w-none md:max-w-3xl">
-            <Content />
-          </div>
-          <div class="mt-12 max-w-3xl border-t border-(--border-color) pt-8">
-            {relatedProject ? (
-              <>
-                <p class="mb-3 font-mono text-xs text-(--text-muted) uppercase">Related Project</p>
-                <Button href={`/projects/${relatedProject.id}`} variant="secondary">
-                  {relatedProject.data.title} →
-                </Button>
-              </>
-            ) : (
-              <Button href="/writing" variant="secondary">
-                More Writing →
-              </Button>
-            )}
-          </div>
-        </div>
-
-        {hasToc && (
-          <div class="sticky top-6 hidden h-fit border-l border-(--border-color) pl-6 md:col-span-4 md:block">
-            <TableOfContents headings={tocHeadings} variant="desktop" />
-          </div>
+        </span>
+        {post.data.updated && (
+          <span>
+            Updated{' '}
+            <time datetime={toIsoDate(post.data.updated)}>{formatDate(post.data.updated)}</time>
+          </span>
         )}
       </div>
-    </Container>
-  </article>
+      <h1 class="title">{post.data.title}</h1>
+      {post.data.tags.length > 0 && (
+        <div class="mt-5 flex flex-wrap gap-x-2">
+          {post.data.tags.map((tag: string) => (
+            <Tag label={tag} href={`/writing/tags/${slugify(tag)}`} />
+          ))}
+        </div>
+      )}
+    </header>
+    <ReadingBody {headings}>
+      <Content />
+      <Fragment slot="continue">
+        {relatedProject && (
+          <Button href={`/projects/${relatedProject.id}`} variant="link">
+            Related project · {relatedProject.data.title} <Icon name="arrow" class="shrink-0" />
+          </Button>
+        )}
+        <Button href="/writing" variant="link">
+          More writing <Icon name="arrow" />
+        </Button>
+      </Fragment>
+    </ReadingBody>
+  </Container>
 </Layout>
+<style>
+  .title {
+    max-width: 60rem;
+    font-size: clamp(2.15rem, 4.5vw, 4rem);
+  }
+</style>

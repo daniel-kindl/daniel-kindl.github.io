@@ -10,15 +10,14 @@ const fontsDir = join(import.meta.dirname, '..', 'public', 'fonts');
 
 // The first line of the upstream OFL file of each family, pinned with no change.
 const UPSTREAM_COPYRIGHT = {
-  'SpaceGrotesk-OFL.txt':
-    'Copyright 2020 The Space Grotesk Project Authors (https://github.com/floriankarsten/space-grotesk)',
+  'Finlandica-OFL.txt':
+    'Copyright 2015 The Finlandica Project Authors (https://github.com/HelsinkiTypeStudio/Finlandica)',
   'JetBrainsMono-OFL.txt':
     'Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)',
-  'KindlSans-OFL.txt': 'Copyright © 2017 IBM Corp. with Reserved Font Name "Plex"',
 };
 
 // sha256 of the OFL 1.1 body in every upstream file, from the line `SIL OPEN FONT LICENSE` to the
-// end, with CRLF changed to LF. The three upstream files have the same body.
+// end, with CRLF changed to LF.
 const OFL_BODY_SHA256 = 'f19c674290e5dc79f02e8efe16139ab56a06a7128876f5b1579ffd0db5bc897e';
 
 function oflBody(text) {
@@ -29,15 +28,15 @@ function oflBody(text) {
 
 const fontFiles = () => readdirSync(fontsDir).filter((file) => file.endsWith('.woff2'));
 
-// `SpaceGrotesk-VariableFont_wght.woff2` -> `SpaceGrotesk-OFL.txt`
+// `Finlandica-VariableFont_wght.woff2` -> `Finlandica-OFL.txt`
 function licenseFileFor(fontFile) {
   return `${fontFile.replace(/\.woff2$/, '').split('-VariableFont')[0]}-OFL.txt`;
 }
 
 test('licenseFileFor maps a font file to the license file of its family', () => {
-  assert.equal(licenseFileFor('SpaceGrotesk-VariableFont_wght.woff2'), 'SpaceGrotesk-OFL.txt');
+  assert.equal(licenseFileFor('Finlandica-VariableFont_wght.woff2'), 'Finlandica-OFL.txt');
   assert.equal(licenseFileFor('Foo-VariableFont_wdth,wght.woff2'), 'Foo-OFL.txt');
-  assert.equal(licenseFileFor('Bar.woff2'), 'Bar-OFL.txt');
+  assert.equal(licenseFileFor('JetBrainsMono.woff2'), 'JetBrainsMono-OFL.txt');
 });
 
 test('each font file has a license file with a copyright line and the OFL 1.1 text', () => {

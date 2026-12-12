@@ -14,13 +14,9 @@ weight: 40
 
 ## Context
 
-AxView shows a live preview of one AXAML file from any Avalonia project, and loads it again each time
-you save the file. The preview runs on the runtime and the Avalonia version of your app, Avalonia 11
-or 12, so what you see uses the same assemblies that the app ships with.
+Save an AXAML file and AxView reloads the preview. It runs on the runtime of your app and uses the same assemblies the app ships with, whether you use Avalonia 11 or 12. If the file fails to load, you can still see the last good preview alongside the error.
 
-A change to a C# file of the project starts a build, then the preview starts again. A change to
-`App.axaml` or to a `StyleInclude` or `ResourceInclude` file updates the preview. A broken file shows
-an error panel and keeps the last good preview on screen.
+Editing C# triggers a rebuild and restarts the preview. Changes to `App.axaml`, `StyleInclude` and `ResourceInclude` files also refresh the view.
 
 ## One host build for each Avalonia major version
 

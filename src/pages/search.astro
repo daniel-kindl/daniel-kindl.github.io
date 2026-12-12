@@ -1,36 +1,159 @@
 ---
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Typography from '@components/ui/Typography.astro';
-import { focusRingStyles } from '@lib/buttonStyles';
+import Icon from '@components/ui/Icon.astro';
+import { getPublishedPosts, getSortedProjects } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
+import { technicalProfile } from '../data/cv';
+
+const directory = [
+  ...(await getSortedProjects()).map(({ id, data }) => ({
+    url: `/projects/${id}`,
+    title: data.title,
+    kind: 'Project',
+    terms: [data.summary, ...data.stack],
+  })),
+  ...(await getPublishedPosts()).map(({ id, data }) => ({
+    url: `/writing/${id}`,
+    title: data.title,
+    kind: 'Post',
+    terms: [data.summary, ...data.tags],
+  })),
+  {
+    url: '/about',
+    title: technicalProfile.name,
+    kind: 'About',
+    terms: [technicalProfile.summary, ...technicalProfile.about],
+  },
+];
 ---
 
-<Layout title={pageTitle('Search')} description="Search projects and writing.">
-  <Container class="py-12 md:py-20">
-    <Typography variant="eyebrow">Search</Typography>
-    <Typography variant="h1" class="mb-8">
-      Search the Site
-    </Typography>
-
-    <div class="max-w-2xl">
+<Layout
+  title={pageTitle('Search')}
+  description="Search Daniel Kindl’s projects, posts and profile."
+>
+  <Container class="search">
+    <h1 class="title">Search</h1>
+    <div role="search" class="field">
+      <label for="search-input" class="sr-only">
+        Search projects, posts and profile
+      </label>
+      <Icon name="search" size={24} />
       <input
         id="search-input"
         type="search"
-        placeholder="Search projects and writing..."
-        class={`w-full border border-(--border-interactive) bg-(--bg-primary) px-4 py-3 font-mono text-base text-(--text-primary) placeholder:text-(--text-muted) md:text-sm ${focusRingStyles}`}
+        placeholder="Search projects, posts and profile"
+        autocomplete="off"
+        disabled
       />
-      <div id="search-results" class="mt-8 space-y-6" aria-live="polite"></div>
-      <p id="search-empty" class="mt-8 hidden text-sm text-(--text-muted)" aria-live="polite">
-        No results found.
-      </p>
-      <p id="search-unavailable" class="mt-8 hidden text-sm text-(--text-muted)">
-        Search isn't available in this environment — it only works on the deployed site, or after
-        running a production build.
-      </p>
     </div>
+    <noscript>Use the links below or enable JavaScript to search.</noscript>
+    <p id="search-status" role="status"></p>
+    <ul id="search-directory">
+      {directory.map(({ url, title, kind, terms }) => (
+        <li data-terms={terms.join(' ')}>
+          <a href={url}>
+            <span>{kind}</span>
+            <strong>{title}</strong>
+            <Icon name="arrow" size={18} />
+          </a>
+        </li>
+      ))}
+    </ul>
+    <div id="search-results"></div>
   </Container>
 </Layout>
+
+<style>
+  .search {
+    max-width: 52rem;
+    padding-top: clamp(2.6rem, 5vw, 5rem);
+  }
+  .field {
+    position: relative;
+    margin: 2rem 0 1.4rem;
+  }
+  .field :global(svg) {
+    position: absolute;
+    left: 1.15rem;
+    top: 50%;
+    translate: 0 -50%;
+    color: var(--text-muted);
+    pointer-events: none;
+  }
+  input {
+    width: 100%;
+    padding: 1rem 1rem 1rem 3.4rem;
+    color: var(--text-primary);
+    caret-color: var(--accent);
+    font-size: clamp(1.12rem, 1.55vw, 1.35rem);
+    border: 1px solid var(--border-interactive);
+    background: var(--surface);
+    border-radius: 0.5rem;
+  }
+  input::placeholder {
+    color: var(--text-muted);
+  }
+  #search-status:not(:empty) {
+    margin-block: 1.75rem;
+    color: var(--text-muted);
+  }
+  .search :global(li a),
+  #search-results :global(a) {
+    padding: 1.1rem 0;
+    border-bottom: 1px solid var(--border-color);
+    overflow-wrap: anywhere;
+  }
+  li a {
+    display: grid;
+    grid-template-columns: 5rem 1fr auto;
+    align-items: baseline;
+    gap: 1rem;
+  }
+  li span {
+    color: var(--text-muted);
+    font: var(--metadata);
+  }
+  li :global(svg) {
+    color: var(--accent);
+    align-self: center;
+  }
+  strong {
+    font: 600 1.1rem/1.4 var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  .search :global(a:is(:hover, :active)) {
+    color: var(--accent);
+  }
+  #search-results :global(a) {
+    display: block;
+  }
+  #search-results :global(strong) {
+    font: 700 1.34rem/1.3 var(--font-sans);
+    letter-spacing: -0.02em;
+  }
+  #search-results :global(p) {
+    margin-top: 0.5rem;
+    color: var(--text-muted);
+    line-height: 1.6;
+  }
+  @media (max-width: 34rem) {
+    li a {
+      grid-template-columns: 1fr auto;
+      gap: 0.2rem 0.8rem;
+    }
+    li span {
+      grid-column: 1/-1;
+    }
+    .field :global(svg) {
+      left: 0.85rem;
+      width: 1.2rem;
+    }
+    input {
+      padding-inline: 2.55rem 0.65rem;
+    }
+  }
+</style>
 
 <script>
   interface PagefindResult {
@@ -43,86 +166,76 @@ import { pageTitle } from '@lib/siteConfig';
     search: (query: string) => Promise<{ results: { data: () => Promise<PagefindResult> }[] }>;
   }
 
-  async function initSearch() {
-    const input = document.getElementById('search-input') as HTMLInputElement | null;
-    const resultsEl = document.getElementById('search-results');
-    const emptyEl = document.getElementById('search-empty');
-    const unavailableEl = document.getElementById('search-unavailable');
-    if (!input || !resultsEl || !emptyEl || !unavailableEl) return;
+  function initSearch() {
+    const input = document.querySelector<HTMLInputElement>('#search-input');
+    const directory = document.getElementById('search-directory');
+    const results = document.getElementById('search-results');
+    const status = document.getElementById('search-status');
+    if (!input || !directory || !results || !status || !input.disabled) return;
+    input.disabled = false;
+    const entries = Array.from(directory.querySelectorAll('li'));
+    let timer: ReturnType<typeof setTimeout>;
+    let revision = 0;
 
-    // astro:page-load fires on the initial load too (not just later navigations), and this
-    // function also runs once directly below. Marking the input makes the second run a no-op,
-    // so a keystroke never triggers more than one search; a swap brings an unmarked input.
-    if (input.dataset.searchBound === 'true') return;
-    input.dataset.searchBound = 'true';
+    const filterDirectory = (query: string) => {
+      const words = query.toLowerCase().split(/\s+/);
+      for (const entry of entries) {
+        const text = (entry.textContent + ' ' + entry.dataset.terms).toLowerCase();
+        entry.hidden = !words.every((word) => text.includes(word));
+      }
+      directory.hidden = false;
+      const found = entries.some((entry) => !entry.hidden);
+      status.textContent = found
+        ? 'Showing matches in titles, summaries and topics.'
+        : 'No matches in titles, summaries or topics.';
+      if (!import.meta.env.DEV)
+        status.textContent = 'Full-text search is unavailable. ' + status.textContent;
+    };
 
-    let pagefind: PagefindModule;
-    try {
-      // Vite wraps every dynamic import() it can see with a preload helper that expects
-      // build-time substitution — which never happens for pagefind.js, a static asset
-      // generated outside Vite's module graph, and breaks the import. Constructing the
-      // import call from a string via `new Function` hides it from Vite's static analysis
-      // entirely, so it's never wrapped or transformed.
-      const dynamicImport = new Function('path', 'return import(path)') as (
-        path: string,
-      ) => Promise<PagefindModule>;
-      pagefind = await dynamicImport('/pagefind/pagefind.js');
-    } catch {
-      unavailableEl.classList.remove('hidden');
-      input.disabled = true;
-      return;
-    }
-
-    async function runSearch(query: string) {
-      resultsEl!.innerHTML = '';
-      emptyEl!.textContent = 'No results found.';
-      emptyEl!.classList.add('hidden');
-      if (!query.trim()) return;
-
-      let results: PagefindResult[];
+    const runSearch = async (query: string, version: number) => {
+      if (import.meta.env.DEV) return filterDirectory(query);
       try {
+        // Pagefind writes this file after Vite finishes bundling the site.
+        const indexUrl = '/pagefind/pagefind.js';
+        const pagefind = (await import(/* @vite-ignore */ indexUrl)) as PagefindModule;
         const search = await pagefind.search(query);
-        results = await Promise.all(search.results.slice(0, 10).map((r) => r.data()));
+        const matches = await Promise.all(search.results.map((result) => result.data()));
+        if (version !== revision) return;
+        status.textContent =
+          matches.length === 0
+            ? 'No matches. Try another word.'
+            : `${matches.length} ${matches.length === 1 ? 'result' : 'results'}`;
+        for (const result of matches) {
+          const item = document.createElement('a');
+          item.href = result.url;
+          const title = document.createElement('strong');
+          title.textContent = result.meta.title ?? result.url;
+          const excerpt = document.createElement('p');
+          // Pagefind escapes the indexed content and adds mark elements around matches.
+          excerpt.innerHTML = result.excerpt;
+          item.append(title, excerpt);
+          results.appendChild(item);
+        }
       } catch {
-        // Keeps a failed search (e.g. a corrupt/missing index) from surfacing as a silent
-        // unhandled rejection with no feedback in the UI.
-        emptyEl!.textContent = 'Search failed. Try again.';
-        emptyEl!.classList.remove('hidden');
+        if (version === revision) filterDirectory(query);
+      }
+    };
+
+    const update = () => {
+      const query = input.value.trim();
+      clearTimeout(timer);
+      revision++;
+      results.replaceChildren();
+      directory.hidden = !!query;
+      status.textContent = query ? 'Searching…' : '';
+      if (!query) {
+        for (const entry of entries) entry.hidden = false;
         return;
       }
-
-      if (results.length === 0) {
-        emptyEl!.classList.remove('hidden');
-        return;
-      }
-
-      for (const result of results) {
-        const item = document.createElement('a');
-        item.href = result.url;
-        item.className =
-          'block border-b border-(--border-color) pb-4 last:border-0 hover:text-(--text-primary)';
-
-        const title = document.createElement('p');
-        title.className = 'font-bold text-(--text-primary)';
-        title.textContent = result.meta.title ?? result.url;
-
-        const excerpt = document.createElement('p');
-        excerpt.className = 'mt-1 text-sm text-(--text-muted)';
-        // Pagefind escapes the indexed text itself and only wraps matched terms in <mark>, and
-        // the index is built from this site's own content, not third-party or visitor input, so
-        // innerHTML here is safe and is what renders the highlight.
-        excerpt.innerHTML = result.excerpt;
-
-        item.append(title, excerpt);
-        resultsEl!.appendChild(item);
-      }
-    }
-
-    let debounceTimer: ReturnType<typeof setTimeout>;
-    input.addEventListener('input', () => {
-      clearTimeout(debounceTimer);
-      debounceTimer = setTimeout(() => runSearch(input.value), 200);
-    });
+      timer = setTimeout(() => runSearch(query, revision), 180);
+    };
+    input.addEventListener('input', update);
+    if (input.value) update();
   }
 
   initSearch();

@@ -38,10 +38,26 @@ No other registration is necessary. The project shows on `/projects` and gets it
 
 | Field       | Rule                                                                                                                                                      |
 | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. Each link that you give shows as a button on the project page. `release` shows a "View Release" button.                            |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                          |
 | `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                            |
-| `dates.end` | `null` for a project that continues. The page then shows no end date.                                                                                     |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                 |
 | `weight`    | An integer. A higher weight comes first. The home page shows the two projects with the highest weights. `/projects` shows all projects in the same order. |
+
+### Project screenshots
+
+Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
+The case study shows it beside or below the introduction and links to the full-size image.
+Ocho uses the following fields.
+
+```yaml
+demo:
+  src: '../../assets/projects/ocho.png'
+  alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
+  caption: 'The background changes with the phase so you can check it at a glance.'
+```
+
+The original captures are [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
+and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
 
 ### Write a case study
 
@@ -80,7 +96,7 @@ and on its tag pages.
 | `updated` | Optional. Set it by hand only after an important change to a published post. A typo fix does not count.                                                                                                                                             |
 | `tags`    | Free text. Each tag gets a page at `/writing/tags/<slug>`. Use the text of an existing tag when it fits, so that the posts share one tag page. For example, do not add `dotnet` when `.NET` exists.                                                 |
 | `draft`   | `true` removes the post from the production build and from the RSS feed. `npm run dev` still shows it.                                                                                                                                              |
-| `project` | Optional. The `id` of an entry in `src/content/projects/`. An `id` that does not exist fails the build. The post then links to the project, and the project page lists the post under "Related Writing". Use it only for a post about that project. |
+| `project` | Optional. The `id` of an entry in `src/content/projects/`. An `id` that does not exist fails the build. The post then links to the project, and the project page lists the post under "Related writing". Use it only for a post about that project. |
 
 ## Add media and components
 
@@ -106,8 +122,9 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 | `WORK` | <Swatch color="#E5484D" /> | White    |
 ```
 
-- `Figure` takes an imported image in `src` or the path of a video under `public/` in `video`.
-  Do not give both. `caption` is always necessary, and `alt` is necessary for an image.
+- Give `Figure` one source. Use `src` for an imported image, `diagram` for an imported SVG
+  component or `video` for a video under `public/`. Inline diagrams inherit the page font and
+  theme colors. Give every figure a `caption` and every image or diagram an `alt` description.
   `./eng/verify.sh` fails when the caption or the alt text is missing.
 - Put images in `src/assets/` and import them. Do not use a URL string. The import lets
   `astro:assets` convert the image to AVIF and WebP and set its size.

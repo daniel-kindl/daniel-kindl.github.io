@@ -1,7 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 392" width="800" height="392" role="img" aria-labelledby="t d">
-<title id="t">Logging architecture</title>
-<desc id="d">Application code writes structured logs to a collector, then to storage with retention. Storage feeds two branches: search and dashboards for investigation by correlation ID, and alert rules that notify one channel a person watches. Three guardrails apply: redact secrets and personal data before storage, sample noisy debug logs, and set a retention limit.</desc>
-<style>text{font-family:'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;font-size:12px} .t{font-weight:700;letter-spacing:.04em;font-size:11px} .e{font-size:11px;letter-spacing:.04em} .dash{stroke-dasharray:4 3} .ink{fill:#1a1a1a} .muted{fill:#666666} .box{fill:none;stroke:#666666;stroke-width:1} .rule{fill:none;stroke:#666666;stroke-width:1} .arrow{fill:#666666}</style>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 392" width="800" height="392" role="img" class="log-flow">
+<style>
+.log-flow text{font-size:16px}
+.log-flow .t{font-weight:700}
+.log-flow .t,.log-flow .e{letter-spacing:.04em;font-size:12px}
+.log-flow .dash{stroke-dasharray:4 3}
+.log-flow .ink{fill:var(--text-primary)}
+.log-flow .muted,.log-flow .arrow{fill:var(--text-muted)}
+.log-flow .box,.log-flow .rule{fill:none;stroke:var(--text-muted);stroke-width:1}
+</style>
 <text class="muted e" x="620" y="32">[03] HOW TO SEARCH</text>
 <text class="muted e" x="20" y="94">[01] WHAT TO LOG</text>
 <text class="muted e" x="220" y="94">[02] WHERE IT GOES</text>

@@ -1,122 +1,129 @@
 ---
 import type { MarkdownHeading } from 'astro';
-import { focusRingStyles } from '@lib/buttonStyles';
+import Icon from './Icon.astro';
 
-// Owns the heading list and the scrollspy; the consumer owns placement. The
-// desktop variant is deliberately unpositioned so it can sit in a page's own
-// aside (case studies stack it above the Summary block) instead of demanding
-// its own grid column.
 interface Props {
   headings: MarkdownHeading[];
   variant: 'mobile' | 'desktop';
 }
 const { headings, variant }: Props = Astro.props;
-
-const linkClasses = `block text-(--text-muted) underline decoration-(--border-color) underline-offset-2 transition-colors hover:text-(--text-primary) hover:decoration-(--text-primary) ${focusRingStyles}`;
+const mobile = variant === 'mobile';
+const Element = mobile ? 'details' : 'nav';
 ---
 
-{variant === 'mobile' ? (
-  <details class="mb-8 max-w-3xl border border-(--border-color) md:hidden">
-    <summary class="flex min-h-[44px] cursor-pointer items-center p-4 font-mono text-xs text-(--text-muted) uppercase">
-      [+] On This Page
+<Element aria-label={mobile ? undefined : 'Table of contents'} data-pagefind-ignore>
+  {mobile ? (
+    <summary>
+      On this page <Icon name="arrow" class="rotate-90" size={18} />
     </summary>
-    <ul class="space-y-1 px-4 pb-4 font-mono text-xs" data-toc>
-      {headings.map((heading) => (
-        <li class={heading.depth === 3 ? 'pl-4' : ''}>
-          <a href={`#${heading.slug}`} class={`py-2 ${linkClasses}`}>
-            {heading.text}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </details>
-) : (
-  <nav aria-label="Table of contents" class="space-y-2">
-    <p class="font-mono text-[10px] text-(--text-muted) uppercase">On This Page</p>
-    <ul class="space-y-1 font-mono text-xs" data-toc>
-      {headings.map((heading) => (
-        <li class={heading.depth === 3 ? 'pl-4' : ''}>
-          <a href={`#${heading.slug}`} class={`py-1 ${linkClasses}`}>
-            {heading.text}
-          </a>
-        </li>
-      ))}
-    </ul>
-  </nav>
-)}
+  ) : (
+    <p class="eyebrow">On this page</p>
+  )}
+  <ul data-toc>
+    {headings.map((heading) => (
+      <li class:list={[{ nested: heading.depth === 3 }]}>
+        <a href={`#${heading.slug}`}>{heading.text}</a>
+      </li>
+    ))}
+  </ul>
+</Element>
+
+<style>
+  nav {
+    display: none;
+    position: sticky;
+    top: 2rem;
+    max-height: calc(100vh - 4rem);
+    overflow: auto;
+    padding-right: 0.5rem;
+  }
+  details {
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 2rem;
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-weight: 600;
+    cursor: pointer;
+    padding: 0.85rem 0;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  details[open] summary :global(svg) {
+    rotate: 180deg;
+  }
+  ul {
+    padding: 4px;
+  }
+  a {
+    display: block;
+    padding: 0.68rem 0.95rem;
+    font-size: 0.9rem;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    border-left: 2px solid var(--border-color);
+    color: var(--text-muted);
+  }
+  .nested a {
+    padding-left: 1.9rem;
+    font-size: 0.9rem;
+  }
+  a[aria-current] {
+    color: var(--text-primary);
+    border-color: var(--accent);
+    font-weight: 600;
+  }
+  a:is(:hover, :active) {
+    color: var(--accent);
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  @media (min-width: 56rem) {
+    nav {
+      display: block;
+    }
+    details {
+      display: none;
+    }
+    a {
+      padding-block: 0.45rem;
+    }
+  }
+  @media print {
+    nav,
+    details {
+      display: none;
+    }
+  }
+</style>
 
 <script>
-  let tocObserver: IntersectionObserver | null = null;
+  function markSection() {
+    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc] a'));
+    if (!links.length) return;
+    const headings = [...new Set(links.map((link) => document.getElementById(link.hash.slice(1))))];
+    let current: string | undefined;
 
-  function initToc() {
-    // astro:page-load fires on the initial load too, and this also runs once
-    // directly below — without the guard every hard load builds two observers.
-    if (tocObserver) return;
-
-    const navLists = document.querySelectorAll<HTMLElement>('[data-toc]');
-    if (navLists.length === 0) return;
-
-    const allLinks = Array.from(navLists).flatMap((nav) =>
-      Array.from(nav.querySelectorAll<HTMLAnchorElement>('a[href^="#"]')),
-    );
-    if (allLinks.length === 0) return;
-
-    const headingEls = new Set<HTMLElement>();
-    for (const link of allLinks) {
-      const href = link.getAttribute('href');
-      if (!href) continue;
-      const target = document.getElementById(href.slice(1));
-      if (target) headingEls.add(target);
-    }
-
-    function setActive(id: string) {
-      for (const link of allLinks) {
-        const isActive = link.getAttribute('href') === `#${id}`;
-        link.classList.toggle('text-(--text-primary)', isActive);
-        link.classList.toggle('font-bold', isActive);
-        link.classList.toggle('text-(--text-muted)', !isActive);
+    function update() {
+      const active =
+        headings.findLast((h) => h && h.getBoundingClientRect().top <= window.innerHeight * 0.25) ??
+        headings[0];
+      if (!active || active.id === current) return;
+      current = active.id;
+      for (const link of links) {
+        if (link.hash === '#' + current) link.setAttribute('aria-current', 'location');
+        else link.removeAttribute('aria-current');
       }
     }
 
-    const orderedHeadings = Array.from(headingEls).sort((a, b) =>
-      a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1,
-    );
-    const intersecting = new Set<Element>();
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (entry.isIntersecting) intersecting.add(entry.target);
-          else intersecting.delete(entry.target);
-        }
-
-        // Highest heading still in the band wins. Entries arrive in observer
-        // order, not document order, so picking the first reported one made the
-        // highlight depend on which heading happened to cross the edge first.
-        const active = orderedHeadings.find((heading) => intersecting.has(heading));
-        if (active) {
-          setActive(active.id);
-          return;
-        }
-
-        // Nothing in the band: either mid-section or above the first heading.
-        // Falling back to the last heading scrolled past is what lets the
-        // highlight travel back up — before this it simply froze.
-        const passed = orderedHeadings.filter((heading) => heading.getBoundingClientRect().top < 0);
-        setActive((passed.at(-1) ?? orderedHeadings[0]).id);
-      },
-      { rootMargin: '-10% 0px -70% 0px' },
-    );
-
-    tocObserver = observer;
-    orderedHeadings.forEach((el) => observer.observe(el));
+    update();
+    const controller = new AbortController();
+    window.addEventListener('scroll', update, { passive: true, signal: controller.signal });
+    window.addEventListener('resize', update, { signal: controller.signal });
+    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
   }
-
-  document.addEventListener('astro:before-swap', () => {
-    tocObserver?.disconnect();
-    tocObserver = null;
-  });
-
-  initToc();
-  document.addEventListener('astro:page-load', initToc);
+  document.addEventListener('astro:page-load', markSection);
 </script>
