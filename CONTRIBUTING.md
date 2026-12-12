@@ -43,14 +43,15 @@ logs, and `npx astro dev stop` stops it.
 | `src/pages/`                | One file for each route. `projects/[id].astro` and `writing/[id].astro` render the entries. |
 | `src/content/`              | The entries: `projects/` and `writing/`. See [`docs/content.md`](docs/content.md).          |
 | `src/content.config.ts`     | The schemas of the two collections.                                                         |
-| `src/components/ui/`        | Shared controls: button, tag, container, table of contents, timeline.                       |
-| `src/components/portfolio/` | The project card and the post card.                                                         |
-| `src/components/content/`   | Components for MDX entries: `Figure` and `Swatch`.                                          |
-| `src/layouts/Layout.astro`  | The page shell: head, header, footer and the copy-code button.                              |
-| `src/data/cv.ts`            | The profile data for `/about` and `/cv`.                                                    |
+| `src/components/ui/`        | Shared controls, icons, container and table of contents.                                    |
+| `src/components/portfolio/` | Project covers, project cards and writing lists.                                            |
+| `src/components/content/`   | `ReadingBody` with code copying, plus `Figure` and `Swatch` for MDX.                        |
+| `src/assets/`               | Project illustrations in `covers/` and real screenshots in `projects/`.                     |
+| `src/layouts/Layout.astro`  | Page metadata, theme setup, navigation, header and footer.                                  |
+| `src/data/cv.ts`            | Profile data for the home page, About, CV and search directory.                             |
 | `src/lib/`                  | Helpers and their unit tests.                                                               |
 | `src/styles/global.css`     | The theme variables and the prose styles.                                                   |
-| `public/`                   | Files served as they are: fonts, icons and the share image.                                 |
+| `public/`                   | Static illustrations in `art/`, fonts, icons and the share image.                           |
 | `test/`                     | Checks of `dist/` and of the repository files. They need a fresh build.                     |
 | `eng/verify.sh`             | The one gate for local runs, CI and deploy.                                                 |
 | `.github/workflows/`        | CI, Lighthouse, the pull request title check and the deploy.                                |

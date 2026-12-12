@@ -14,10 +14,10 @@ The site is static. Astro builds it from MDX files, and GitHub Pages serves it b
 ## Features
 
 - Project and post pages from MDX files. A schema checks the frontmatter at build time.
-- A light and a dark theme. The first visit follows the system setting, with no flash on load.
+- An illustrated landscape at dawn or dusk. The first visit follows the system theme.
 - An RSS feed, tag pages and a reading time on each post and case study.
 - A table of contents on each entry with two or more H2 or H3 headings.
-- Full-text search with [Pagefind](https://pagefind.app). The search runs in the browser.
+- Full-text search with [Pagefind](https://pagefind.app) and a directory you can browse without JavaScript.
 
 ## What this repository does not do
 
@@ -38,6 +38,8 @@ npm run dev
 ```
 
 The development server prints its local URL, by default `http://localhost:4321/`.
+In development, search filters titles, summaries and topics. For full-text search, run
+`npm run build` and then `npm run preview`. Pagefind builds its index from the generated HTML.
 
 ## Documentation
 

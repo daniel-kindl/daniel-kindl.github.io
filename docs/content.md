@@ -38,15 +38,20 @@ No other registration is necessary. The project shows on `/projects` and gets it
 
 | Field       | Rule                                                                                                                                                      |
 | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. Each link that you give shows as a button on the project page. `release` shows a "View Release" button.                            |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                          |
 | `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                            |
-| `dates.end` | `null` for a project that continues. The page then shows no end date.                                                                                     |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                 |
 | `weight`    | An integer. A higher weight comes first. The home page shows the two projects with the highest weights. `/projects` shows all projects in the same order. |
 
-### Project screenshots
+### Project art and screenshots
+
+For an optional illustrated cover, put a 256 × 96 pixel WebP in `src/assets/covers/<slug>.webp`.
+Use the same slug as the MDX file. `Cover.astro` picks it up for the card and the case study
+without a frontmatter change. Leave the file out if the project has no illustration.
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-The case study shows it beside or below the introduction. For example, Ocho uses:
+The case study shows it beside or below the introduction and links to the full-size image.
+Ocho uses the following fields.
 
 ```yaml
 demo:
@@ -95,7 +100,7 @@ and on its tag pages.
 | `updated` | Optional. Set it by hand only after an important change to a published post. A typo fix does not count.                                                                                                                                             |
 | `tags`    | Free text. Each tag gets a page at `/writing/tags/<slug>`. Use the text of an existing tag when it fits, so that the posts share one tag page. For example, do not add `dotnet` when `.NET` exists.                                                 |
 | `draft`   | `true` removes the post from the production build and from the RSS feed. `npm run dev` still shows it.                                                                                                                                              |
-| `project` | Optional. The `id` of an entry in `src/content/projects/`. An `id` that does not exist fails the build. The post then links to the project, and the project page lists the post under "Related Writing". Use it only for a post about that project. |
+| `project` | Optional. The `id` of an entry in `src/content/projects/`. An `id` that does not exist fails the build. The post then links to the project, and the project page lists the post under "Related writing". Use it only for a post about that project. |
 
 ## Add media and components
 
