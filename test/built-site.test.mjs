@@ -100,6 +100,15 @@ test('only the 404 page is noindex', () => {
   assert.deepEqual(noindex, ['404.html']);
 });
 
+test('the 404 page references both valley scenes', () => {
+  const page = readFileSync(join(dist, '404.html'), 'utf8');
+  for (const scene of ['dawn', 'dusk']) {
+    const path = `art/${scene}.webp`;
+    assert.ok(page.includes('/' + path), `404.html is missing ${path}`);
+    assert.ok(existsSync(join(dist, path)), `dist is missing ${path}`);
+  }
+});
+
 // Fixture tests: prove the checkers fail on known-bad input.
 function fixture() {
   const dir = mkdtempSync(join(tmpdir(), 'site-'));

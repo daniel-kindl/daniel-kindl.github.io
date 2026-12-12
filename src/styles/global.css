@@ -25,7 +25,7 @@
     --button-ink: #1b1729;
     --button-shadow: #2c7a4a;
     --selection: #bfe8c9;
-    --astro-code-background: transparent;
+    --astro-code-background: var(--surface);
     --astro-code-foreground: var(--text-primary);
     --astro-code-token-comment: var(--text-muted);
     --astro-code-token-punctuation: var(--text-muted);
@@ -261,13 +261,24 @@
     border-radius: 0.22em;
     overflow-wrap: anywhere;
   }
+  /* The covers move with the content and hide each fixed shadow at its scroll limit. */
+  .prose :is(pre, .table-scroll) {
+    --scroll-shadow: color-mix(in srgb, var(--text-primary) 16%, transparent);
+    overflow-x: auto;
+    background:
+      linear-gradient(to right, var(--scroll-bg) 50%, transparent) left / 2rem 100% local,
+      linear-gradient(to left, var(--scroll-bg) 50%, transparent) right / 2rem 100% local,
+      linear-gradient(to right, var(--scroll-shadow), transparent) left / 1rem 100% scroll,
+      linear-gradient(to left, var(--scroll-shadow), transparent) right / 1rem 100% scroll;
+    background-repeat: no-repeat;
+    background-color: var(--scroll-bg);
+  }
   .prose pre {
+    --scroll-bg: var(--astro-code-background);
     margin: 1.75rem 0;
     padding: 1.1rem;
-    overflow-x: auto;
     border: 1px solid var(--border-color);
     border-radius: 0.6rem;
-    background-color: var(--surface);
     font-size: 0.88rem;
     line-height: 1.65;
   }
@@ -316,7 +327,7 @@
   }
 
   .prose .table-scroll {
-    overflow-x: auto;
+    --scroll-bg: var(--bg-primary);
     margin: 1.5rem 0;
   }
 
