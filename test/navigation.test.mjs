@@ -42,6 +42,32 @@ test('the homepage links to its selection and features the first entries from bo
   }
 });
 
+test('writing rows link to the post once and keep tag links separate', () => {
+  const rows = read('writing/index.html').match(/<article\b.*?<\/article>/gs) ?? [];
+  assert.ok(
+    rows.some((row) => row.includes('href="/writing/tags/')),
+    'missing tag links',
+  );
+  for (const row of rows) {
+    const [post, ...tags] = extractLinks(row);
+    assert.match(post, /^\/writing\/[^/]+$/);
+    for (const tag of tags) assert.ok(tag.startsWith('/writing/tags/'), tag);
+    assert.doesNotMatch(row, /<a\b[^>]*>(?:(?!<\/a>).)*<a\b/s);
+  }
+});
+
+test('code blocks and table wrappers are keyboard focusable', () => {
+  for (const file of listHtmlFiles(dist)) {
+    const html = read(file);
+    for (const [pre] of html.matchAll(/<pre\b[^>]*>/g)) {
+      assert.match(pre, /\btabindex="0"/, file);
+    }
+    const tables = html.match(/<table\b/g) ?? [];
+    const wrappers = html.match(/<div\b[^>]*\btabindex="0"[^>]*>\s*<table\b/g) ?? [];
+    assert.equal(wrappers.length, tables.length, file);
+  }
+});
+
 test('every case study leads to the next project in the index, wrapping at the end', () => {
   const links = extractLinks(read('projects/index.html'));
   const projects = [...new Set(links.filter((link) => link.startsWith('/projects/')))];
