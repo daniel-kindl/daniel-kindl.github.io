@@ -173,7 +173,7 @@ and tools on top, the four sections spread across the second row.
 
 ## Media & Figures
 
-The dawn and dusk scenes share a 1280 × 300 pixel grid. The home page positions a blinking
+The dawn and dusk scenes share a 1832 × 429 pixel grid. The home page positions a blinking
 beacon and a passing meteor relative to that grid. Both animations stop within five seconds.
 Reduced motion keeps the sky still.
 The cat by the footer mailbox sweeps its tail, glances at the mailbox and blinks on a 5-second

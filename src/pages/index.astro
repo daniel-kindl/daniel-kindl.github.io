@@ -89,19 +89,20 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     bottom: 0;
     left: 50%;
     height: 100%;
-    aspect-ratio: 1280/300;
-    translate: -50% 0;
-    background: url('/art/dawn.webp') center bottom / 100% 100% no-repeat;
     image-rendering: pixelated;
+    aspect-ratio: 1832/429;
+    translate: max(-56%, calc(50vw - 100%)) 0;
+    background: url('/art/dawn.webp') center bottom / 100% 100% no-repeat;
+    mask-image: linear-gradient(transparent, black 12%);
   }
   :global([data-theme='dark']) .sky {
     background-image: url('/art/dusk.webp');
   }
   .beacon {
     position: absolute;
-    left: 68.63%;
-    top: 18.8%;
-    width: 0.55%;
+    left: 75.06%;
+    top: 18.06%;
+    width: 1.4%;
     aspect-ratio: 1;
     translate: -50% -50%;
     background: #ff6554;
@@ -205,17 +206,17 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       height: auto;
     }
   }
-  /* At tablet widths the end of each line reaches the sunset. */
-  @media (56rem < width <= 82rem) {
-    :global([data-theme='dark']) .hill::after {
+  @media (width > 56rem) {
+    .hill::after {
       content: '';
       position: absolute;
       inset: 0;
       z-index: -1;
       background: radial-gradient(
-        ellipse 23% 38% at 39% 53%,
-        color-mix(in srgb, var(--sky-fill) 55%, transparent) 20%,
-        transparent
+        ellipse 31% 48% at 20% 49%,
+        var(--sky-fill) 20%,
+        color-mix(in srgb, var(--sky-fill) 90%, transparent) 80%,
+        transparent 100%
       );
     }
   }
@@ -225,7 +226,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     }
     .sky {
       height: 95%;
-      mask-image: linear-gradient(transparent, black 12%);
     }
     .intro {
       padding-block: 6rem 7rem;
@@ -250,8 +250,8 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       width: max(255%, 91rem);
       left: auto;
       right: 0;
-      translate: 25% 0;
-      mask-image: linear-gradient(transparent 4%, black 34%);
+      translate: 20% 0;
+      mask-image: linear-gradient(transparent, black 16%);
     }
     .beacon {
       display: none;
@@ -280,8 +280,8 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     }
     .sky {
       width: min(390%, 119rem);
-      translate: 25% 0;
-      mask-image: linear-gradient(transparent 8%, black 33%);
+      translate: 20% 0;
+      mask-image: linear-gradient(transparent, black 16%);
     }
     .meteor {
       display: none;
