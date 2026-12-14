@@ -151,3 +151,19 @@ test('topic pages show their own topic as text, not a link to the same page', ()
     for (const row of rows) assert.match(row, /class="chip[^"]*"/, file + ' row hides its topic');
   }
 });
+
+test('case study details fit narrow screens with enlarged text', () => {
+  const page = read('projects/axview/index.html');
+  const styles = extractLinks(page)
+    .filter((link) => link.endsWith('.css'))
+    .map(read)
+    .join('\n');
+  const css = (page + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+  assert.match(css, /dl div\s*\{[^}]*flex-wrap:\s*wrap/, 'details cannot stack');
+  assert.match(css, /dd\s*\{[^}]*min-width:\s*0/, 'detail values cannot shrink');
+  assert.doesNotMatch(
+    css,
+    /grid-template-columns:\s*1fr\s*[;}]/,
+    'a 1fr track cannot shrink below its content',
+  );
+});

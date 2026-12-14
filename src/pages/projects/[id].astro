@@ -138,23 +138,27 @@ const relatedPosts = await getRelatedPosts(project.id);
     gap: 0.52rem;
     margin-top: 1.75rem;
   }
+  /* The value moves below its label when the row has no room for both. */
   dl div {
-    display: grid;
-    grid-template-columns: 5.7rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
   }
   dt {
+    flex: 0 0 5.7rem;
     font: var(--metadata);
     color: var(--text-muted);
   }
   dd {
+    flex: 1 1 9rem;
+    min-width: 0;
     line-height: 1.48;
   }
   .art:empty {
     display: none;
   }
   .entry-head:has(.art:empty) {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
   }
   .art {
     position: relative;
@@ -196,7 +200,7 @@ const relatedPosts = await getRelatedPosts(project.id);
   }
   @media (max-width: 50rem) {
     .entry-head {
-      grid-template-columns: 1fr;
+      grid-template-columns: minmax(0, 1fr);
     }
     .art {
       width: 100%;
