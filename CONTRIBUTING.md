@@ -51,7 +51,7 @@ logs, and `npx astro dev stop` stops it.
 | `src/data/cv.ts`            | Profile data for the home page, About, CV and search directory.                             |
 | `src/lib/`                  | Helpers and their unit tests.                                                               |
 | `src/styles/global.css`     | The theme variables and the prose styles.                                                   |
-| `public/`                   | Fonts, icons, kitten sprite and the share image.                                            |
+| `public/`                   | Fonts, icons, pet sprite and the share image.                                               |
 | `test/`                     | Checks of `dist/` and of the repository files. They need a fresh build.                     |
 | `eng/verify.sh`             | The one gate for local runs, CI and deploy.                                                 |
 | `.github/workflows/`        | CI, Lighthouse, the pull request title check, zizmor and the deploy.                        |

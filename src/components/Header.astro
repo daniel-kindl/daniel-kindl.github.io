@@ -1,5 +1,5 @@
 ---
-import HeaderCat from './HeaderCat.astro';
+import HeaderPet from './HeaderPet.astro';
 import Container from '@components/ui/Container.astro';
 import Icon from '@components/ui/Icon.astro';
 import { siteConfig } from '@lib/siteConfig';
@@ -25,7 +25,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     >
       {siteConfig.name}
     </a>
-    <HeaderCat />
+    <HeaderPet />
     <nav aria-label="Primary">
       {navItems.map(({ href, label }) => (
         <a href={href} aria-current={isActive(href) ? 'page' : undefined}>
