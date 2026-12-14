@@ -16,7 +16,11 @@ test('primary destinations and contact links are present before JavaScript loads
     const html = read(file);
     const homeLink = html.match(/<header\b.*?<a\b[^>]*href="\/"[^>]*>(.*?)<\/a>/s)?.[1];
     assert.equal(homeLink?.trim(), 'Daniel Kindl', file);
-    assert.match(html, /<header\b.*?class="cat-track" aria-hidden="true".*?<nav\b/s, file);
+    assert.match(
+      html,
+      /<header\b.*?<header-pet\b.*?aria-label="Pause pet animation".*?<nav\b/s,
+      file,
+    );
     const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
     const footer = extractLinks(html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '');
     for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {
