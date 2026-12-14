@@ -65,7 +65,8 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
   .intro a {
     color: var(--accent);
   }
-  .intro a:hover {
+  .intro p a,
+  .contact a:hover {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }

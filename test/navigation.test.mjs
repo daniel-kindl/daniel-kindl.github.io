@@ -32,13 +32,16 @@ test('primary destinations and contact links are present before JavaScript loads
   }
 });
 
-test('primary links can wrap and the home header stays in the document flow', () => {
+test('homepage links, keyboard order and layout stay accessible', () => {
   const home = read('index.html');
   const styles = extractLinks(home)
     .filter((link) => link.endsWith('.css'))
     .map(read)
     .join('\n');
   const css = (home + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+  assert.match(css, /\.intro p a[^{]*\{[^}]*text-decoration:\s*underline/);
+  assert.match(css, /a\[href\^=["']?mailto[^}]*overflow-wrap:\s*anywhere/);
+  assert.match(css, /\.bar\s*\{[^}]*reading-flow:\s*flex-visual/);
   assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
   assert.ok(/\.mast\.home\s*\{[^}]*position:\s*relative/.test(css), 'home header is out of flow');
 });

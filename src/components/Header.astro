@@ -132,6 +132,10 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   @media (max-width: 42rem) {
     .bar {
       min-height: 4rem;
+      flex-wrap: wrap;
+      padding-top: 0.45rem;
+      /* Tab through the tools before moving down to the navigation row. */
+      reading-flow: flex-visual;
       gap: 0;
       justify-content: space-between;
     }
@@ -146,16 +150,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     .tools::before {
       display: none;
     }
-    .tools > * {
-      width: 2.45rem;
-    }
-  }
-  /* Phones: the name and tools share the first row, the four sections get a row of their own. */
-  @media (max-width: 42rem) {
-    .bar {
-      flex-wrap: wrap;
-      padding-top: 0.45rem;
-    }
+
     nav {
       order: 1;
       flex: 1 0 100%;
