@@ -9,8 +9,10 @@ interface Props {
   post: CollectionEntry<'writing'>;
   headingLevel?: 'h2' | 'h3';
   compact?: boolean;
+  /** Slug of the topic page that lists this row. Its topic is plain text there. */
+  currentTag?: string;
 }
-const { post, headingLevel: Heading = 'h2', compact = false }: Props = Astro.props;
+const { post, headingLevel: Heading = 'h2', compact = false, currentTag }: Props = Astro.props;
 const readingTime = getReadingTime(post.body ?? '');
 const { title, date, summary, tags } = post.data;
 ---
@@ -28,9 +30,12 @@ const { title, date, summary, tags } = post.data;
       <>
         <p class="summary">{summary}</p>
         <div class="topics">
-          {tags.map((tag: string) => (
-            <Tag label={tag} href={`/writing/tags/${slugify(tag)}`} />
-          ))}
+          {tags.map((tag: string) => {
+            const slug = slugify(tag);
+            return (
+              <Tag label={tag} href={slug === currentTag ? undefined : `/writing/tags/${slug}`} />
+            );
+          })}
         </div>
       </>
     )}
@@ -106,9 +111,10 @@ const { title, date, summary, tags } = post.data;
       flex-direction: row;
       flex-wrap: wrap;
     }
-    .byline span::before {
+    /* The separator stays with the date, so a wrapped line never starts with it. */
+    .byline:has(span) time::after {
       content: '·';
-      margin-right: 0.44rem;
+      margin-left: 0.44rem;
     }
     .summary {
       font-size: 1rem;

@@ -101,16 +101,26 @@ const Element = mobile ? 'details' : 'nav';
 </style>
 
 <script>
+  import { activeSection } from '@lib/toc';
+
   function markSection() {
     const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc] a'));
-    if (!links.length) return;
-    const headings = [...new Set(links.map((link) => document.getElementById(link.hash.slice(1))))];
+    const headings = [...new Set(links.map((link) => link.hash.slice(1)))]
+      .map((id) => document.getElementById(id))
+      .filter((heading) => heading !== null);
+    if (!headings.length) return;
     let current: string | undefined;
 
     function update() {
-      const active =
-        headings.findLast((h) => h && h.getBoundingClientRect().top <= window.innerHeight * 0.25) ??
-        headings[0];
+      const root = document.documentElement;
+      const index = activeSection({
+        tops: headings.map((heading) => heading.getBoundingClientRect().top),
+        viewportHeight: window.innerHeight,
+        // Allow a pixel for fractional scroll positions.
+        atEnd: window.scrollY + window.innerHeight >= root.scrollHeight - 1,
+        target: headings.findIndex((heading) => '#' + heading.id === location.hash),
+      });
+      const active = headings[index];
       if (!active || active.id === current) return;
       current = active.id;
       for (const link of links) {
@@ -123,6 +133,11 @@ const Element = mobile ? 'details' : 'nav';
     const controller = new AbortController();
     window.addEventListener('scroll', update, { passive: true, signal: controller.signal });
     window.addEventListener('resize', update, { signal: controller.signal });
+    window.addEventListener('hashchange', update, { signal: controller.signal });
+    // Astro's router sets in-page hashes with pushState, which fires no hashchange.
+    document.addEventListener('click', () => requestAnimationFrame(update), {
+      signal: controller.signal,
+    });
     document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
   }
   document.addEventListener('astro:page-load', markSection);
