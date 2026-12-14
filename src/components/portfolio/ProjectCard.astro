@@ -1,6 +1,5 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Icon from '@components/ui/Icon.astro';
 import ExternalLink from '@components/ui/ExternalLink.astro';
 import { getProjectStatusLabel } from '@lib/projectStatus';
 
@@ -14,95 +13,68 @@ const { title, summary, stack, links, status } = project.data;
 ---
 
 <article data-pagefind-ignore>
-  <div class="detail">
-    <Heading class="item-title">
-      <a href={`/projects/${project.id}`}>
-        {title}
-        <span class="sr-only"> case study</span>
-        <Icon name="arrow" class="shrink-0" size={24} />
-      </a>
-    </Heading>
-    <p class="stack">{stack.slice(0, 3).join(' · ')}</p>
-    <p>{summary}</p>
-    <div class="meta">
-      <span>{getProjectStatusLabel(status)}</span>
-      {links?.repository && (
-        <ExternalLink href={links.repository}>
-          GitHub<span class="sr-only"> for {title}</span>
-        </ExternalLink>
-      )}
-    </div>
-  </div>
-</article>
+  <Heading class="item-title">
+    <a href={`/projects/${project.id}`}>
+      {title}
+      <span class="sr-only"> case study</span>
+    </a>
+  </Heading>
 
+  <p class="stack">{stack.slice(0, 3).join(' · ')}</p>
+  {links?.repository && (
+    <ExternalLink href={links.repository}>
+      GitHub<span class="sr-only"> for {title}</span>
+    </ExternalLink>
+  )}
+  <p class="summary">{summary}</p>
+  <p class="status">{getProjectStatusLabel(status)}</p>
+</article>
 <style>
   article {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    border-radius: 0.8rem;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border-color);
-    transition: border-color 0.15s;
-  }
-  article:has(.item-title a:is(:hover, :focus-visible)) {
-    border-color: var(--accent);
-  }
-  article:has(.item-title a:focus-visible) {
-    outline: 2px solid var(--accent-focus);
-    outline-offset: 4px;
-  }
-  .detail {
-    padding: clamp(1.25rem, 2.3vw, 2rem);
-    padding-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .item-title a {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto auto;
+    gap: 0.4rem 1.4rem;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    outline: none;
+    border-top: 1px solid var(--border-color);
+    padding-block: 0.6rem;
   }
-  .item-title a::after {
-    position: absolute;
-    content: '';
-    inset: 0;
+  article:last-child {
+    border-bottom: 1px solid var(--border-color);
   }
-  .item-title :global(svg) {
-    color: var(--accent);
-  }
-  .stack {
-    font: var(--metadata);
-    color: var(--accent);
-    margin: 0.48rem 0 1.1rem;
-  }
-  p {
-    line-height: 1.55;
-    font-size: 1.06rem;
-    text-wrap: pretty;
-  }
-  .meta {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    font-size: 0.9rem;
-    color: var(--text-muted);
-    margin-top: auto;
-    padding-top: 1.2rem;
-  }
-  .meta :global(a) {
-    position: relative;
-    font-weight: 600;
-  }
-  .meta :global(a:hover) {
+  article :global(a:hover) {
     color: var(--accent);
     text-decoration: underline;
-    text-underline-offset: 0.25rem;
+    text-underline-offset: 0.2em;
+  }
+  article > :global(a) {
+    font-size: 0.92rem;
+    color: var(--accent);
+  }
+  .stack,
+  .status {
+    font: var(--metadata);
+    color: var(--text-muted);
+  }
+  .summary,
+  .status {
+    grid-column: 1/-1;
+  }
+  .summary {
+    color: var(--text-muted);
+    max-width: 70ch;
+    line-height: 1.55;
+  }
+  .status {
+    margin-bottom: 0.55rem;
+  }
+  @media (max-width: 42rem) {
+    article {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 0.75rem;
+    }
+    .stack {
+      grid-row: 2;
+      grid-column: 1/-1;
+    }
   }
 </style>

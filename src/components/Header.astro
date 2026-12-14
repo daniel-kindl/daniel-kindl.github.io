@@ -4,8 +4,8 @@ import Icon from '@components/ui/Icon.astro';
 import { siteConfig } from '@lib/siteConfig';
 
 const navItems = [
-  { href: '/projects', label: 'Projects' },
   { href: '/writing', label: 'Writing' },
+  { href: '/projects', label: 'Projects' },
   { href: '/about', label: 'About' },
   { href: '/cv', label: 'CV' },
 ];
@@ -22,12 +22,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       aria-label={`${siteConfig.name} home`}
       aria-current={path === '/' ? 'page' : undefined}
     >
-      <svg width="51" height="30" viewBox="0 0 17 10" fill="currentColor" aria-hidden="true">
-        <path
-          fill-rule="evenodd"
-          d="M0 0h6v1h1v1h1v6H7v1H6v1H0zM3 2v6h2V2zM9 0h3v4h1V2h1V0h3v3h-1v1h-1v2h1v1h1v3h-3V8h-1V6h-1v4H9z"
-        />
-      </svg>
+      <img src="/icon.svg" width="36" height="36" alt="" />
     </a>
     <nav aria-label="Primary">
       {navItems.map(({ href, label }) => (
@@ -55,21 +50,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 
 <style>
   .mast {
-    --bar-height: clamp(4.5rem, 7vw, 6.25rem);
+    --bar-height: 4.75rem;
     border-bottom: 1px solid var(--border-color);
   }
   .mast.home {
     position: relative;
-    z-index: 2;
-    border: 0;
-    background: var(--sky-fill);
-  }
-  /* Overlap the desktop sky by one bar. Extra rows still push the intro down. */
-  @media (width > 56rem) {
-    .mast.home {
-      margin-bottom: calc(-1 * var(--bar-height));
-      background: transparent;
-    }
   }
   .bar,
   nav,
@@ -91,18 +76,14 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   }
   .mark {
     margin-right: auto;
-    color: var(--accent);
+    justify-content: start;
     min-width: 2.75rem;
-  }
-  .mark svg {
-    width: clamp(2.35rem, 4vw, 3.1875rem);
-    height: auto;
   }
   nav {
     --pad: 0.6rem;
     flex-wrap: wrap;
     gap: max(0rem, clamp(1.1rem, 2.9vw, 2.8rem) - 2 * var(--pad));
-    font: 600 1rem/1.25 var(--font-sans);
+    font: 500 1rem/1.25 var(--font-sans);
   }
   /* Padding widens short labels such as CV to a 44px target without moving the words. */
   nav a {
@@ -114,7 +95,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     content: '';
     position: absolute;
     inset: auto var(--pad) 0.25em;
-    height: 3px;
+    height: 2px;
     background: var(--accent);
   }
   .tools {
@@ -143,10 +124,8 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   .tools a[aria-current] {
     color: var(--accent);
   }
-  .mark:hover {
-    color: var(--text-primary);
-  }
-  @media (max-width: 36rem) {
+
+  @media (max-width: 42rem) {
     .bar {
       min-height: 4rem;
       gap: 0;
@@ -155,9 +134,6 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     .mark {
       margin: 0;
       justify-content: start;
-    }
-    .mark svg {
-      width: 2.125rem;
     }
     .tools {
       padding: 0;
@@ -171,7 +147,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     }
   }
   /* Phones: the mark and tools share the first row, the four sections get a row of their own. */
-  @media (max-width: 36rem) {
+  @media (max-width: 42rem) {
     .bar {
       flex-wrap: wrap;
       padding-top: 0.45rem;

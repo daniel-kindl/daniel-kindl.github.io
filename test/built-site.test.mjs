@@ -123,13 +123,12 @@ test('only the 404 page is noindex', () => {
   assert.deepEqual(noindex, ['404.html']);
 });
 
-test('the 404 page references both valley scenes', () => {
+test('the 404 page offers home and search without decorative backgrounds', () => {
   const page = readFileSync(join(dist, '404.html'), 'utf8');
-  for (const scene of ['dawn', 'dusk']) {
-    const path = `art/${scene}.webp`;
-    assert.ok(page.includes('/' + path), `404.html is missing ${path}`);
-    assert.ok(existsSync(join(dist, path)), `dist is missing ${path}`);
-  }
+  const main = page.match(/<main\b.*?<\/main>/s)?.[0] ?? '';
+  assert.match(main, /href="\/"/);
+  assert.match(main, /href="\/search"/);
+  assert.doesNotMatch(page, /\/art\//);
 });
 
 // Fixture tests: prove the checkers fail on known-bad input.

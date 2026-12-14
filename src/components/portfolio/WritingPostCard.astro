@@ -1,6 +1,5 @@
 ---
 import Tag from '@components/ui/Tag.astro';
-import Icon from '@components/ui/Icon.astro';
 import { slugify } from '@lib/slug';
 import { formatDate, toIsoDate } from '@lib/formatDate';
 import { getReadingTime } from '@lib/readingTime';
@@ -16,17 +15,14 @@ const readingTime = getReadingTime(post.body ?? '');
 const { title, date, summary, tags } = post.data;
 ---
 
-<article data-pagefind-ignore>
+<article class:list={[{ compact }]} data-pagefind-ignore>
   <p class="byline">
-    <time datetime={toIsoDate(date)}>{formatDate(date)}</time>
-    <span>{readingTime} min read</span>
+    <time datetime={toIsoDate(date)}>{compact ? toIsoDate(date) : formatDate(date)}</time>
+    {!compact && <span>{readingTime} min read</span>}
   </p>
   <div>
     <Heading class="item-title">
-      <a href={`/writing/${post.id}`}>
-        {title}
-        <Icon name="arrow" class="shrink-0" size={22} />
-      </a>
+      <a href={`/writing/${post.id}`}>{title}</a>
     </Heading>
     {!compact && (
       <>
@@ -46,10 +42,14 @@ const { title, date, summary, tags } = post.data;
     position: relative;
     border-top: 1px solid var(--border-color);
     display: grid;
-    grid-template-columns: minmax(11rem, 21%) minmax(0, 1fr);
-    padding-block: clamp(1.6rem, 3vw, 2.5rem);
+    grid-template-columns: 10rem minmax(0, 1fr);
+    padding-block: 1.35rem;
     gap: 1rem;
     align-items: baseline;
+  }
+  .compact {
+    padding-block: 0.95rem;
+    grid-template-columns: 7rem minmax(0, 1fr);
   }
   article:last-child {
     border-bottom: 1px solid var(--border-color);
@@ -67,10 +67,6 @@ const { title, date, summary, tags } = post.data;
     font-variant-numeric: tabular-nums;
   }
   .item-title a {
-    display: flex;
-    align-items: baseline;
-    gap: clamp(1rem, 6vw, 7rem);
-    justify-content: space-between;
     outline: none;
     transition: color 0.15s;
   }
@@ -82,11 +78,7 @@ const { title, date, summary, tags } = post.data;
   .item-title a:is(:hover, :active) {
     color: var(--accent);
   }
-  .item-title :global(svg) {
-    position: relative;
-    top: 0.12em;
-    color: var(--accent);
-  }
+
   .summary {
     font-size: 1.08rem;
     line-height: 1.6;
@@ -105,9 +97,10 @@ const { title, date, summary, tags } = post.data;
     position: relative;
   }
   @media (max-width: 46rem) {
-    article {
+    article,
+    .compact {
       grid-template-columns: 1fr;
-      gap: 0.7rem;
+      gap: 0.3rem;
     }
     .byline {
       flex-direction: row;
