@@ -13,8 +13,8 @@ thin rule. On phones, move dates above headlines and the stack below the project
 Keep search and the theme switch visible above the navigation on narrow screens.
 
 Use Finlandica for headings and prose. Use JetBrains Mono at regular weight for metadata and
-code. Keep dates in YYYY-MM-DD format on the homepage. Blue marks links and focus against
-a near-white or charcoal background. Use the same lowercase dk mark for navigation and icons.
+code. Keep dates in YYYY-MM-DD format on the homepage. Green marks links and focus against
+a near-white or charcoal background. Use Daniel’s name as the home link. Keep the DK mark out of the header.
 
 ## Reading and print
 

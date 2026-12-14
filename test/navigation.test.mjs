@@ -14,6 +14,8 @@ const published = (section) => {
 test('primary destinations and contact links are present before JavaScript loads', () => {
   for (const file of listHtmlFiles(dist)) {
     const html = read(file);
+    const homeLink = html.match(/<header\b.*?<a\b[^>]*href="\/"[^>]*>(.*?)<\/a>/s)?.[1];
+    assert.equal(homeLink?.trim(), 'Daniel Kindl', file);
     const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
     const footer = extractLinks(html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '');
     for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {

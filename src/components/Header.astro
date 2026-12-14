@@ -18,11 +18,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   <Container as="div" class="bar">
     <a
       href="/"
-      class="mark"
+      class="home-link"
       aria-label={`${siteConfig.name} home`}
       aria-current={path === '/' ? 'page' : undefined}
     >
-      <img src="/icon.svg" width="36" height="36" alt="" />
+      {siteConfig.name}
     </a>
     <nav aria-label="Primary">
       {navItems.map(({ href, label }) => (
@@ -74,8 +74,10 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
     justify-content: center;
     transition: color 0.15s;
   }
-  .mark {
+  .home-link {
     margin-right: auto;
+    font-weight: 650;
+    font-size: 1.1rem;
     justify-content: start;
     min-width: 2.75rem;
   }
@@ -131,7 +133,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       gap: 0;
       justify-content: space-between;
     }
-    .mark {
+    .home-link {
       margin: 0;
       justify-content: start;
     }
@@ -146,7 +148,7 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       width: 2.45rem;
     }
   }
-  /* Phones: the mark and tools share the first row, the four sections get a row of their own. */
+  /* Phones: the name and tools share the first row, the four sections get a row of their own. */
   @media (max-width: 42rem) {
     .bar {
       flex-wrap: wrap;
