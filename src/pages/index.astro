@@ -89,18 +89,18 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     bottom: 0;
     left: 50%;
     height: 100%;
-    aspect-ratio: 1280/300;
+    aspect-ratio: 1832/429;
     translate: -50% 0;
     background: url('/art/dawn.webp') center bottom / 100% 100% no-repeat;
-    image-rendering: pixelated;
+    mask-image: linear-gradient(transparent, black 12%);
   }
   :global([data-theme='dark']) .sky {
     background-image: url('/art/dusk.webp');
   }
   .beacon {
     position: absolute;
-    left: 68.63%;
-    top: 18.8%;
+    left: 68.61%;
+    top: 18.95%;
     width: 0.55%;
     aspect-ratio: 1;
     translate: -50% -50%;
@@ -205,17 +205,17 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       height: auto;
     }
   }
-  /* At tablet widths the end of each line reaches the sunset. */
-  @media (56rem < width <= 82rem) {
-    :global([data-theme='dark']) .hill::after {
+  @media (width > 56rem) {
+    .hill::after {
       content: '';
       position: absolute;
       inset: 0;
       z-index: -1;
       background: radial-gradient(
-        ellipse 23% 38% at 39% 53%,
-        color-mix(in srgb, var(--sky-fill) 55%, transparent) 20%,
-        transparent
+        ellipse 39% 48% at 24% 49%,
+        var(--sky-fill) 20%,
+        color-mix(in srgb, var(--sky-fill) 85%, transparent) 55%,
+        transparent 95%
       );
     }
   }
@@ -225,7 +225,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     }
     .sky {
       height: 95%;
-      mask-image: linear-gradient(transparent, black 12%);
     }
     .intro {
       padding-block: 6rem 7rem;
