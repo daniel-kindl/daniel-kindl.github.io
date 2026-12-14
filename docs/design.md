@@ -16,6 +16,12 @@ Use Finlandica for headings and prose. Use JetBrains Mono at regular weight for 
 code. Keep dates in YYYY-MM-DD format on the homepage. Green marks links and focus against
 a near-white or charcoal background. Use Daniel’s name as the home link. Keep the DK mark out of the header.
 
+The tabby walks between the name and navigation, then blinks and rests after 4.94 seconds. Keep it still
+with reduced motion and hide it when the gap is narrower than 68px.
+
+The kitten sprite in `public/kitten.webp` has five 28 × 22 frames. The first four form the walk
+cycle. The last shows the kitten blinking. Display at twice the native size.
+
 ## Reading and print
 
 - **Reading.** Posts and case studies use `ReadingBody`. The column measures up to 43rem.
