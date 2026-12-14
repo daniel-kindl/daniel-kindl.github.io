@@ -152,18 +152,20 @@ test('topic pages show their own topic as text, not a link to the same page', ()
   }
 });
 
-test('case study details fit narrow screens with enlarged text', () => {
-  const page = read('projects/axview/index.html');
-  const styles = extractLinks(page)
-    .filter((link) => link.endsWith('.css'))
-    .map(read)
-    .join('\n');
-  const css = (page + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
-  assert.match(css, /dl div\s*\{[^}]*flex-wrap:\s*wrap/, 'details cannot stack');
-  assert.match(css, /dd\s*\{[^}]*min-width:\s*0/, 'detail values cannot shrink');
-  assert.doesNotMatch(
-    css,
-    /grid-template-columns:\s*1fr\s*[;}]/,
-    'a 1fr track cannot shrink below its content',
-  );
-});
+for (const file of ['projects/axview/index.html', 'about/index.html']) {
+  test(`details on ${file} fit narrow screens with enlarged text`, () => {
+    const page = read(file);
+    const styles = extractLinks(page)
+      .filter((link) => link.endsWith('.css'))
+      .map(read)
+      .join('\n');
+    const css = (page + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+    assert.match(css, /dl div\s*\{[^}]*flex-wrap:\s*wrap/, 'details cannot stack');
+    assert.match(css, /dd\s*\{[^}]*min-width:\s*0/, 'detail values cannot shrink');
+    assert.doesNotMatch(
+      css,
+      /grid-template-columns:\s*1fr\s*[;}]/,
+      'a 1fr track cannot shrink below its content',
+    );
+  });
+}
