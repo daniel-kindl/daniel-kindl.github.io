@@ -89,8 +89,9 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     bottom: 0;
     left: 50%;
     height: 100%;
+    image-rendering: pixelated;
     aspect-ratio: 1832/429;
-    translate: -50% 0;
+    translate: max(-56%, calc(50vw - 100%)) 0;
     background: url('/art/dawn.webp') center bottom / 100% 100% no-repeat;
     mask-image: linear-gradient(transparent, black 12%);
   }
@@ -99,9 +100,9 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
   }
   .beacon {
     position: absolute;
-    left: 68.61%;
-    top: 18.95%;
-    width: 0.55%;
+    left: 75.06%;
+    top: 18.06%;
+    width: 1.4%;
     aspect-ratio: 1;
     translate: -50% -50%;
     background: #ff6554;
@@ -212,10 +213,10 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       inset: 0;
       z-index: -1;
       background: radial-gradient(
-        ellipse 39% 48% at 24% 49%,
+        ellipse 31% 48% at 20% 49%,
         var(--sky-fill) 20%,
-        color-mix(in srgb, var(--sky-fill) 85%, transparent) 55%,
-        transparent 95%
+        color-mix(in srgb, var(--sky-fill) 90%, transparent) 80%,
+        transparent 100%
       );
     }
   }
@@ -249,8 +250,8 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
       width: max(255%, 91rem);
       left: auto;
       right: 0;
-      translate: 25% 0;
-      mask-image: linear-gradient(transparent 4%, black 34%);
+      translate: 20% 0;
+      mask-image: linear-gradient(transparent, black 16%);
     }
     .beacon {
       display: none;
@@ -279,8 +280,8 @@ const recentPosts = (await getPublishedPosts()).slice(0, 3);
     }
     .sky {
       width: min(390%, 119rem);
-      translate: 25% 0;
-      mask-image: linear-gradient(transparent 8%, black 33%);
+      translate: 20% 0;
+      mask-image: linear-gradient(transparent, black 16%);
     }
     .meteor {
       display: none;

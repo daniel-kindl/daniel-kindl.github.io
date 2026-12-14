@@ -183,7 +183,7 @@ one and two pixels. Edit the frames together so the scene stays aligned.
 Hover changes color only; nothing moves under the pointer. Movement (the button press, the
 beacon, the meteor, the cat) is opt-in under `prefers-reduced-motion: no-preference`. Reduced
 motion keeps the 120ms page cross-fade and color feedback and shows the resting cat. The scenes
-and the mailbox are WebP files in `public/art/`. Use pixelated scaling for the cat. Keep decorative art
+and the mailbox are WebP files in `public/art/`. Use pixelated scaling and keep decorative art
 hidden from assistive technology.
 
 Projects have no illustrated covers. A case study can show a real screenshot. The link opens
