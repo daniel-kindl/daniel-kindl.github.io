@@ -36,12 +36,12 @@ field.
 
 No other registration is necessary. The project shows on `/projects` and gets its own page.
 
-| Field       | Rule                                                                                                                                                      |
-| :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                          |
-| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                            |
-| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                 |
-| `weight`    | An integer. A higher weight comes first. The home page shows the two projects with the highest weights. `/projects` shows all projects in the same order. |
+| Field       | Rule                                                                                                                                                        |
+| :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                            |
+| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                              |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                   |
+| `weight`    | An integer. A higher weight comes first. The home page shows the three projects with the highest weights. `/projects` shows all projects in the same order. |
 
 ### Project screenshots
 
@@ -149,8 +149,8 @@ the same script on the pull request. Then run `npm run dev` and read the page in
 
 ## Voice
 
-Write for a hiring manager or a technical recruiter. A post has a second reader: a working
-engineer who wants to learn a method. In a post, state the problem, the reason and a trade-off when
+Write for developers looking for a method or a tool. On the CV and About page, also consider
+hiring managers and technical recruiters. In a post, state the problem, the reason and a trade-off when
 a real one exists.
 
 - Use "I" only for work that you did.

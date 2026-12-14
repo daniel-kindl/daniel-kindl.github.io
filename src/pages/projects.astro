@@ -15,15 +15,10 @@ const sortedProjects = await getSortedProjects();
   <Container>
     <header class="page-head">
       <h1 class="title">Projects</h1>
-      <p class="lead">
-        Case studies on how I keep a workout timer on schedule, protect a book library during
-        interrupted saves and preview an Avalonia view across two runtime versions.
-      </p>
     </header>
-    <div class="project-grid">
-      {sortedProjects.map((project) => (
-        <ProjectCard project={project} />
-      ))}
-    </div>
+
+    {sortedProjects.map((project) => (
+      <ProjectCard project={project} />
+    ))}
   </Container>
 </Layout>

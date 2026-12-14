@@ -40,9 +40,13 @@ test('the homepage links to its selection and features the first entries from bo
   const home = read('index.html');
   assert.ok(extractLinks(home).includes('#projects'));
   assert.ok(extractIds(home).has('projects'));
+  const links = extractLinks(home);
+  const post = links.findIndex((href) => href.startsWith('/writing/'));
+  const project = links.findIndex((href) => href.startsWith('/projects/'));
+  assert.ok(post >= 0 && post < project, 'recent posts must precede project rows');
   for (const [section, count] of [
-    ['projects', 2],
-    ['writing', 3],
+    ['projects', 3],
+    ['writing', 4],
   ]) {
     const entries = (html) => [
       ...new Set(

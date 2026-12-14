@@ -78,12 +78,13 @@ test('the text and code stacks use local metric fallbacks and swap in only the w
   }
 });
 
-test('only inline and block code select the mono stack in the site styles', () => {
+test('only metadata and code select the mono stack in the site styles', () => {
   const css = read('src/styles/global.css');
+  assert.match(css, /--metadata:\s*400 0\.8rem\/1\.5 var\(--font-mono\);/);
   const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-mono\)[^{}]*\}/g)];
   assert.deepEqual(
     selectors.map((match) => match[1].trim()),
-    ['.prose code:not(pre code)', '.prose pre code'],
+    [':root', '.prose code:not(pre code)', '.prose pre code'],
   );
   const src = join(root, 'src');
   for (const file of readdirSync(src, { recursive: true }).filter((name) =>
