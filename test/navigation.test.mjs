@@ -18,7 +18,7 @@ test('primary destinations and contact links are present before JavaScript loads
     assert.equal(homeLink?.trim(), 'Daniel Kindl', file);
     assert.match(
       html,
-      /<header\b.*?<header-pet\b.*?aria-label="Pause pet animation".*?<nav\b/s,
+      /<header\b.*?<header-pet\b.*?aria-label="Pause pet animation".*?href="\/search".*?id="theme-toggle".*?<nav\b/s,
       file,
     );
     const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
@@ -41,7 +41,7 @@ test('homepage links, keyboard order and layout stay accessible', () => {
   const css = (home + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
   assert.match(css, /\.intro p a[^{]*\{[^}]*text-decoration:\s*underline/);
   assert.match(css, /a\[href\^=["']?mailto[^}]*overflow-wrap:\s*anywhere/);
-  assert.match(css, /\.bar\s*\{[^}]*reading-flow:\s*flex-visual/);
+  assert.doesNotMatch(css, /\bnav\s*\{[^}]*\border:/);
   assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
   assert.ok(/\.mast\.home\s*\{[^}]*position:\s*relative/.test(css), 'home header is out of flow');
 });

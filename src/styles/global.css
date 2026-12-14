@@ -496,7 +496,7 @@
   }
   @media (max-width: 42rem) {
     .wrap {
-      width: calc(100% - 2.5rem);
+      width: calc(100% - min(2.5rem, 10vw));
     }
     .section-head {
       gap: 0.4rem;
