@@ -136,3 +136,18 @@ test('search offers a labelled input and a browsable directory without the index
   const urls = files.map((file) => '/' + file.replace('/index.html', ''));
   assert.deepEqual(extractLinks(directory).sort(), urls.sort());
 });
+
+test('topic pages show their own topic as text, not a link to the same page', () => {
+  const pages = listHtmlFiles(dist).filter((file) =>
+    /^writing\/tags\/[^/]+\/index\.html$/.test(file),
+  );
+  assert.ok(pages.length > 0, 'no topic pages');
+  for (const file of pages) {
+    const self = '/' + file.replace(/\/index\.html$/, '');
+    const main = read(file).match(/<main\b.*?<\/main>/s)?.[0] ?? '';
+    const rows = main.match(/<article\b.*?<\/article>/gs) ?? [];
+    assert.ok(rows.length > 0, file);
+    assert.ok(!extractLinks(main).includes(self), file + ' links to itself');
+    for (const row of rows) assert.match(row, /class="chip[^"]*"/, file + ' row hides its topic');
+  }
+});

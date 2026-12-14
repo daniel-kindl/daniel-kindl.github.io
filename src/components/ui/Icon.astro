@@ -26,6 +26,7 @@ const { name: iconName, class: className, size = 20 } = Astro.props;
   class={className}
   width={size}
   height={size}
+  style={`width: ${String(size / 16)}rem; height: ${String(size / 16)}rem`}
   viewBox="0 0 24 24"
   fill="currentColor"
 >
