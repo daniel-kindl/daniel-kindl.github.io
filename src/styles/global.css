@@ -18,9 +18,9 @@
     --text-muted: #575f6d;
     --border-color: #dddfe4;
     --border-interactive: #787f89;
-    --accent: #284bd6;
-    --accent-focus: #284bd6;
-    --selection: #d6e1ff;
+    --accent: #087343;
+    --accent-focus: #087343;
+    --selection: #c6f1d9;
     --astro-code-background: var(--surface);
     --astro-code-foreground: var(--text-primary);
     --astro-code-token-comment: var(--text-muted);
@@ -43,9 +43,9 @@
     --text-muted: #b1b8c5;
     --border-color: #343942;
     --border-interactive: #848c98;
-    --accent: #97b5ff;
-    --accent-focus: #adc4ff;
-    --selection: #263e71;
+    --accent: #69dfa1;
+    --accent-focus: #92edbb;
+    --selection: #205039;
     --astro-code-token-keyword: #dbafff;
     --astro-code-token-string: #8be6c1;
     --astro-code-token-function: #98caff;
