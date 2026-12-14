@@ -65,6 +65,14 @@
 </style>
 
 <script>
+  // Keep the manual pause across Astro page swaps even if storage is blocked.
+  let paused = false;
+  try {
+    paused = sessionStorage.getItem('pet-paused') === 'true';
+  } catch {
+    // In-memory state still works.
+  }
+
   class HeaderPet extends HTMLElement {
     private cleanup?: () => void;
 
@@ -75,7 +83,7 @@
       if (!track || !sprite || !button) return;
       const motion = matchMedia('(prefers-reduced-motion: no-preference)');
       let position = 0;
-      let paused = false;
+      let visible = false;
       let timer: number | undefined;
       let walk: Animation | undefined;
 
@@ -105,7 +113,7 @@
         button.hidden = !motion.matches;
         button.title = paused ? 'Resume pet animation' : 'Pause pet animation';
         button.setAttribute('aria-label', button.title);
-        if (!motion.matches || paused) {
+        if (!motion.matches || paused || !visible) {
           walk?.pause();
           track.className = 'track';
         } else if (walk) {
@@ -118,11 +126,22 @@
 
       button.onclick = () => {
         paused = !paused;
+        try {
+          sessionStorage.setItem('pet-paused', String(paused));
+        } catch {
+          // The current tab may disallow storage.
+        }
         update();
       };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        update();
+      });
+      observer.observe(this);
       motion.addEventListener('change', update);
       update();
       this.cleanup = () => {
+        observer.disconnect();
         motion.removeEventListener('change', update);
         window.clearTimeout(timer);
         walk?.cancel();

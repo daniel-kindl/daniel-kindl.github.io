@@ -17,7 +17,7 @@ code. Keep dates in YYYY-MM-DD format on the homepage. Green marks links and foc
 a near-white or charcoal background. Use Daniel’s name as the home link. Keep the DK mark out of the header.
 
 The header pet walks to random points between the name and navigation. Click its track or
-focus the pause button and press Space to stop or resume it. Keep it still without JavaScript
+focus the pause button and press Space to stop or resume it. Remember a manual pause for the tab. Suspend motion offscreen. Keep it still without JavaScript
 or with reduced motion. Hide it when the gap is narrower than 68px.
 
 The sprite in `public/pet.webp` has six 28 × 22 frames. The first four form the walk cycle.

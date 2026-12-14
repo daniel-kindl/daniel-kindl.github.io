@@ -85,6 +85,10 @@
   button {
     cursor: pointer;
   }
+  a[href^='mailto:'] {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
   mark {
     background: var(--selection);
     color: var(--text-primary);

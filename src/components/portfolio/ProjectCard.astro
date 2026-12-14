@@ -69,12 +69,16 @@ const { title, summary, stack, links, status } = project.data;
   }
   @media (max-width: 42rem) {
     article {
-      grid-template-columns: 1fr auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
       gap: 0.25rem 0.75rem;
     }
-    .stack {
-      grid-row: 2;
-      grid-column: 1/-1;
+    .stack,
+    .summary,
+    .status {
+      flex-basis: 100%;
+      order: 1;
     }
   }
 </style>
