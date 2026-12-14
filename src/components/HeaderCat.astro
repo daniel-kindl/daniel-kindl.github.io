@@ -1,0 +1,58 @@
+<div class="cat-track" aria-hidden="true">
+  <div class="kitten"></div>
+</div>
+
+<style>
+  .cat-track {
+    flex: 1;
+    min-width: 0;
+    container-type: inline-size;
+    pointer-events: none;
+  }
+  .kitten {
+    width: 56px;
+    height: 44px;
+    margin-inline: 6px;
+    background: url('/kitten.webp') 0 0 / 500% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  @container (width < 68px) {
+    .kitten {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .kitten {
+      animation:
+        cross 2.4s linear 2 alternate,
+        turn 4.8s steps(1, end),
+        trot 0.4s steps(4, end) 12,
+        blink 0.14s 4.8s;
+    }
+  }
+  @keyframes cross {
+    to {
+      translate: calc(100cqw - 68px) 0;
+    }
+  }
+  @keyframes turn {
+    50% {
+      scale: -1 1;
+    }
+    100% {
+      scale: 1 1;
+    }
+  }
+  /* Four walking frames followed by a closed-eye pose. */
+  @keyframes trot {
+    to {
+      background-position-x: 100%;
+    }
+  }
+  @keyframes blink {
+    from,
+    to {
+      background-position-x: 100%;
+    }
+  }
+</style>
