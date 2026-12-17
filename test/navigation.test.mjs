@@ -14,6 +14,13 @@ const published = (section) => {
 test('primary destinations and contact links are present before JavaScript loads', () => {
   for (const file of listHtmlFiles(dist)) {
     const html = read(file);
+    const homeLink = html.match(/<header\b.*?<a\b[^>]*href="\/"[^>]*>(.*?)<\/a>/s)?.[1];
+    assert.equal(homeLink?.trim(), 'Daniel Kindl', file);
+    assert.match(
+      html,
+      /<header\b.*?<header-pet\b.*?aria-label="Pause pet animation".*?href="\/search".*?id="theme-toggle".*?<nav\b/s,
+      file,
+    );
     const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
     const footer = extractLinks(html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '');
     for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {
@@ -25,13 +32,16 @@ test('primary destinations and contact links are present before JavaScript loads
   }
 });
 
-test('primary links can wrap and the home header stays in the document flow', () => {
+test('homepage links, keyboard order and layout stay accessible', () => {
   const home = read('index.html');
   const styles = extractLinks(home)
     .filter((link) => link.endsWith('.css'))
     .map(read)
     .join('\n');
   const css = (home + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+  assert.match(css, /\.intro p a[^{]*\{[^}]*text-decoration:\s*underline/);
+  assert.match(css, /a\[href\^=["']?mailto[^}]*overflow-wrap:\s*anywhere/);
+  assert.doesNotMatch(css, /\bnav\s*\{[^}]*\border:/);
   assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
   assert.ok(/\.mast\.home\s*\{[^}]*position:\s*relative/.test(css), 'home header is out of flow');
 });
@@ -40,9 +50,13 @@ test('the homepage links to its selection and features the first entries from bo
   const home = read('index.html');
   assert.ok(extractLinks(home).includes('#projects'));
   assert.ok(extractIds(home).has('projects'));
+  const links = extractLinks(home);
+  const post = links.findIndex((href) => href.startsWith('/writing/'));
+  const project = links.findIndex((href) => href.startsWith('/projects/'));
+  assert.ok(post >= 0 && post < project, 'recent posts must precede project rows');
   for (const [section, count] of [
-    ['projects', 2],
-    ['writing', 3],
+    ['projects', 3],
+    ['writing', 4],
   ]) {
     const entries = (html) => [
       ...new Set(
@@ -122,3 +136,36 @@ test('search offers a labelled input and a browsable directory without the index
   const urls = files.map((file) => '/' + file.replace('/index.html', ''));
   assert.deepEqual(extractLinks(directory).sort(), urls.sort());
 });
+
+test('topic pages show their own topic as text, not a link to the same page', () => {
+  const pages = listHtmlFiles(dist).filter((file) =>
+    /^writing\/tags\/[^/]+\/index\.html$/.test(file),
+  );
+  assert.ok(pages.length > 0, 'no topic pages');
+  for (const file of pages) {
+    const self = '/' + file.replace(/\/index\.html$/, '');
+    const main = read(file).match(/<main\b.*?<\/main>/s)?.[0] ?? '';
+    const rows = main.match(/<article\b.*?<\/article>/gs) ?? [];
+    assert.ok(rows.length > 0, file);
+    assert.ok(!extractLinks(main).includes(self), file + ' links to itself');
+    for (const row of rows) assert.match(row, /class="chip[^"]*"/, file + ' row hides its topic');
+  }
+});
+
+for (const file of ['projects/axview/index.html', 'about/index.html']) {
+  test(`details on ${file} fit narrow screens with enlarged text`, () => {
+    const page = read(file);
+    const styles = extractLinks(page)
+      .filter((link) => link.endsWith('.css'))
+      .map(read)
+      .join('\n');
+    const css = (page + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
+    assert.match(css, /dl div\s*\{[^}]*flex-wrap:\s*wrap/, 'details cannot stack');
+    assert.match(css, /dd\s*\{[^}]*min-width:\s*0/, 'detail values cannot shrink');
+    assert.doesNotMatch(
+      css,
+      /grid-template-columns:\s*1fr\s*[;}]/,
+      'a 1fr track cannot shrink below its content',
+    );
+  });
+}

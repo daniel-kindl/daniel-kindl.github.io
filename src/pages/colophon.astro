@@ -21,12 +21,6 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
       </p>
     </header>
     <div class="prose">
-      <h2>Signal Hill</h2>
-      <p>
-        The radio station on the home page is fictional. Switch themes to see the valley at dawn or
-        dusk. The illustrations are pixel art. The app screens in the Ocho and Folium case studies
-        are real captures.
-      </p>
       <h2>Tools</h2>
       <div class="flex flex-wrap gap-2">
         {stack.map((item) => (
@@ -55,6 +49,9 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
           The theme follows your system setting until you change it. Your browser keeps that choice
           in <code>localStorage</code>.
         </li>
+        <li>
+          Pausing the puppy saves your choice in <code>sessionStorage</code> for this tab.
+        </li>
         <li>Cloudflare handles each request to this site.</li>
         <li>
           Cloudflare Web Analytics loads a script from <code>static.cloudflareinsights.com</code>{' '}
@@ -77,8 +74,8 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
         ))}
       </div>
       <p>
-        I use Finlandica for text and JetBrains Mono for code. This site serves both fonts under the
-        SIL Open Font License 1.1.
+        I use Finlandica for text and JetBrains Mono for dates and code. This site serves both fonts
+        under the SIL Open Font License 1.1.
       </p>
     </div>
   </Container>

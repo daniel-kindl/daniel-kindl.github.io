@@ -39,6 +39,7 @@ export async function getStaticPaths() {
 type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { tagLabel, posts }: Props = Astro.props;
+const { tag } = Astro.params;
 
 // Search results show about 160 characters, so the description lists titles up to that limit.
 const [latest] = posts;
@@ -67,7 +68,7 @@ const description =
       </p>
     </header>
     {posts.map((post) => (
-      <WritingPostCard post={post} />
+      <WritingPostCard post={post} currentTag={tag} />
     ))}
   </Container>
 </Layout>

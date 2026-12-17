@@ -1,0 +1,156 @@
+<header-pet>
+  <div class="track" aria-hidden="true">
+    <span></span>
+  </div>
+  <button
+    type="button"
+    aria-label="Pause pet animation"
+    title="Pause pet animation"
+    hidden
+  ></button>
+</header-pet>
+
+<style>
+  header-pet {
+    flex: 1;
+    min-width: 0;
+    container-type: inline-size;
+    position: relative;
+    height: 44px;
+  }
+  .track {
+    margin-left: 6px;
+    width: calc(100% - 68px);
+  }
+  span {
+    display: block;
+    width: 56px;
+    height: 44px;
+    background: url('/pet.webp') 0 0 / 600% 100% no-repeat;
+    image-rendering: pixelated;
+  }
+  button {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+  }
+  @container (width < 68px) {
+    .track,
+    button {
+      display: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .walking span {
+      animation: trot 0.4s steps(4, end) infinite;
+    }
+    .resting span {
+      animation: blink 2.2s steps(1, end) infinite;
+      background-position-x: 80%;
+    }
+  }
+  @keyframes blink {
+    30% {
+      background-position-x: 100%;
+    }
+    36% {
+      background-position-x: 80%;
+    }
+  }
+  @keyframes trot {
+    to {
+      background-position-x: 80%;
+    }
+  }
+</style>
+
+<script>
+  // Keep the manual pause across Astro page swaps even if storage is blocked.
+  let paused = false;
+  try {
+    paused = sessionStorage.getItem('pet-paused') === 'true';
+  } catch {
+    // In-memory state still works.
+  }
+
+  class HeaderPet extends HTMLElement {
+    private cleanup?: () => void;
+
+    connectedCallback() {
+      const track = this.querySelector('div');
+      const sprite = this.querySelector('span');
+      const button = this.querySelector('button');
+      if (!track || !sprite || !button) return;
+      const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+      let position = 0;
+      let visible = false;
+      let timer: number | undefined;
+      let walk: Animation | undefined;
+
+      const wander = () => {
+        // Keep a quarter of the track between stops, even after a resize.
+        const target = (position + 0.25 + Math.random() * 0.5) % 1;
+        const distance = Math.abs(target - position) * track.offsetWidth;
+        const duration = Math.max(400, (distance / (50 + Math.random() * 35)) * 1000);
+        sprite.style.scale = target < position ? '-1 1' : '1 1';
+        track.className = 'track walking';
+        const destination = `translateX(${target * 100}%)`;
+        walk = track.animate(
+          [{ transform: track.style.transform || 'none' }, { transform: destination }],
+          duration,
+        );
+        track.style.transform = destination;
+        position = target;
+        walk.onfinish = () => {
+          walk = undefined;
+          track.className = 'track resting';
+          timer = window.setTimeout(wander, 900 + Math.random() * 3200);
+        };
+      };
+
+      const update = () => {
+        window.clearTimeout(timer);
+        button.hidden = !motion.matches;
+        button.title = paused ? 'Resume pet animation' : 'Pause pet animation';
+        button.setAttribute('aria-label', button.title);
+        if (!motion.matches || paused || !visible) {
+          walk?.pause();
+          track.className = 'track';
+        } else if (walk) {
+          track.className = 'track walking';
+          walk.play();
+        } else {
+          wander();
+        }
+      };
+
+      button.onclick = () => {
+        paused = !paused;
+        try {
+          sessionStorage.setItem('pet-paused', String(paused));
+        } catch {
+          // The current tab may disallow storage.
+        }
+        update();
+      };
+      const observer = new IntersectionObserver(([entry]) => {
+        visible = entry?.isIntersecting ?? false;
+        update();
+      });
+      observer.observe(this);
+      motion.addEventListener('change', update);
+      update();
+      this.cleanup = () => {
+        observer.disconnect();
+        motion.removeEventListener('change', update);
+        window.clearTimeout(timer);
+        walk?.cancel();
+      };
+    }
+
+    disconnectedCallback() {
+      this.cleanup?.();
+    }
+  }
+  customElements.define('header-pet', HeaderPet);
+</script>
