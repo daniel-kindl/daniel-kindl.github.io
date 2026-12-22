@@ -948,3 +948,27 @@ the login that created it cannot grant a permission for one Worker. It does not 
 settings. The deploy job installs the npm packages without install scripts, but `cf` and its
 dependencies run with the token. This changes the rule in #30 that no dependency runs in a deploy
 job. A redirect to the URL with a trailing slash has the status 307 instead of 301.
+
+---
+
+## 37. Send `danielkindl.dev` to the Worker with a route, updating ADR #36
+
+**Status:** Accepted, 2026-12-22 (updates #36, changes the hosting parts of #13 and #24)
+
+**Context:** The live domain needs to move from GitHub Pages to the Worker with no gap. Cloudflare
+does not attach a custom domain to a name that has A records from another host (error 100117). To
+delete the A records first makes a gap, and a resolver can keep the empty answer for some time. The
+name also holds the mail records.
+
+**Decision:** The Worker route `danielkindl.dev/*` sends the traffic to the Worker. The DNS records
+stay. The route is not in `cloudflare.config.ts`: with a route in that file, each deploy reads the
+routes of the zone, and the deploy token has no permission for that. A deploy without the route in
+the file keeps the route.
+
+GitHub Pages stays as the rollback and for the two redirects until a later entry records its end.
+`public/_headers` now sets the same headers as the dashboard rule of #24. The rule stays while a
+rollback to GitHub Pages is possible.
+
+**Consequences:** A request about three times each second during the switch saw no failure, and 625
+requests after it were correct. A rollback is the deletion of one route. The route is a dashboard
+setting, so no pull request reviews a change to it.
