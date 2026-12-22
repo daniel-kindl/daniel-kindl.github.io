@@ -102,42 +102,32 @@ const Element = mobile ? 'details' : 'nav';
 <script>
   import { activeSection } from '@lib/toc';
 
+  const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc] a'));
+  const headings = [...new Set(links.map((link) => link.hash.slice(1)))]
+    .map((id) => document.getElementById(id))
+    .filter((heading) => heading !== null);
+  let current: string | undefined;
+
   function markSection() {
-    const links = Array.from(document.querySelectorAll<HTMLAnchorElement>('[data-toc] a'));
-    const headings = [...new Set(links.map((link) => link.hash.slice(1)))]
-      .map((id) => document.getElementById(id))
-      .filter((heading) => heading !== null);
-    if (!headings.length) return;
-    let current: string | undefined;
-
-    function update() {
-      const root = document.documentElement;
-      const index = activeSection({
-        tops: headings.map((heading) => heading.getBoundingClientRect().top),
-        viewportHeight: window.innerHeight,
-        // Allow a pixel for fractional scroll positions.
-        atEnd: window.scrollY + window.innerHeight >= root.scrollHeight - 1,
-        target: headings.findIndex((heading) => '#' + heading.id === location.hash),
-      });
-      const active = headings[index];
-      if (!active || active.id === current) return;
-      current = active.id;
-      for (const link of links) {
-        if (link.hash === '#' + current) link.setAttribute('aria-current', 'location');
-        else link.removeAttribute('aria-current');
-      }
-    }
-
-    update();
-    const controller = new AbortController();
-    window.addEventListener('scroll', update, { passive: true, signal: controller.signal });
-    window.addEventListener('resize', update, { signal: controller.signal });
-    window.addEventListener('hashchange', update, { signal: controller.signal });
-    // Astro's router sets in-page hashes with pushState, which fires no hashchange.
-    document.addEventListener('click', () => requestAnimationFrame(update), {
-      signal: controller.signal,
+    const root = document.documentElement;
+    const index = activeSection({
+      tops: headings.map((heading) => heading.getBoundingClientRect().top),
+      viewportHeight: window.innerHeight,
+      // Allow a pixel for fractional scroll positions.
+      atEnd: window.scrollY + window.innerHeight >= root.scrollHeight - 1,
+      target: headings.findIndex((heading) => '#' + heading.id === location.hash),
     });
-    document.addEventListener('astro:before-swap', () => controller.abort(), { once: true });
+    const active = headings[index];
+    if (!active || active.id === current) return;
+    current = active.id;
+    for (const link of links) {
+      if (link.hash === '#' + current) link.setAttribute('aria-current', 'location');
+      else link.removeAttribute('aria-current');
+    }
   }
-  document.addEventListener('astro:page-load', markSection);
+
+  markSection();
+  window.addEventListener('scroll', markSection, { passive: true });
+  window.addEventListener('resize', markSection);
+  window.addEventListener('hashchange', markSection);
 </script>

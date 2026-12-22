@@ -61,37 +61,31 @@ const showContents = hasToc(headings);
 </style>
 
 <script>
-  function initCodeCopyButtons() {
-    for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
-      if (pre.closest('.code-block-wrapper')) continue;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'code-block-wrapper';
-      wrapper.dataset.language = pre.dataset.language ?? '';
-      pre.replaceWith(wrapper);
-      pre.tabIndex = 0;
+  for (const pre of document.querySelectorAll<HTMLPreElement>('.prose pre')) {
+    const wrapper = document.createElement('div');
+    wrapper.className = 'code-block-wrapper';
+    wrapper.dataset.language = pre.dataset.language ?? '';
+    pre.replaceWith(wrapper);
+    pre.tabIndex = 0;
 
-      const button = document.createElement('button');
-      button.type = 'button';
-      button.className = 'copy-code-button';
-      button.textContent = 'Copy code';
-      button.setAttribute('aria-live', 'polite');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'copy-code-button';
+    button.textContent = 'Copy code';
+    button.setAttribute('aria-live', 'polite');
 
-      button.addEventListener('click', async () => {
-        try {
-          await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '');
-          button.textContent = 'Copied';
-        } catch {
-          button.textContent = 'Copy failed';
-        }
-        setTimeout(() => {
-          button.textContent = 'Copy code';
-        }, 1600);
-      });
+    button.addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(pre.querySelector('code')?.textContent ?? '');
+        button.textContent = 'Copied';
+      } catch {
+        button.textContent = 'Copy failed';
+      }
+      setTimeout(() => {
+        button.textContent = 'Copy code';
+      }, 1600);
+    });
 
-      wrapper.append(button, pre);
-    }
+    wrapper.append(button, pre);
   }
-
-  initCodeCopyButtons();
-  document.addEventListener('astro:page-load', initCodeCopyButtons);
 </script>

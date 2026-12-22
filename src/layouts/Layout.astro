@@ -1,5 +1,4 @@
 ---
-import { ClientRouter } from 'astro:transitions';
 import ThemeScript from '@components/ThemeScript.astro';
 import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
@@ -53,9 +52,7 @@ const imageURL = new URL(ogImage, Astro.site);
     <link rel="alternate" type="application/rss+xml" title={siteConfig.feedTitle} href="/rss.xml" />
     <meta name="generator" content={Astro.generator} />
 
-    <!-- Core Runtime Utilities & Engine Routing -->
     <ThemeScript />
-    <ClientRouter />
 
     <!-- Meta Indexing Titles -->
     <title>{title}</title>

@@ -33,5 +33,8 @@
 
   loadTheme();
   preference.addEventListener('change', loadTheme);
-  document.addEventListener('astro:after-swap', loadTheme);
+  // The browser can restore an old copy of a page, from before the visitor changed the theme.
+  window.addEventListener('pageshow', (event) => {
+    if (event.persisted) loadTheme();
+  });
 </script>

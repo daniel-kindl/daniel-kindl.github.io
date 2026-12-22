@@ -173,7 +173,7 @@ const directory = [
     const directory = document.getElementById('search-directory');
     const results = document.getElementById('search-results');
     const status = document.getElementById('search-status');
-    if (!input || !directory || !results || !status || !input.disabled) return;
+    if (!input || !directory || !results || !status) return;
     input.disabled = false;
     const entries = Array.from(directory.querySelectorAll('li'));
     let timer: ReturnType<typeof setTimeout>;
@@ -241,7 +241,7 @@ const directory = [
       const query = input.value.trim();
       if (query) url.searchParams.set('q', query);
       else url.searchParams.delete('q');
-      history.replaceState(history.state, '', url);
+      history.replaceState(null, '', url);
       update(query);
     });
     input.value = new URL(location.href).searchParams.get('q') ?? '';
@@ -249,5 +249,4 @@ const directory = [
   }
 
   initSearch();
-  document.addEventListener('astro:page-load', initSearch);
 </script>

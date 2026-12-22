@@ -115,16 +115,12 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
   }
 </style>
 <script>
-  function initializeThemeToggle() {
-    const toggle = document.getElementById('theme-toggle');
-    if (!toggle) return;
-    const setTheme = (window as Window & { __setTheme?: (theme: string) => void }).__setTheme;
+  const toggle = document.getElementById('theme-toggle');
+  const isDark = () => document.documentElement.dataset.theme === 'dark';
 
-    toggle.setAttribute('aria-pressed', String(document.documentElement.dataset.theme === 'dark'));
-    toggle.onclick = () =>
-      setTheme?.(document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark');
-  }
-
-  initializeThemeToggle();
-  document.addEventListener('astro:page-load', initializeThemeToggle);
+  toggle?.setAttribute('aria-pressed', String(isDark()));
+  toggle?.addEventListener('click', () => {
+    const { __setTheme } = window as Window & { __setTheme?: (theme: string) => void };
+    __setTheme?.(isDark() ? 'light' : 'dark');
+  });
 </script>
