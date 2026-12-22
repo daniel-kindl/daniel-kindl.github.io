@@ -918,3 +918,33 @@ need real CSS, so both approaches would stay.
 
 **Consequences:** The shared stylesheet is 12 KB instead of 24 KB before compression. A new element,
 such as a `select`, can need its own reset rule.
+
+---
+
+## 36. Host on Cloudflare Workers static assets, deployed from GitHub Actions
+
+**Status:** Accepted, 2026-12-22 (will supersede the hosting parts of #13 and #24)
+
+**Context:** GitHub Pages serves the site behind the Cloudflare proxy (#24). Pages cannot set a
+response header, so the headers live in the Cloudflare dashboard, where no pull request reviews
+them. The Pages certificate is stuck, so the site already depends on Cloudflare for HTTPS.
+
+**Decision:** Serve `dist/` from a Cloudflare Worker that has only static files and no code. GitHub
+keeps the code, the checks and the deploy pipeline.
+
+- `cloudflare.config.ts` holds the Worker settings and `public/_headers` holds the response headers.
+- `deploy.yml` builds and checks once. A separate job uploads that build with `cf`, an npm package,
+  so the list of allowed actions (#30) does not change. The job passes `./dist`, because `cf` runs
+  `astro build` without the `postbuild` script when it builds by itself, and search then breaks.
+- The move has three steps: a test copy at `next.danielkindl.dev` with a deploy to both hosts, then
+  the switch of `danielkindl.dev`, then the end of the Pages deploy. A later entry records the end.
+- `_headers` sets no `Cache-Control`. Cloudflare applies a rule to a 404 response too. In a deploy,
+  a request for a new file can reach the old version for some seconds. With a long cache time, the
+  visitor keeps that 404. The default makes the browser check each file for a change.
+
+**Consequences:** The repository has its first deploy secret, an API token in the GitHub environment
+`cloudflare`, which only `master` can use. Its permission covers each Worker in the account, because
+the login that created it cannot grant a permission for one Worker. It does not cover DNS or zone
+settings. The deploy job installs the npm packages without install scripts, but `cf` and its
+dependencies run with the token. This changes the rule in #30 that no dependency runs in a deploy
+job. A redirect to the URL with a trailing slash has the status 307 instead of 301.
