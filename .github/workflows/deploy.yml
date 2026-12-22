@@ -37,15 +37,6 @@ jobs:
         with:
           path: ./dist
 
-      # A failure here must not stop the deploy to GitHub Pages. The cloudflare job then fails.
-      - name: Upload artifact for Cloudflare
-        continue-on-error: true
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: dist
-          path: ./dist
-          retention-days: 7
-
   deploy:
     needs: build
     environment:
@@ -85,11 +76,15 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
+      # The same artifact as GitHub Pages gets. It holds the built site in one tar file.
       - name: Download artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: dist
-          path: ./dist
+          name: github-pages
+          path: ${{ runner.temp }}
+
+      - name: Unpack artifact
+        run: mkdir dist && tar -xf "$RUNNER_TEMP/artifact.tar" -C dist
 
       # Pass the built directory. Without it, cf runs its own build, which skips the search index.
       - name: Deploy to Cloudflare
