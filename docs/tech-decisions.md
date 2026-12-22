@@ -1006,7 +1006,7 @@ certificate of GitHub Pages, does not apply to them. HSTS stays off until a sepa
 **Status:** Accepted, 2026-12-22 (replaces the HSTS part of #24 and #38)
 
 **Context:** #24 left HSTS off, because the certificate of GitHub Pages was not valid and HSTS stops
-a visitor from passing that error. Since #38, Cloudflare serves the site with its own certificate.
+a visitor from passing that error. Since #38, no traffic to this site can reach GitHub Pages.
 Browsers already use only HTTPS here, because the whole `.dev` domain is on their HSTS preload list.
 
 **Decision:** `public/_headers` sends `Strict-Transport-Security: max-age=31536000`. The header has no
