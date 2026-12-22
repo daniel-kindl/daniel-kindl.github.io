@@ -22,6 +22,7 @@ const hastScrollableTables = {
 export default defineConfig({
   site: 'https://danielkindl.dev',
   integrations: [mdx(), sitemap()],
+  prefetch: { prefetchAll: true },
   markdown: {
     shikiConfig: { theme: 'css-variables' },
     processor: satteri({ hastPlugins: [hastScrollableTables] }),

@@ -136,12 +136,8 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
 </Layout>
 
 <script>
-  // astro:page-load also fires on the first load, so one listener covers both
-  // a direct visit and a client-side navigation without binding twice.
-  document.addEventListener('astro:page-load', () => {
-    document.querySelector<HTMLButtonElement>('[data-print]')?.addEventListener('click', () => {
-      window.print();
-    });
+  document.querySelector('[data-print]')?.addEventListener('click', () => {
+    window.print();
   });
 </script>
 

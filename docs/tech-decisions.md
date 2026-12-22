@@ -878,3 +878,23 @@ Firefox and WebKit as well. They need system packages that the gate cannot insta
 
 **Consequences:** The first run on a machine downloads Chromium. A failed download stops the gate,
 and so a deploy. Behavior in Firefox and Safari stays unchecked.
+
+---
+
+## 34. Use normal page loads instead of the client router
+
+**Status:** Accepted, 2026-12-22
+
+**Context:** `<ClientRouter />` replaced each page load with a script that swaps the document. Every
+page script had to listen for its events and guard against a second start. The links to full-size
+captures had to opt out. The router was also most of the script on each page.
+
+**Decision:** Remove `<ClientRouter />`. Each page script runs once, on load. `prefetchAll` stays on
+in `astro.config.mjs`, because the router had turned it on.
+
+**Rejected options:** The `@view-transition` rule, to keep the router's fade between pages. Chromium
+reports a script error each time a visitor goes to a full-size capture and back.
+
+**Consequences:** Pages change without a fade. The browser can restore an old copy of a page on
+Back, so `ThemeScript.astro` applies the stored theme again then. The router no longer blocks
+`security.csp`, which ADR #24 names, but Shiki still does.

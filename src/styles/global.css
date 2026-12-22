@@ -184,13 +184,9 @@
     }
   }
 
-  /* Reduced motion keeps the cross-fade and color feedback, and drops movement.
+  /* Reduced motion keeps color feedback and drops movement.
      Movement is opt-in per component under prefers-reduced-motion: no-preference. */
   @media (prefers-reduced-motion: reduce) {
-    ::view-transition-old(root),
-    ::view-transition-new(root) {
-      animation-duration: 120ms;
-    }
     html {
       scroll-behavior: auto;
     }

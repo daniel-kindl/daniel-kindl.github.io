@@ -111,6 +111,14 @@ void test('the theme follows the system until the visitor selects one', async ()
 
       await toggle.click();
       assert.equal(await theme(page), 'dark', 'the toggle works after a navigation');
+
+      // A page that Back restores from the cache can predate the last change.
+      await page.evaluate(() => {
+        localStorage.setItem('theme', 'light');
+        window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }));
+      });
+      assert.equal(await theme(page), 'light');
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
     },
     { colorScheme: 'dark' },
   );

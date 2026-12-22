@@ -34,7 +34,7 @@ const wide = demo.src.width > demo.src.height;
   data-pagefind-ignore
 >
   {captures.map(({ src, alt, href }, index) => (
-    <Frame class="frame" href={href} data-astro-reload={link || undefined}>
+    <Frame class="frame" href={href}>
       <Image
         src={src}
         alt={alt}
