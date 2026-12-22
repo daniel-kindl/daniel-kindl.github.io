@@ -16,8 +16,9 @@ Cloudflare dashboard, not in this repository. ADR #24 in
 [`tech-decisions.md`](tech-decisions.md) records their intended state. A change to a setting needs a
 new ADR entry. The newest entry for a setting gives its intended value.
 
-The site has no database, no user data and no secrets. The deploy uses the GitHub Pages OIDC token
-of the workflow. To restore the site, deploy `master` again.
+The site has no database and no user data. The deploy to GitHub Pages uses the OIDC token of the
+workflow. The deploy to Cloudflare uses the one secret, `CLOUDFLARE_API_TOKEN`. To restore the site,
+deploy `master` again.
 
 ## Deploy
 
@@ -27,6 +28,9 @@ A merge to `master` starts `.github/workflows/deploy.yml`:
    stops the deploy, and the live site does not change.
 2. The `deploy` job publishes the artifact to GitHub Pages. Only this job has `pages: write` and
    `id-token: write`, and it runs no repository code.
+3. The `cloudflare` job uploads the same files to the Cloudflare Worker `portfolio`, which serves a
+   test copy at `https://next.danielkindl.dev`. `danielkindl.dev` does not use it yet (ADR #36). A
+   failure in this job does not stop the deploy to GitHub Pages.
 
 A deploy takes about one minute. Only one deploy runs at a time, and a new deploy waits for the
 current one.
@@ -87,4 +91,9 @@ GitHub Pages certificate is not valid.
 
 ## Security
 
-There are no secrets to handle. To report a vulnerability, see [`SECURITY.md`](../SECURITY.md).
+`CLOUDFLARE_API_TOKEN` is a secret of the GitHub environment `cloudflare`, which only `master` can
+use. The token can change each Worker in the Cloudflare account. It cannot change DNS, domains or
+zone settings. If it leaks, delete the token `GitHub Actions: deploy portfolio` in the Cloudflare
+dashboard, create a new one with the permission `Workers Scripts: Edit` and replace the secret.
+
+To report a vulnerability, see [`SECURITY.md`](../SECURITY.md).
