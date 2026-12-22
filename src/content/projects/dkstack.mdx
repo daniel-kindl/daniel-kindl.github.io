@@ -38,7 +38,7 @@ I want every repository to pick up compatible updates, but a breaking change mus
 
 I chose the `v1` branch, with a fixed `vX.Y.Z` tag for each release. A moving `v1` tag was rejected, because moving a tag needs a force-push, and the project never force-pushes. With that branch, a merge to `main` reached nobody until a release.
 
-The skill-based install changed this. `npx skills` installs from `main`, which can be ahead of the last release. To stay on a release, you install from its tag URL. Installed skills change only when you run the update. The `v1` branch is frozen at the last `v1` rules, so projects that still follow it do not break. The first ADR is superseded by a later one. There is no `v2` branch.
+The skill-based install changed this. `npx skills` installs from `main`, which can be ahead of the last release. To stay on a release, you install from its tag URL. Installed skills change only when you run the update. A plain update covers only the skills that you have: `--discover` adds new ones, and `--prune` removes deleted ones from a project. The `v1` branch is frozen at the last `v1` rules, so projects that still follow it do not break. The first ADR is superseded by a later one. There is no `v2` branch.
 
 ## Breaking changes for documents
 
@@ -61,7 +61,7 @@ The unit tests for the check scripts must cover at least 95% of the lines and 90
 
 ## Trade-offs
 
-Semantic versions for documents depend on honest labels. A breaking change released as MINOR reaches every project at its next update. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal needs a consumer action.
+Semantic versions for documents depend on honest labels. A breaking change to a skill, released as MINOR, reaches each project that follows `main` at its next update. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal needs a consumer action.
 
 A release is one workflow run, and no agent can start it, tag a version, or publish it. Only I start the run, and its write job waits for my approval in a protected environment.
 
