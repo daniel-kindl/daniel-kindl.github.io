@@ -60,7 +60,8 @@ demo:
 - `more` adds up to two phone captures, each with its own `src` and `alt`. They stand beside the
   main one in the first card of a gallery and in the case study. Below 56rem only the main one
   shows.
-- A capture that is wider than it is tall fills the width of its panel. A phone capture sits in a
+- A capture that is wider than it is tall fills the width of its panel. In a column card at 56rem
+  and wider, it keeps the height of the phone captures and the card crops its right side. A phone capture sits in a
   narrow panel, and a card crops its lower part.
 - Give each project with a `demo` a higher `weight` than each project without one. The first
   project takes the full width, so use a wide capture or three phone captures there. A built-site check compares the order
