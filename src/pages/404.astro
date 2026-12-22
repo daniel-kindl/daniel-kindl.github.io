@@ -14,9 +14,9 @@ import Icon from '@components/ui/Icon.astro';
   <Container class="page-head">
     <div>
       <h1 class="title">Page not found</h1>
-      <div class="mt-8 flex flex-wrap items-center gap-6">
+      <div class="actions">
         <Button href="/">
-          <Icon name="arrow" class="rotate-180" size={18} /> Go home
+          <Icon name="arrow" point="left" size={18} /> Go home
         </Button>
         <Button href="/search" variant="link">
           <Icon name="search" size={18} />
@@ -26,3 +26,9 @@ import Icon from '@components/ui/Icon.astro';
     </div>
   </Container>
 </Layout>
+
+<style>
+  .actions {
+    row-gap: 1.5rem;
+  }
+</style>

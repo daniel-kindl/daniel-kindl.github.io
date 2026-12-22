@@ -1,9 +1,8 @@
 ---
 import type { HTMLAttributes } from 'astro/types';
-import { buttonBaseStyles, buttonVariants, type ButtonVariant } from '@lib/buttonStyles';
 
 interface BaseProps {
-  variant?: ButtonVariant;
+  variant?: 'primary' | 'link';
   class?: string;
 }
 
@@ -19,18 +18,18 @@ type ButtonProps = BaseProps &
 
 type Props = AnchorProps | ButtonProps;
 
-const { variant = 'primary', class: className = '', ...rest }: Props = Astro.props;
+const { variant = 'primary', class: className, ...rest }: Props = Astro.props;
 
-const combinedClass = `${buttonBaseStyles} ${buttonVariants[variant]} ${className}`;
+const classes = ['button', `button-${variant}`, className];
 const isAnchor = 'href' in rest && rest.href !== undefined;
 ---
 
 {isAnchor ? (
-  <a class={combinedClass} {...(rest as HTMLAttributes<'a'>)}>
+  <a class:list={classes} {...(rest as HTMLAttributes<'a'>)}>
     <slot />
   </a>
 ) : (
-  <button class={combinedClass} {...(rest as HTMLAttributes<'button'>)}>
+  <button class:list={classes} {...(rest as HTMLAttributes<'button'>)}>
     <slot />
   </button>
 )}

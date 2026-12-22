@@ -59,8 +59,8 @@ const description =
 <Layout title={`${tagLabel} — Writing`} description={description}>
   <Container>
     <header class="page-head">
-      <Button href="/writing" variant="link" class="mb-4">
-        <Icon name="arrow" class="rotate-180" size={18} /> Writing
+      <Button href="/writing" variant="link">
+        <Icon name="arrow" point="left" size={18} /> Writing
       </Button>
       <h1 class="title">{tagLabel}</h1>
     </header>
@@ -69,3 +69,9 @@ const description =
     ))}
   </Container>
 </Layout>
+
+<style>
+  .page-head :global(.button) {
+    margin-bottom: 1rem;
+  }
+</style>

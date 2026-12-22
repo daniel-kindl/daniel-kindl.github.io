@@ -6,7 +6,7 @@ vulnerability, see [`SECURITY.md`](SECURITY.md).
 
 ## Stack
 
-Astro with TypeScript in strict mode and Tailwind CSS. The build output is static.
+Astro with TypeScript in strict mode and plain CSS. The build output is static.
 [`package.json`](package.json) and `package-lock.json` hold the versions.
 
 ## Set up
@@ -50,7 +50,7 @@ logs, and `npx astro dev stop` stops it.
 | `src/layouts/Layout.astro`  | Page metadata, theme setup, navigation, header and footer.                                  |
 | `src/data/cv.ts`            | Profile data for the home page, About, CV and search directory.                             |
 | `src/lib/`                  | Helpers and their unit tests.                                                               |
-| `src/styles/global.css`     | The theme variables and the prose styles.                                                   |
+| `src/styles/global.css`     | The reset, the theme variables, the prose styles and the shared classes.                    |
 | `public/`                   | Fonts, icons and the share image.                                                           |
 | `test/`                     | Checks of `dist/`, also in a browser, and of the repository files. They need a fresh build. |
 | `eng/verify.sh`             | The one gate for local runs, CI and deploy.                                                 |
@@ -103,9 +103,11 @@ A merge to `master` deploys the site. See [`docs/operations.md`](docs/operations
 
 ## Conventions
 
+- Write styles in the scoped `<style>` of the page or component. Put a class in
+  `src/styles/global.css` only when more than one file uses it. Scoped styles always win over the
+  shared ones, because the shared ones are in cascade layers. Do not add utility classes.
 - Theme colors are CSS variables in `src/styles/global.css`, under `:root` and
-  `:root[data-theme='dark']`. Use them through Tailwind arbitrary values, for example
-  `bg-(--bg-primary)`. Do not write a theme color as a literal value.
+  `:root[data-theme='dark']`. Do not write a theme color as a literal value.
 - Use the path aliases in `tsconfig.json`, for example `@components/*`.
 - No client-side framework is installed (ADR #15). For an interactive component, run
   `npx astro add svelte`. Use Svelte 5 runes and an explicit `client:*` directive.

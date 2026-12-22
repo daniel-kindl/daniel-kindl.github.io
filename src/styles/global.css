@@ -1,15 +1,90 @@
-@import 'tailwindcss';
+/* Shared styles. A component keeps its own rules in a scoped <style>, which has no layer and so
+   always wins over these. */
+@layer reset, base, components;
 
-@theme {
-  --font-sans: 'Onest', 'Onest Fallback', ui-sans-serif, system-ui, sans-serif;
-  --font-mono:
-    'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco,
-    Consolas, monospace;
+@layer reset {
+  *,
+  ::before,
+  ::after,
+  ::file-selector-button {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    border: 0 solid;
+  }
+  html {
+    line-height: 1.5;
+    -webkit-text-size-adjust: 100%;
+    tab-size: 4;
+    -webkit-tap-highlight-color: transparent;
+  }
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-size: inherit;
+    font-weight: inherit;
+  }
+  a {
+    color: inherit;
+    text-decoration: inherit;
+  }
+  b,
+  strong {
+    font-weight: bolder;
+  }
+  code,
+  pre {
+    font-size: 1em;
+  }
+  ol,
+  ul {
+    list-style: none;
+  }
+  img,
+  svg,
+  video {
+    display: block;
+    vertical-align: middle;
+  }
+  img,
+  video {
+    max-width: 100%;
+    height: auto;
+  }
+  button,
+  input {
+    font: inherit;
+    letter-spacing: inherit;
+    color: inherit;
+    border-radius: 0;
+    background-color: transparent;
+    opacity: 1;
+  }
+  button {
+    appearance: button;
+  }
+  ::placeholder {
+    opacity: 1;
+  }
+  ::-webkit-search-decoration {
+    -webkit-appearance: none;
+  }
+  /* A display rule on the same element must not show it again. */
+  [hidden] {
+    display: none !important;
+  }
 }
 
 @layer base {
   :root {
     color-scheme: light;
+    --font-sans: 'Onest', 'Onest Fallback', ui-sans-serif, system-ui, sans-serif;
+    --font-mono:
+      'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, monospace;
     --metadata: 400 0.95rem/1.5 var(--font-sans);
     --bg-primary: #eceef0;
     --surface: #f7f8f9;
@@ -62,6 +137,16 @@
     font-family: var(--font-sans);
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    scroll-behavior: smooth;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+  }
+  main {
+    flex-grow: 1;
   }
 
   ::selection {
@@ -144,12 +229,6 @@
     ascent-override: 102%;
     descent-override: 30%;
     line-gap-override: 0%;
-  }
-
-  ::view-transition-old(root),
-  ::view-transition-new(root) {
-    animation-duration: 200ms;
-    animation-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .theme-label-dark {
@@ -279,7 +358,8 @@
     font-size: 0.88rem;
     line-height: 1.65;
   }
-  .prose pre code {
+  /* The font of the block itself sets the line positions. */
+  .prose :is(pre, pre code) {
     font-family: var(--font-mono);
   }
   .code-block-wrapper {
@@ -420,6 +500,30 @@
 }
 
 @layer components {
+  .skip-link {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    z-index: 50;
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25rem;
+    color: var(--bg-primary);
+    background: var(--text-primary);
+  }
+  /* Text for screen readers only. */
+  .sr-only,
+  .skip-link:not(:focus) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
   /* Every page shares one left edge. A page sets --measure to limit its own content. */
   .wrap {
     padding-inline: max(clamp(1.25rem, 3vw, 2.5rem), (100% - 77rem) / 2);
@@ -449,26 +553,36 @@
     font-weight: 600;
     margin-bottom: 0.75rem;
   }
-  .action {
+  .button {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+  }
+  .button-primary {
     border-radius: 0.5rem;
     padding: 0.7rem 1.15rem;
     color: var(--bg-primary);
     background: var(--text-primary);
     font: 600 1rem/1.4 var(--font-sans);
   }
-  .action:hover {
+  .button-primary:hover {
     background: var(--text-muted);
   }
-  .text-link {
-    display: inline-flex;
-    min-height: 2.75rem;
-    align-items: center;
-    gap: 0.45rem;
+  .button-link {
     font: 500 1rem/1.4 var(--font-sans);
   }
-  .text-link:is(:hover, :active) {
+  .button-link:is(:hover, :active) {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2rem;
   }
   .section-head {
     display: flex;

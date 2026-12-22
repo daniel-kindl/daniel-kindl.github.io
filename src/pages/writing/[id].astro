@@ -54,7 +54,7 @@ const jsonLd = blogPostingJsonLd({
     <header class="entry-head">
       <div class="entry-meta" data-pagefind-ignore>
         <Button href="/writing" variant="link">
-          <Icon name="arrow" class="rotate-180" size={18} /> Writing
+          <Icon name="arrow" point="left" size={18} /> Writing
         </Button>
         <span>
           <time datetime={toIsoDate(post.data.date)}>{formatDate(post.data.date)}</time> ·{' '}
@@ -70,7 +70,7 @@ const jsonLd = blogPostingJsonLd({
       <h1 class="title">{post.data.title}</h1>
       {post.data.tags.length > 0 && (
         <div
-          class="mt-5 flex flex-wrap gap-x-2"
+          class="tags"
           data-pagefind-ignore
           data-pagefind-meta={`tags:${post.data.tags.join(' ')}`}
         >
@@ -85,7 +85,7 @@ const jsonLd = blogPostingJsonLd({
       <Fragment slot="continue">
         {relatedProject && (
           <Button href={`/projects/${relatedProject.id}`} variant="link">
-            Related project · {relatedProject.data.title} <Icon name="arrow" class="shrink-0" />
+            Related project · {relatedProject.data.title} <Icon name="arrow" />
           </Button>
         )}
         <Button href="/writing" variant="link">
@@ -98,5 +98,11 @@ const jsonLd = blogPostingJsonLd({
 <style>
   .title {
     max-width: 22em;
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
+    margin-top: 1.25rem;
   }
 </style>

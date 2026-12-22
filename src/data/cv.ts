@@ -101,6 +101,6 @@ export const technicalProfile = {
   /** Stacks that AI agents wrote under the owner's direction. Not core skills. */
   agentBuilt: [
     { stack: 'Kotlin and Jetpack Compose', where: 'Ocho', href: '/projects/ocho' },
-    { stack: 'Astro, TypeScript and Tailwind CSS', where: 'this site' },
+    { stack: 'Astro, TypeScript and CSS', where: 'this site' },
   ] as { stack: string; where: string; href?: string }[],
 };

@@ -898,3 +898,23 @@ reports a script error each time a visitor goes to a full-size capture and back.
 **Consequences:** Pages change without a fade. The browser can restore an old copy of a page on
 Back, so `ThemeScript.astro` applies the stored theme again then. The router no longer blocks
 `security.csp`, which ADR #24 names, but Shiki still does.
+
+---
+
+## 35. Plain CSS instead of Tailwind, superseding ADR #4
+
+**Status:** Accepted, 2026-12-22
+
+**Context:** Most styles were already scoped CSS and shared classes in `global.css`. Tailwind added
+its reset and a few dozen utility classes. The utility layer overrode the shared classes, so a
+button did not use the gap that its own class set.
+
+**Decision:** Remove Tailwind and its Prettier plugin. `global.css` has three cascade layers: a reset
+for the elements that the site uses, the base styles and the shared classes. Each other rule is in
+the scoped `<style>` of its page or component.
+
+**Rejected options:** Tailwind for everything. The gallery, the reading layout and the print styles
+need real CSS, so both approaches would stay.
+
+**Consequences:** The shared stylesheet is 12 KB instead of 24 KB before compression. A new element,
+such as a `select`, can need its own reset rule.

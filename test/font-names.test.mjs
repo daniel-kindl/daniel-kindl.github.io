@@ -92,8 +92,8 @@ test('only code selects the mono stack in the site styles', () => {
   const css = read('src/styles/global.css');
   const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-mono\)[^{}]*\}/g)];
   assert.deepEqual(
-    selectors.map((match) => match[1].trim()),
-    ['.prose code:not(pre code)', '.prose pre code'],
+    selectors.map((match) => match[1].replace(/\/\*.*?\*\//g, '').trim()),
+    ['.prose code:not(pre code)', '.prose :is(pre, pre code)'],
   );
   const src = join(root, 'src');
   for (const file of readdirSync(src, { recursive: true }).filter((name) =>
