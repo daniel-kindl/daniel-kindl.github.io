@@ -77,12 +77,26 @@ test('each project screenshot has alt text and belongs to a linked project', () 
     );
     assert.ok(cards.length >= 3, file + ' has too few screenshots');
     for (const card of cards) {
-      assert.match(card, /<img\b[^>]*\balt="[^"]{20,}"/, file);
+      for (const [image] of card.matchAll(/<img\b[^>]*>/g)) {
+        assert.match(image, /\balt="[^"]{20,}"/, file);
+      }
       assert.ok(
         extractLinks(card).some((href) => href.startsWith('/projects/')),
         file,
       );
     }
+  }
+});
+
+test('each case study screenshot opens its own full-size capture', () => {
+  for (const id of ['axview', 'folium', 'kynex', 'ocho']) {
+    const head = read(`projects/${id}/index.html`).match(/<article\b.*?<\/header>/s)?.[0] ?? '';
+    const images = head.match(/<img\b/g) ?? [];
+    const links = (head.match(/<a\b.*?<\/a>/gs) ?? []).filter((link) => link.includes('<img'));
+    assert.equal(images.length, id === 'kynex' ? 3 : 1, id);
+    assert.equal(links.length, images.length, id + ' needs one link for each screenshot');
+    const targets = links.map((link) => extractLinks(link.match(/<a\b[^>]*>/)?.[0] ?? '')[0]);
+    assert.equal(new Set(targets).size, images.length, id + ' links must differ');
   }
 });
 

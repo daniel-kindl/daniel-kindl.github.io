@@ -1,31 +1,51 @@
 ---
-import { Image } from 'astro:assets';
+import { getImage, Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 
 interface Props {
   demo: NonNullable<CollectionEntry<'projects'>['data']['demo']>;
   /** Show the whole capture. A card crops a tall one to keep the row even. */
   whole?: boolean;
+  /** Show the extra phone captures beside the main one, where the panel is wide enough. */
+  row?: boolean;
+  /** Link each capture to its full-size image. */
+  link?: boolean;
   /** Load at once, for the first image of a page. */
   priority?: boolean;
 }
-const { demo, whole = false, priority = false }: Props = Astro.props;
+const { demo, whole = false, row = false, link = false, priority = false }: Props = Astro.props;
+const captures = await Promise.all(
+  [demo, ...(row ? demo.more : [])].map(async ({ src, alt }) => ({
+    src,
+    alt,
+    href: link ? (await getImage({ src })).src : undefined,
+  })),
+);
+const Frame = link ? 'a' : 'div';
 const wide = demo.src.width > demo.src.height;
 ---
 
 <div
-  class:list={['shot', { wide, whole }]}
+  class:list={[
+    'shot',
+    { wide, whole, row: captures.length > 1, peek: wide && !whole && !priority },
+  ]}
   style={`--tint: var(--tint-${demo.tint})`}
   data-pagefind-ignore
 >
-  <Image
-    src={demo.src}
-    alt={demo.alt}
-    widths={wide ? [480, 800, 1280] : [272, 408, 544]}
-    sizes={wide ? '(width < 56rem) 90vw, 60rem' : '17rem'}
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : 'auto'}
-  />
+  {captures.map(({ src, alt, href }, index) => (
+    <Frame class="frame" href={href} data-astro-reload={link || undefined}>
+      <Image
+        src={src}
+        alt={alt}
+        widths={wide ? [480, 800, 1280] : [272, 408, 544]}
+        sizes={wide ? '(width < 56rem) 90vw, 60rem' : '17rem'}
+        loading={priority && index === 0 ? 'eager' : 'lazy'}
+        fetchpriority={priority && index === 0 ? 'high' : 'auto'}
+      />
+      {link && <span class="sr-only">Open the full-size capture</span>}
+    </Frame>
+  ))}
 </div>
 
 <style>
@@ -34,16 +54,25 @@ const wide = demo.src.width > demo.src.height;
     border-radius: 0.75rem;
     background: var(--tint);
   }
+  .frame {
+    display: block;
+    max-width: 17rem;
+    margin-inline: auto;
+    border-radius: 1.1rem;
+  }
+  a.frame {
+    cursor: zoom-in;
+  }
   img {
     display: block;
+    width: 100%;
     height: auto;
-    margin-inline: auto;
+    border-radius: inherit;
   }
   .wide {
     padding: clamp(1.25rem, 5vw, 4rem) clamp(1.25rem, 7vw, 6rem) 0;
   }
-  .wide img {
-    width: 100%;
+  .wide .frame {
     max-width: 60rem;
     border-radius: 0.5rem 0.5rem 0 0;
   }
@@ -53,11 +82,40 @@ const wide = demo.src.width > demo.src.height;
   .shot:not(.wide, .whole) {
     height: clamp(22rem, 34vw, 29rem);
   }
-  .shot:not(.wide) img {
-    width: min(100%, 17rem);
-    border-radius: 1.1rem;
-  }
   .whole:not(.wide) {
     padding-bottom: 2.5rem;
+  }
+  /* A wide capture beside phone captures keeps their height and shows its left part. */
+  @media (width >= 56rem) {
+    .peek {
+      height: clamp(22rem, 34vw, 29rem);
+      padding: 2.5rem 0 0 2rem;
+    }
+    .peek .frame {
+      height: 100%;
+      max-width: none;
+      border-radius: 0.5rem 0 0;
+    }
+    .peek img {
+      width: auto;
+      max-width: none;
+      height: 100%;
+    }
+  }
+  .row {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .row .frame {
+    flex: 0 1 17rem;
+    min-width: 0;
+    margin-inline: 0;
+  }
+  @media (width < 56rem) {
+    .row .frame:not(:first-child) {
+      display: none;
+    }
   }
 </style>

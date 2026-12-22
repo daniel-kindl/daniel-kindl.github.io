@@ -45,8 +45,8 @@ No other registration is necessary. The project shows on `/projects` and gets it
 ### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-The home page, `/projects` and the case study show it on a tinted panel. The case study links to
-the full-size image. Ocho uses the following fields.
+The home page, `/projects` and the case study show it on a tinted panel. Each capture in the case
+study links to its full-size image. Ocho uses the following fields.
 
 ```yaml
 demo:
@@ -57,13 +57,18 @@ demo:
 
 - `tint` is `blue`, `slate`, `green` or `red`. Select the one nearest to the main color of the
   app. The default is `slate`.
-- A capture that is wider than it is tall fills the width of its panel. A phone capture sits in a
+- `more` adds up to two phone captures, each with its own `src` and `alt`. They stand beside the
+  main one in the first card of a gallery and in the case study. Below 56rem only the main one
+  shows.
+- A capture that is wider than it is tall fills the width of its panel. In a column card at 56rem
+  and wider, it keeps the height of the phone captures and the card crops its right side. A phone capture sits in a
   narrow panel, and a card crops its lower part.
 - Give each project with a `demo` a higher `weight` than each project without one. The first
-  project takes the full width, so use a wide capture there. A built-site check compares the order
+  project takes the full width, so use a wide capture or three phone captures there. A built-site check compares the order
   with the "Next project" links.
 
-The original captures are [AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
+The Kynex captures show a sample workout in version 0.5.0 on a Galaxy A14 5G, without the system
+bars. The other original captures are [AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
 [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
 and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
 

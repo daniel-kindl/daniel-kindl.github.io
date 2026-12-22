@@ -22,7 +22,7 @@ const { title, summary, stack, links, status, demo } = project.data;
 ---
 
 <article class:list={{ pictured: demo }} data-pagefind-ignore>
-  {demo && <ProjectShot {demo} {priority} />}
+  {demo && <ProjectShot {demo} {priority} row={priority} />}
   <Heading class="item-title">
     <a href={`/projects/${project.id}`}>{title}</a>
   </Heading>
