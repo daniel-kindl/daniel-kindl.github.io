@@ -52,7 +52,7 @@ logs, and `npx astro dev stop` stops it.
 | `src/lib/`                  | Helpers and their unit tests.                                                               |
 | `src/styles/global.css`     | The theme variables and the prose styles.                                                   |
 | `public/`                   | Fonts, icons and the share image.                                                           |
-| `test/`                     | Checks of `dist/` and of the repository files. They need a fresh build.                     |
+| `test/`                     | Checks of `dist/`, also in a browser, and of the repository files. They need a fresh build. |
 | `eng/verify.sh`             | The one gate for local runs, CI and deploy.                                                 |
 | `.github/workflows/`        | CI, Lighthouse, the pull request title check, zizmor and the deploy.                        |
 
@@ -67,7 +67,8 @@ logs, and `npx astro dev stop` stops it.
 5. `astro check`. A warning or a hint fails the step.
 6. The unit tests in `src/lib/*.test.ts`.
 7. The production build. A build warning fails the step.
-8. The checks in `test/*.test.mjs` against `dist/`.
+8. The download of the Chromium build that Playwright needs, when it is missing.
+9. The checks in `test/` against `dist/`. `test/browser.test.ts` opens the site in Chromium.
 
 Run it before you open a pull request. CI runs the same script. No coverage gate exists.
 
@@ -119,5 +120,5 @@ A merge to `master` deploys the site. See [`docs/operations.md`](docs/operations
 
 - A schema error names the file and the field. Fix the frontmatter and run `npm run typecheck`.
 - An MDX parse error is often a raw `{` or `<` outside a code block. Put it in a code span.
-- A failed `test/*.test.mjs` check reads `dist/`. Run `npm run build` first, then
-  `node --test "test/*.test.mjs"`.
+- A failed check in `test/` reads `dist/`. Run `npm run build` first, then
+  `node --test "test/*.test.{mjs,ts}"`.

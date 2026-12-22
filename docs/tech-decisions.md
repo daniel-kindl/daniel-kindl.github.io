@@ -859,3 +859,22 @@ the artwork. Its angular shapes came from the pixel art.
 font files stay under the 96 KB budget, and pages without code load one. The font names
 an older repository in its copyright record than in its license file, so the font test pins both. A
 new project needs a good, current screenshot to appear at the top of the home page.
+
+---
+
+## 33. Check the built site in Chromium with Playwright
+
+**Status:** Accepted, 2026-12-22
+
+**Context:** The gate read the built HTML only. The theme switch, search, the table of contents,
+code copying and the layout at each width had checks only in private scripts outside the repository.
+
+**Decision:** `test/browser.test.ts` serves `dist/` with `astro preview` and opens it in Chromium
+through the `playwright` library. It runs on `node:test` as part of `./eng/verify.sh`, in CI and
+before each deploy.
+
+**Rejected options:** `@playwright/test`. It adds a second test runner and its configuration.
+Firefox and WebKit as well. They need system packages that the gate cannot install on each host.
+
+**Consequences:** The first run on a machine downloads Chromium. A failed download stops the gate,
+and so a deploy. Behavior in Firefox and Safari stays unchecked.

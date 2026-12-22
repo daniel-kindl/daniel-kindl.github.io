@@ -1,0 +1,219 @@
+// Checks of dist/ in a real browser: what a visitor can do on the built site.
+import assert from 'node:assert/strict';
+import { join } from 'node:path';
+import { after, before, test } from 'node:test';
+import { preview } from 'astro';
+import { type Browser, type BrowserContextOptions, chromium, type Page } from 'playwright';
+import { listHtmlFiles } from './site-checks.mjs';
+
+const root = join(import.meta.dirname, '..');
+const routes = (listHtmlFiles(join(root, 'dist')) as string[]).map(
+  (file) => '/' + file.replace(/(^|\/)index\.html$/, '$1'),
+);
+
+let server: Awaited<ReturnType<typeof preview>>;
+let browser: Browser;
+let origin: string;
+
+before(async () => {
+  server = await preview({ root, logLevel: 'error', server: { host: '127.0.0.1', port: 4390 } });
+  origin = `http://127.0.0.1:${String(server.port)}`;
+  browser = await chromium.launch();
+});
+
+after(async () => {
+  await browser.close();
+  await server.stop();
+});
+
+/** Runs a check on a new page and fails on any script error or failed request of the site. */
+async function visit(check: (page: Page) => Promise<void>, options: BrowserContextOptions = {}) {
+  const context = await browser.newContext({
+    baseURL: origin,
+    viewport: { width: 1280, height: 900 },
+    reducedMotion: 'reduce',
+    ...options,
+  });
+  context.setDefaultTimeout(10_000);
+  const page = await context.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('response', (response) => {
+    if (response.status() >= 400) errors.push(`${String(response.status())} ${response.url()}`);
+  });
+  try {
+    await check(page);
+    assert.deepEqual(errors, []);
+  } finally {
+    await context.close();
+  }
+}
+
+const overflow = (page: Page) =>
+  page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
+
+void test('no page scrolls sideways or has a broken image', async () => {
+  await visit(async (page) => {
+    for (const route of routes) {
+      await page.goto(route);
+      const broken = await page.evaluate(async () => {
+        const images = [...document.images];
+        for (const image of images) image.loading = 'eager';
+        await Promise.allSettled(images.map((image) => image.decode()));
+        return images.filter((image) => !image.naturalWidth).map((image) => image.src);
+      });
+      assert.deepEqual(broken, [], route);
+      for (const width of [320, 360, 390, 768, 896, 1024, 1920]) {
+        await page.setViewportSize({ width, height: 900 });
+        assert.ok((await overflow(page)) <= 0, `${route} at ${String(width)}px`);
+      }
+    }
+  });
+});
+
+void test('text at 200% fits on a phone', async () => {
+  await visit(
+    async (page) => {
+      for (const route of ['/', '/projects/kynex/', '/projects/ocho/', '/about/', '/writing/']) {
+        await page.goto(route);
+        await page.addStyleTag({ content: 'html { font-size: 200% }' });
+        assert.ok((await overflow(page)) <= 0, route);
+      }
+    },
+    { viewport: { width: 390, height: 800 } },
+  );
+});
+
+void test('the theme follows the system until the visitor selects one', async () => {
+  await visit(
+    async (page) => {
+      const toggle = page.getByRole('button', { name: 'Dark mode' });
+      await page.goto('/');
+      assert.equal(await theme(page), 'dark');
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'true');
+
+      await toggle.click();
+      assert.equal(await theme(page), 'light');
+      await page.getByRole('navigation').getByRole('link', { name: 'Writing' }).click();
+      await page.waitForURL(/\/writing\/?$/);
+      assert.equal(await theme(page), 'light');
+      assert.equal(await toggle.getAttribute('aria-pressed'), 'false');
+
+      await toggle.click();
+      assert.equal(await theme(page), 'dark', 'the toggle works after a navigation');
+    },
+    { colorScheme: 'dark' },
+  );
+});
+
+void test('the skip link is first and moves the focus past the header', async () => {
+  await visit(async (page) => {
+    await page.goto('/');
+    await page.keyboard.press('Tab');
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(() => !!document.activeElement?.closest('main')));
+  });
+});
+
+void test('search answers from the index and keeps the query in the URL', async () => {
+  await visit(async (page) => {
+    await page.goto('/');
+    await page.getByRole('link', { name: 'Search' }).click();
+    await page.locator('#search-input').fill('C#');
+    await page.locator('#search-results a').first().waitFor();
+    assert.match(await page.locator('#search-status').innerText(), /^\d+ results?$/);
+    assert.equal(new URL(page.url()).searchParams.get('q'), 'C#');
+
+    await page.reload();
+    await page.locator('#search-results a').first().waitFor();
+  });
+});
+
+void test('a project card opens its page and keeps its other links separate', async () => {
+  await visit(async (page) => {
+    await page.goto('/projects/');
+    const card = page.locator('.gallery article').first();
+    const target = await card.locator('a[href^="https://github.com/"]').evaluate((link) => {
+      link.scrollIntoView({ block: 'center' });
+      const box = link.getBoundingClientRect();
+      const top = document.elementFromPoint(box.x + box.width / 2, box.y + box.height / 2);
+      return top?.closest('a')?.getAttribute('href');
+    });
+    assert.match(target ?? '', /^https:\/\/github\.com\//);
+
+    const box = await card.locator('img').first().boundingBox();
+    assert.ok(box);
+    await page.mouse.click(box.x + box.width / 2, Math.max(box.y, 0) + 40);
+    await page.waitForURL(/\/projects\/[\w-]+\/?$/);
+  });
+});
+
+void test('each capture in a case study opens its own full-size image', async () => {
+  await visit(async (page) => {
+    await page.goto('/projects/kynex/');
+    const count = await page.locator('.shot a').count();
+    assert.equal(count, 3);
+    const opened = new Set<string>();
+    for (let index = 0; index < count; index++) {
+      await page.locator('.shot a').nth(index).click();
+      await page.waitForURL(/\/_astro\//);
+      assert.ok(await page.evaluate(() => document.images[0]?.naturalWidth));
+      opened.add(page.url());
+      await page.goBack();
+      await page.waitForURL(/\/projects\/kynex\/?$/);
+    }
+    assert.equal(opened.size, count);
+  });
+});
+
+void test('an article marks the section in view and copies code', async () => {
+  await visit(
+    async (page) => {
+      await page.goto('/writing/');
+      await page.locator('main a[href^="/writing/parent-killed-its-child"]').first().click();
+      const contents = page.getByRole('navigation', { name: 'Table of contents' });
+      await contents.getByRole('link', { name: 'The server is listening' }).click();
+      await contents.locator('[aria-current]', { hasText: 'The server is listening' }).waitFor();
+      assert.equal(await contents.locator('[aria-current]').count(), 1);
+
+      const block = page.locator('.code-block-wrapper').first();
+      await block.getByRole('button').click();
+      await block.getByRole('button', { name: 'Copied' }).waitFor();
+      assert.equal(
+        await page.evaluate(() => navigator.clipboard.readText()),
+        await block.locator('code').textContent(),
+      );
+      assert.equal(await block.getByRole('button').count(), 1);
+    },
+    { permissions: ['clipboard-read', 'clipboard-write'] },
+  );
+});
+
+void test('the CV print button prints once', async () => {
+  await visit(async (page) => {
+    await page.addInitScript(() => {
+      window.print = () => {
+        document.body.dataset.prints = String(Number(document.body.dataset.prints ?? 0) + 1);
+      };
+    });
+    await page.goto('/');
+    await page.getByRole('navigation').getByRole('link', { name: 'CV' }).click();
+    await page.locator('[data-print]').click();
+    assert.equal(await page.locator('body').getAttribute('data-prints'), '1');
+  });
+});
+
+void test('the site works without JavaScript', async () => {
+  await visit(
+    async (page) => {
+      await page.goto('/');
+      assert.ok(!(await page.locator('#theme-toggle').isVisible()));
+      assert.ok(await page.locator('.gallery img').first().isVisible());
+      await page.goto('/search/');
+      assert.ok(await page.locator('#search-directory a').first().isVisible());
+    },
+    { javaScriptEnabled: false },
+  );
+});

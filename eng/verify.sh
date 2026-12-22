@@ -38,7 +38,10 @@ if grep -Eq '\[WARN\]|\[warn\]' "$log"; then
   exit 1
 fi
 
+echo "==> browser"
+npx playwright install --only-shell chromium
+
 echo "==> built-site checks"
-node --test "test/*.test.mjs"
+node --test "test/*.test.{mjs,ts}"
 
 echo "verify: OK"
