@@ -998,3 +998,20 @@ the server of two redirects. It got each deploy, and four `A` records and one `C
 The site depends on Cloudflare alone. The SSL/TLS mode has no effect on these two names, because
 Cloudflare connects to no other server for them. The reason of #24 against HSTS, the invalid
 certificate of GitHub Pages, does not apply to them. HSTS stays off until a separate decision.
+
+---
+
+## 39. Send HSTS, replacing the HSTS part of ADR #24
+
+**Status:** Accepted, 2026-12-22 (replaces the HSTS part of #24 and #38)
+
+**Context:** #24 left HSTS off, because the certificate of GitHub Pages was not valid and HSTS stops
+a visitor from passing that error. Since #38, no traffic to this site can reach GitHub Pages.
+Browsers already use only HTTPS here, because the whole `.dev` domain is on their HSTS preload list.
+
+**Decision:** `public/_headers` sends `Strict-Transport-Security: max-age=31536000`. The header has no
+`includeSubDomains` and no `preload`: it speaks only for this site, and the preload list covers `.dev`.
+The HSTS setting in the dashboard stays off, so the header has one source.
+
+**Consequences:** Clients that do not use the preload list also stay on HTTPS for a year after a visit.
+In a browser nothing changes. The site must keep a valid certificate, which `.dev` needs anyway.
