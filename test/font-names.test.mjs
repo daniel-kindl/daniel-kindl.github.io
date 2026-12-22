@@ -12,9 +12,19 @@ const fontsDir = join(root, 'public', 'fonts');
 const dist = join(root, 'dist');
 const read = (file) => readFileSync(join(root, file), 'utf8');
 
-const textFile = 'Finlandica-VariableFont_wght.woff2';
+// The upstream font names an older repository than the first line of its own license file.
+const ONEST_COPYRIGHT =
+  'Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)';
+
+const textFile = 'Onest-VariableFont_wght.woff2';
 const fonts = [
-  { file: textFile, family: 'Finlandica', license: 'Finlandica-OFL.txt', weight: '400 700' },
+  {
+    file: textFile,
+    family: 'Onest',
+    license: 'Onest-OFL.txt',
+    weight: '400 700',
+    copyright: ONEST_COPYRIGHT,
+  },
   {
     file: 'JetBrainsMono.woff2',
     family: 'JetBrains Mono',
@@ -46,13 +56,13 @@ const preloadHrefs = (html) =>
 
 test('only the two licensed families ship, with their original copyright records', () => {
   assert.deepEqual(fontFiles().toSorted(), fonts.map(({ file }) => file).toSorted());
-  for (const { file, family, license } of fonts) {
+  for (const { file, family, license, copyright } of fonts) {
     const path = join(fontsDir, file);
     assert.equal(familyName(path), family);
-    const [copyright] = read('public/fonts/' + license).split('\n');
+    const expected = copyright ?? read('public/fonts/' + license).split('\n')[0];
     const records = readNameRecords(path);
     assert.ok(
-      records.some((r) => r.nameID === 0 && r.platformID === 3 && r.text === copyright),
+      records.some((r) => r.nameID === 0 && r.platformID === 3 && r.text === expected),
       file,
     );
   }
@@ -60,7 +70,7 @@ test('only the two licensed families ship, with their original copyright records
 
 test('the text and code stacks use local metric fallbacks and swap in only the weights shipped', () => {
   const css = read('src/styles/global.css');
-  assert.match(css, /--font-sans:\s*'Finlandica', 'Finlandica Fallback',/);
+  assert.match(css, /--font-sans:\s*'Onest', 'Onest Fallback',/);
   assert.match(css, /--font-mono:\s*'JetBrains Mono', 'JetBrains Mono Fallback',/);
   const faces = fontFaces(css);
   assert.equal(faces.filter(({ url }) => url).length, fonts.length);
@@ -78,7 +88,7 @@ test('the text and code stacks use local metric fallbacks and swap in only the w
   }
 });
 
-test('only inline and block code select the mono stack in the site styles', () => {
+test('only code selects the mono stack in the site styles', () => {
   const css = read('src/styles/global.css');
   const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-mono\)[^{}]*\}/g)];
   assert.deepEqual(

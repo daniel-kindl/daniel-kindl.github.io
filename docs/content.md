@@ -18,7 +18,6 @@ field.
    ---
    title: 'Project Title'
    summary: 'One or two sentences, 200 characters or fewer.'
-   role: 'Solo Developer'
    stack: ['C#', '.NET 10', 'xUnit']
    links:
      production: 'https://...'
@@ -36,27 +35,36 @@ field.
 
 No other registration is necessary. The project shows on `/projects` and gets its own page.
 
-| Field       | Rule                                                                                                                                                      |
-| :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                          |
-| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                            |
-| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                 |
-| `weight`    | An integer. A higher weight comes first. The home page shows the two projects with the highest weights. `/projects` shows all projects in the same order. |
+| Field       | Rule                                                                                                                                         |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                             |
+| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                               |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                    |
+| `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows up to four with a screenshot and three without. |
 
 ### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-The case study shows it beside or below the introduction and links to the full-size image.
-Ocho uses the following fields.
+The home page, `/projects` and the case study show it on a tinted panel. The case study links to
+the full-size image. Ocho uses the following fields.
 
 ```yaml
 demo:
   src: '../../assets/projects/ocho.png'
   alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
-  caption: 'The background changes with the phase so you can check it at a glance.'
+  tint: red
 ```
 
-The original captures are [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
+- `tint` is `blue`, `slate`, `green` or `red`. Select the one nearest to the main color of the
+  app. The default is `slate`.
+- A capture that is wider than it is tall fills the width of its panel. A phone capture sits in a
+  narrow panel, and a card crops its lower part.
+- Give each project with a `demo` a higher `weight` than each project without one. The first
+  project takes the full width, so use a wide capture there. A built-site check compares the order
+  with the "Next project" links.
+
+The original captures are [AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
+[Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
 and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
 
 ### Write a case study
@@ -111,11 +119,7 @@ import Figure from '@components/content/Figure.astro';
 import Swatch from '@components/content/Swatch.astro';
 import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 
-<Figure
-  src={phaseScreen}
-  alt="Session screen showing the red work plate"
-  caption="Work phase. Full-bleed red-500, white text on the plate."
-/>
+<Figure src={phaseScreen} alt="Session screen showing the red work plate" />
 
 | Phase  | Light plate                | On-plate |
 | ------ | -------------------------- | -------- |
@@ -124,8 +128,8 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 
 - Give `Figure` one source. Use `src` for an imported image, `diagram` for an imported SVG
   component or `video` for a video under `public/`. Inline diagrams inherit the page font and
-  theme colors. Give every figure a `caption` and every image or diagram an `alt` description.
-  `./eng/verify.sh` fails when the caption or the alt text is missing.
+  theme colors. Give every figure an `alt` description. `./eng/verify.sh` fails when it
+  is missing. Add a `caption` only for a fact that the image does not show.
 - Put images in `src/assets/` and import them. Do not use a URL string. The import lets
   `astro:assets` convert the image to AVIF and WebP and set its size.
 - `srcDark` is an optional second image for the dark theme, for example for a diagram with fixed
@@ -136,8 +140,7 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 - `Swatch` shows a color chip next to its hex value, also in a table cell. Use it for a color
   value. Do not describe a color in words.
 
-A figure is evidence. If a caption cannot say what the image proves, do not add the image. See
-Media & Figures in [`design.md`](design.md).
+A figure is evidence. If it proves nothing, do not add it. See Figures in [`design.md`](design.md).
 
 MDX does not accept a raw `{` or `<` outside code. If the build fails with a parse error in an
 `.mdx` file, look for these characters first.
@@ -149,12 +152,14 @@ the same script on the pull request. Then run `npm run dev` and read the page in
 
 ## Voice
 
-Write for a hiring manager or a technical recruiter. A post has a second reader: a working
-engineer who wants to learn a method. In a post, state the problem, the reason and a trade-off when
+Write for developers looking for a method or a tool. On the CV and About page, also consider
+hiring managers and technical recruiters. In a post, state the problem, the reason and a trade-off when
 a real one exists.
 
 - Use "I" only for work that you did.
 - Name a deliverable, a date, a test count or a link that the visitor can open.
 - Add no incident or number that you cannot show. If you do not have a fact, leave it out.
 - Do not add a testimonial, a client logo, a usage metric or a case study that is not true.
+- Do not write text that fills space. Leave out a caption that describes a visible image, an
+  introduction that repeats the page title and a sentence that explains the page itself.
 - Use plain, specific sentences. Write as a working engineer who is open to a conversation.

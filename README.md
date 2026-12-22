@@ -14,7 +14,7 @@ The site is static. Astro builds it from MDX files, and GitHub Pages serves it b
 ## Features
 
 - Project and post pages from MDX files. A schema checks the frontmatter at build time.
-- An illustrated landscape at dawn or dusk. The first visit follows the system theme.
+- A homepage that leads with project screenshots, then further projects and recent posts.
 - An RSS feed, tag pages and a reading time on each post and case study.
 - A table of contents on each entry with two or more H2 or H3 headings.
 - Full-text search with [Pagefind](https://pagefind.app) and a directory you can browse without JavaScript.

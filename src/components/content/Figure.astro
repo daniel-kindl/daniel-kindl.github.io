@@ -4,8 +4,8 @@ import type { ImageMetadata } from 'astro';
 import type { SvgComponent } from 'astro/types';
 
 // The single media primitive for case-study content. Figures are evidence, not
-// decoration (see docs/design.md § Media & Figures), so `caption` is required — a
-// figure that can't say what it proves doesn't belong on the page.
+// decoration (see docs/design.md § Figures). `caption` is optional: use it only for
+// a fact that the image does not show.
 //
 // Images go through astro:assets for AVIF/WebP and intrinsic dimensions; video
 // is the answer for motion, never GIF, which the Lighthouse budget can't absorb.
@@ -20,10 +20,10 @@ interface Props {
   video?: string;
   /** Poster frame for `video`, so the first paint isn't an empty box. */
   poster?: string;
-  /** Required for images; video is decorative-by-default and describes itself via the caption. */
-  alt?: string;
+  /** Describes the image, diagram or video. */
+  alt: string;
   eager?: boolean;
-  caption: string;
+  caption?: string;
   /** Constrains a tall portrait asset (e.g. a phone screenshot) so it doesn't dominate the column. */
   maxWidth?: string;
 }
@@ -45,21 +45,21 @@ if ([src, Diagram, video].filter(Boolean).length !== 1) {
 if (srcDark && !src) {
   throw new Error('Figure `srcDark` needs `src`.');
 }
-if ((src || Diagram) && !alt?.trim()) {
-  throw new Error('Figure with an image requires `alt`.');
+if (!alt.trim()) {
+  throw new Error('Figure requires `alt`.');
 }
 ---
 
 <figure style={maxWidth ? `max-width: ${maxWidth}` : undefined}>
   {Diagram && (
-    <div class="diagram" tabindex="0" role="region" aria-label={`Diagram: ${caption}`}>
+    <div class="diagram" tabindex="0" role="region" aria-label="Diagram">
       <Diagram aria-label={alt} />
     </div>
   )}
   {src && (
     <Image
       src={src}
-      alt={alt ?? ''}
+      alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       class={srcDark ? 'figure-light' : undefined}
@@ -68,7 +68,7 @@ if ((src || Diagram) && !alt?.trim()) {
   {srcDark && (
     <Image
       src={srcDark}
-      alt={alt ?? ''}
+      alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
       class="figure-dark"
@@ -83,8 +83,8 @@ if ((src || Diagram) && !alt?.trim()) {
       loop
       controls
       preload="metadata"
-      aria-label={caption}
+      aria-label={alt}
     />
   )}
-  <figcaption>{caption}</figcaption>
+  {caption && <figcaption>{caption}</figcaption>}
 </figure>

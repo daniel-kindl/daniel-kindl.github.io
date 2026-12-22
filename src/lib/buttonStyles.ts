@@ -6,5 +6,5 @@ export const buttonBaseStyles =
 export const buttonVariants: Record<ButtonVariant, string> = {
   primary: 'action',
   link: 'text-link',
-  plain: 'min-h-11 font-semibold',
+  plain: 'min-h-11 font-medium',
 };

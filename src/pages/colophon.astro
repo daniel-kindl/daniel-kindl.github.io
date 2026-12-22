@@ -5,28 +5,18 @@ import Tag from '@components/ui/Tag.astro';
 import { pageTitle } from '@lib/siteConfig';
 
 const stack = ['Astro 7', 'TypeScript (strict)', 'Tailwind CSS 4', 'Pagefind'];
-const fonts = ['Finlandica', 'JetBrains Mono'];
+const fonts = ['Onest', 'JetBrains Mono'];
 ---
 
 <Layout
   title={pageTitle('Colophon')}
   description="How Astro, Pagefind and GitHub Pages serve this portfolio, what Cloudflare collects and which licenses apply."
 >
-  <Container class="max-w-3xl">
+  <Container>
     <header class="page-head">
       <h1 class="title">Colophon</h1>
-      <p class="lead">
-        Astro builds the pages from MDX. Pagefind indexes the HTML so you can search the site in
-        your browser.
-      </p>
     </header>
     <div class="prose">
-      <h2>Signal Hill</h2>
-      <p>
-        The radio station on the home page is fictional. Switch themes to see the valley at dawn or
-        dusk. The illustrations are pixel art. The app screens in the Ocho and Folium case studies
-        are real captures.
-      </p>
       <h2>Tools</h2>
       <div class="flex flex-wrap gap-2">
         {stack.map((item) => (
@@ -40,7 +30,6 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
         the index when you search. If the index fails to load, you can still filter the directory by
         title, summary and topic.
       </p>
-      <p>Every page uses the same share image. The title and description change with the page.</p>
       <h2>Build and deployment</h2>
       <p>
         Pull requests run lint, formatting checks, type checks, tests and a production build. A push
@@ -77,8 +66,8 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
         ))}
       </div>
       <p>
-        I use Finlandica for text and JetBrains Mono for code. This site serves both fonts under the
-        SIL Open Font License 1.1.
+        I use Onest for text and JetBrains Mono for code. This site serves both fonts under the SIL
+        Open Font License 1.1.
       </p>
     </div>
   </Container>

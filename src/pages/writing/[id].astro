@@ -50,7 +50,7 @@ const jsonLd = blogPostingJsonLd({
   {ogImage}
 >
   <script is:inline slot="head" type="application/ld+json" set:html={serializeJsonLd(jsonLd)} />
-  <Container as="article" class="entry" data-pagefind-body>
+  <Container as="article" data-pagefind-body>
     <header class="entry-head">
       <div class="entry-meta" data-pagefind-ignore>
         <Button href="/writing" variant="link">
@@ -97,7 +97,6 @@ const jsonLd = blogPostingJsonLd({
 </Layout>
 <style>
   .title {
-    max-width: 60rem;
-    font-size: clamp(2.15rem, 4.5vw, 4rem);
+    max-width: 22em;
   }
 </style>

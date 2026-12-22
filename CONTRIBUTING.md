@@ -44,14 +44,14 @@ logs, and `npx astro dev stop` stops it.
 | `src/content/`              | The entries: `projects/` and `writing/`. See [`docs/content.md`](docs/content.md).          |
 | `src/content.config.ts`     | The schemas of the two collections.                                                         |
 | `src/components/ui/`        | Shared controls, icons, container and table of contents.                                    |
-| `src/components/portfolio/` | Project cards and writing lists.                                                            |
+| `src/components/portfolio/` | Project cards, screenshots, lists.                                                          |
 | `src/components/content/`   | `ReadingBody` with code copying, plus `Figure` and `Swatch` for MDX.                        |
 | `src/assets/`               | Real screenshots in `projects/` and diagrams in `writing/`.                                 |
 | `src/layouts/Layout.astro`  | Page metadata, theme setup, navigation, header and footer.                                  |
 | `src/data/cv.ts`            | Profile data for the home page, About, CV and search directory.                             |
 | `src/lib/`                  | Helpers and their unit tests.                                                               |
 | `src/styles/global.css`     | The theme variables and the prose styles.                                                   |
-| `public/`                   | Static illustrations in `art/`, fonts, icons and the share image.                           |
+| `public/`                   | Fonts, icons and the share image.                                                           |
 | `test/`                     | Checks of `dist/` and of the repository files. They need a fresh build.                     |
 | `eng/verify.sh`             | The one gate for local runs, CI and deploy.                                                 |
 | `.github/workflows/`        | CI, Lighthouse, the pull request title check, zizmor and the deploy.                        |

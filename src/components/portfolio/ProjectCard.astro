@@ -1,30 +1,35 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import Icon from '@components/ui/Icon.astro';
 import ExternalLink from '@components/ui/ExternalLink.astro';
+import ProjectShot from './ProjectShot.astro';
 import { getProjectStatusLabel } from '@lib/projectStatus';
 
 interface Props {
   project: CollectionEntry<'projects'>;
   headingLevel?: 'h2' | 'h3';
+  /** Add the status and the repository link. */
+  details?: boolean;
+  priority?: boolean;
 }
 
-const { project, headingLevel: Heading = 'h2' }: Props = Astro.props;
-const { title, summary, stack, links, status } = project.data;
+const {
+  project,
+  headingLevel: Heading = 'h2',
+  details = false,
+  priority = false,
+}: Props = Astro.props;
+const { title, summary, stack, links, status, demo } = project.data;
 ---
 
-<article data-pagefind-ignore>
-  <div class="detail">
-    <Heading class="item-title">
-      <a href={`/projects/${project.id}`}>
-        {title}
-        <span class="sr-only"> case study</span>
-        <Icon name="arrow" class="shrink-0" size={24} />
-      </a>
-    </Heading>
-    <p class="stack">{stack.slice(0, 3).join(' · ')}</p>
-    <p>{summary}</p>
-    <div class="meta">
+<article class:list={{ pictured: demo }} data-pagefind-ignore>
+  {demo && <ProjectShot {demo} {priority} />}
+  <Heading class="item-title">
+    <a href={`/projects/${project.id}`}>{title}</a>
+  </Heading>
+  <p>{summary}</p>
+  <p class="meta">{stack.slice(0, 3).join(', ')}</p>
+  {details && (
+    <div class="meta details">
       <span>{getProjectStatusLabel(status)}</span>
       {links?.repository && (
         <ExternalLink href={links.repository}>
@@ -32,77 +37,57 @@ const { title, summary, stack, links, status } = project.data;
         </ExternalLink>
       )}
     </div>
-  </div>
+  )}
 </article>
 
 <style>
   article {
     position: relative;
-    display: flex;
-    flex-direction: column;
-    border-radius: 0.8rem;
-    overflow: hidden;
-    background: var(--surface);
-    border: 1px solid var(--border-color);
-    transition: border-color 0.15s;
   }
-  article:has(.item-title a:is(:hover, :focus-visible)) {
-    border-color: var(--accent);
+  article:not(.pictured) {
+    border-top: 1px solid var(--border-color);
+    padding-block: 1rem 1.25rem;
   }
-  article:has(.item-title a:focus-visible) {
-    outline: 2px solid var(--accent-focus);
-    outline-offset: 4px;
-  }
-  .detail {
-    padding: clamp(1.25rem, 2.3vw, 2rem);
-    padding-bottom: 1rem;
-    display: flex;
-    flex-direction: column;
-    flex: 1;
-  }
-  .item-title a {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    outline: none;
-  }
-  .item-title a::after {
-    position: absolute;
-    content: '';
-    inset: 0;
-  }
-  .item-title :global(svg) {
-    color: var(--accent);
-  }
-  .stack {
-    font: var(--metadata);
-    color: var(--accent);
-    margin: 0.48rem 0 1.1rem;
+  .pictured .item-title {
+    margin-top: 1.1rem;
   }
   p {
-    line-height: 1.55;
-    font-size: 1.06rem;
+    max-width: 38rem;
+    margin-top: 0.25rem;
+    line-height: 1.5;
     text-wrap: pretty;
   }
   .meta {
-    display: flex;
-    gap: 0.5rem;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    font-size: 0.9rem;
+    font: var(--metadata);
     color: var(--text-muted);
-    margin-top: auto;
-    padding-top: 1.2rem;
   }
-  .meta :global(a) {
-    position: relative;
-    font-weight: 600;
+  .details {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.25rem;
   }
-  .meta :global(a:hover) {
-    color: var(--accent);
+  /* The title link covers the card. The repository link stays above it. */
+  .item-title a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  .item-title a {
+    outline: none;
+  }
+  article:has(.item-title a:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 4px;
+    border-radius: 0.75rem;
+  }
+  article:has(.item-title a:hover) .item-title a,
+  .details :global(a:hover) {
     text-decoration: underline;
-    text-underline-offset: 0.25rem;
+    text-underline-offset: 0.2em;
+  }
+  .details :global(a) {
+    position: relative;
+    color: var(--text-primary);
   }
 </style>

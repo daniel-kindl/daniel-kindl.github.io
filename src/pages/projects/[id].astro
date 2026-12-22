@@ -4,8 +4,8 @@ import { getImage } from 'astro:assets';
 import { render } from 'astro:content';
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
-import Figure from '@components/content/Figure.astro';
 import ReadingBody from '@components/content/ReadingBody.astro';
+import ProjectShot from '@components/portfolio/ProjectShot.astro';
 import Icon from '@components/ui/Icon.astro';
 import Button from '@components/ui/Button.astro';
 import ExternalLink from '@components/ui/ExternalLink.astro';
@@ -32,19 +32,20 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { project, next }: Props = Astro.props;
 const { Content, headings } = await render(project);
-const { title, summary, dates, status, role, stack, demo, links } = project.data;
+const { title, summary, dates, status, stack, demo, links } = project.data;
 const fullSize = demo ? await getImage({ src: demo.src }) : null;
 const actions = [
   { href: links?.production, label: 'Live site' },
   { href: links?.repository, label: 'GitHub' },
   { href: links?.release, label: 'Release' },
 ].filter((action): action is { href: string; label: string } => Boolean(action.href));
+const wide = demo ? demo.src.width > demo.src.height : false;
 const relatedPosts = await getRelatedPosts(project.id);
 ---
 
 <Layout title={`${title} — Case Study`} description={summary}>
-  <Container as="article" class="entry" data-pagefind-body>
-    <header class="entry-head">
+  <Container as="article" data-pagefind-body>
+    <header class:list={['entry-head', { split: demo && !wide }]}>
       <div>
         <div class="entry-meta" data-pagefind-ignore>
           <Button href="/projects" variant="link">
@@ -52,13 +53,9 @@ const relatedPosts = await getRelatedPosts(project.id);
           </Button>
           <span>Case study · {getReadingTime(project.body ?? '')} min read</span>
         </div>
-        <h1 class:list={['title', { long: title.length > 18 }]}>{title}</h1>
+        <h1 class="title">{title}</h1>
         <p class="lead">{summary}</p>
         <dl data-pagefind-ignore>
-          <div>
-            <dt>Role</dt>
-            <dd>{role}</dd>
-          </div>
           <div>
             <dt>Timeline</dt>
             <dd>{getProjectTimelineLabel(dates)}</dd>
@@ -69,7 +66,7 @@ const relatedPosts = await getRelatedPosts(project.id);
           </div>
           <div>
             <dt>Stack</dt>
-            <dd data-pagefind-meta="stack">{stack.join(' · ')}</dd>
+            <dd data-pagefind-meta="stack">{stack.join(', ')}</dd>
           </div>
         </dl>
         {actions.length > 0 && (
@@ -82,23 +79,19 @@ const relatedPosts = await getRelatedPosts(project.id);
           </div>
         )}
       </div>
-      <div class:list={['art', { screen: demo }]}>
-        {demo && fullSize && (
-          <a class="capture" href={fullSize.src} data-astro-reload>
-            <Figure {...demo} eager />
-            <span data-pagefind-ignore>
-              Full size <Icon name="external" size={14} />
-            </span>
-          </a>
-        )}
-      </div>
+      {demo && fullSize && (
+        <a class="capture" href={fullSize.src} data-astro-reload>
+          <ProjectShot {demo} whole priority />
+          <span class="sr-only">Open the full-size capture</span>
+        </a>
+      )}
     </header>
     <ReadingBody {headings}>
       <Content />
       <Fragment slot="continue">
         {relatedPosts.length > 0 && (
           <div class="mb-4">
-            <h2 class="eyebrow">Related writing</h2>
+            <h2 class="label">Related writing</h2>
             <ul>
               {relatedPosts.map((post) => (
                 <li>
@@ -124,84 +117,44 @@ const relatedPosts = await getRelatedPosts(project.id);
   </Container>
 </Layout>
 <style>
-  .entry-head {
+  .split {
     display: grid;
-    grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr);
-    align-items: center;
-    gap: clamp(2rem, 4vw, 4rem);
-  }
-  .long {
-    font-size: clamp(2.15rem, 4.5vw, 4rem);
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+    align-items: start;
+    gap: 2.5rem clamp(2rem, 5vw, 5rem);
   }
   dl {
     display: grid;
-    gap: 0.52rem;
+    gap: 0.4rem;
     margin-top: 1.75rem;
   }
+  /* The value moves below its label when the row has no room for both. */
   dl div {
-    display: grid;
-    grid-template-columns: 5.7rem 1fr;
+    display: flex;
+    flex-wrap: wrap;
     align-items: baseline;
   }
   dt {
+    flex: 0 0 5.7rem;
     font: var(--metadata);
     color: var(--text-muted);
   }
   dd {
+    flex: 1 1 9rem;
+    min-width: 0;
     line-height: 1.48;
   }
-  .art:empty {
-    display: none;
-  }
-  .entry-head:has(.art:empty) {
-    grid-template-columns: 1fr;
-  }
-  .art {
-    position: relative;
-    isolation: isolate;
-    text-align: center;
+  .entry-head:not(.split) .capture {
+    margin-top: 2.5rem;
   }
   .capture {
     display: block;
+    border-radius: 0.75rem;
     cursor: zoom-in;
   }
-  .capture span {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    color: var(--accent);
-    font-weight: 600;
-    font-size: 0.875rem;
-    min-height: 2rem;
-  }
-  .capture:hover span {
-    text-decoration: underline;
-    text-underline-offset: 0.2rem;
-  }
-  .screen :global(img) {
-    width: min(13rem, 65%);
-    height: auto;
-    margin-inline: auto;
-    box-shadow: 0 0.55rem 1.4rem #10122340;
-    border: 4px solid var(--text-primary);
-    border-radius: 1rem;
-  }
-  .screen :global(figcaption) {
-    font-size: 0.875rem;
-    line-height: 1.5;
-    margin: 1rem auto 0;
-    color: var(--text-muted);
-    max-width: 21rem;
-    text-wrap: balance;
-  }
-  @media (max-width: 50rem) {
-    .entry-head {
-      grid-template-columns: 1fr;
-    }
-    .art {
-      width: 100%;
-      max-width: 31rem;
-      margin-inline: auto;
+  @media (width < 50rem) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
     }
   }
 </style>

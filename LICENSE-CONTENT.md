@@ -34,13 +34,12 @@ All other content stays all rights reserved by Daniel Kindl. This includes:
 The fonts keep their own license, SIL Open Font License 1.1 (SIL OFL 1.1). Neither the MIT license
 nor CC BY 4.0 changes this. The font files and their license files are in `public/fonts`:
 
-| Font file                            | License file            |
-| ------------------------------------ | ----------------------- |
-| `Finlandica-VariableFont_wght.woff2` | `Finlandica-OFL.txt`    |
-| `JetBrainsMono.woff2`                | `JetBrainsMono-OFL.txt` |
+| Font file                       | License file            |
+| ------------------------------- | ----------------------- |
+| `Onest-VariableFont_wght.woff2` | `Onest-OFL.txt`         |
+| `JetBrainsMono.woff2`           | `JetBrainsMono-OFL.txt` |
 
-Both files are Latin subsets with Czech diacritics. Finlandica 1.064 keeps its weight range
-of 400 to 700. JetBrains Mono 2.211 uses the regular weight (400).
+Both files are Latin subsets with Czech diacritics. Onest 2.001 keeps the weight range
+400 to 700. JetBrains Mono 2.211 uses the regular weight (400).
 
-Each license includes the upstream copyright line and the full SIL OFL 1.1 text. The Finlandica
-license file omits the GitHub navigation links that follow the license in the upstream file.
+Each license includes the upstream copyright line and the full SIL OFL 1.1 text.
