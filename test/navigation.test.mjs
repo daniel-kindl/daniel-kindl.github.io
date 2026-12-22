@@ -18,8 +18,8 @@ test('primary destinations and contact links are present before JavaScript loads
     assert.equal(homeLink?.trim(), 'Daniel Kindl', file);
     assert.match(
       html,
-      /<header\b.*?<header-pet\b.*?aria-label="Pause pet animation".*?href="\/search".*?id="theme-toggle".*?<nav\b/s,
-      file,
+      /<header\b.*?href="\/"[^>]*>.*?<nav\b.*?<\/nav>.*?href="\/search".*?id="theme-toggle"/s,
+      file + ' header order differs from the layout',
     );
     const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
     const footer = extractLinks(html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '');
@@ -39,36 +39,62 @@ test('homepage links, keyboard order and layout stay accessible', () => {
     .map(read)
     .join('\n');
   const css = (home + styles).replaceAll(/\[data-astro-cid-[\w-]+\]/g, '');
-  assert.match(css, /\.intro p a[^{]*\{[^}]*text-decoration:\s*underline/);
+  assert.match(css, /\.contact a[^{]*\{[^}]*text-decoration:\s*underline/);
   assert.match(css, /a\[href\^=["']?mailto[^}]*overflow-wrap:\s*anywhere/);
   assert.doesNotMatch(css, /\bnav\s*\{[^}]*\border:/);
   assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
-  assert.ok(/\.mast\.home\s*\{[^}]*position:\s*relative/.test(css), 'home header is out of flow');
 });
 
-test('the homepage links to its selection and features the first entries from both indexes', () => {
+test('the homepage shows projects with screenshots first, then recent posts', () => {
   const home = read('index.html');
-  assert.ok(extractLinks(home).includes('#projects'));
-  assert.ok(extractIds(home).has('projects'));
+  const entries = (html, section) => [
+    ...new Set(
+      extractLinks(html).filter(
+        (link) => link.startsWith('/' + section + '/') && !link.includes('/tags/'),
+      ),
+    ),
+  ];
   const links = extractLinks(home);
   const post = links.findIndex((href) => href.startsWith('/writing/'));
   const project = links.findIndex((href) => href.startsWith('/projects/'));
-  assert.ok(post >= 0 && post < project, 'recent posts must precede project rows');
-  for (const [section, count] of [
-    ['projects', 3],
-    ['writing', 4],
-  ]) {
-    const entries = (html) => [
-      ...new Set(
-        extractLinks(html).filter(
-          (link) => link.startsWith('/' + section + '/') && !link.includes('/tags/'),
-        ),
-      ),
-    ];
-    const all = entries(read(section + '/index.html'));
-    assert.equal(all.length, published(section));
-    assert.deepEqual(entries(home), all.slice(0, count));
+  assert.ok(project >= 0 && project < post, 'projects must precede recent posts');
+
+  const projects = entries(read('projects/index.html'), 'projects');
+  assert.equal(projects.length, published('projects'));
+  const featured = entries(home, 'projects');
+  assert.ok(featured.length >= 3);
+  assert.deepEqual(featured, projects.slice(0, featured.length));
+
+  const posts = entries(read('writing/index.html'), 'writing');
+  assert.equal(posts.length, published('writing'));
+  assert.deepEqual(entries(home, 'writing'), posts.slice(0, 4));
+});
+
+test('each project screenshot has alt text and belongs to a linked project', () => {
+  for (const file of ['index.html', 'projects/index.html']) {
+    const cards = (read(file).match(/<article\b.*?<\/article>/gs) ?? []).filter((card) =>
+      card.includes('<img'),
+    );
+    assert.ok(cards.length >= 3, file + ' has too few screenshots');
+    for (const card of cards) {
+      assert.match(card, /<img\b[^>]*\balt="[^"]{20,}"/, file);
+      assert.ok(
+        extractLinks(card).some((href) => href.startsWith('/projects/')),
+        file,
+      );
+    }
   }
+});
+
+test('no page has a mascot, scenery or pixel art', () => {
+  for (const file of listHtmlFiles(dist)) {
+    assert.doesNotMatch(read(file), /header-pet|pet\.webp|\/art\/|pixelated/, file);
+  }
+  const shipped = readdirSync(dist, { recursive: true });
+  assert.deepEqual(
+    shipped.filter((name) => /(^|\/)(pet\.webp|art)(\/|$)/.test(name)),
+    [],
+  );
 });
 
 test('writing rows link to the post once and keep tag links separate', () => {
