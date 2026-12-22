@@ -35,18 +35,18 @@ field.
 
 No other registration is necessary. The project shows on `/projects` and gets its own page.
 
-| Field       | Rule                                                                                                                                         |
-| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                             |
-| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                               |
-| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                    |
-| `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows up to four with a screenshot and three without. |
+| Field       | Rule                                                                                                                                                    |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                        |
+| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                          |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                               |
+| `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows up to four with a screenshot, then the next three as text. |
 
 ### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-The home page, `/projects` and the case study show it on a tinted panel. Each capture in the case
-study links to its full-size image. Ocho uses the following fields.
+`/projects` and the case study show it on a tinted panel. The home page does so for the first four
+projects with a `demo`. Each capture in the case study links to its full-size image. Ocho uses the following fields.
 
 ```yaml
 demo:
@@ -68,7 +68,9 @@ demo:
   with the "Next project" links.
 
 The Kynex captures show a sample workout in version 0.5.0 on a Galaxy A14 5G, without the system
-bars. The other original captures are [AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
+bars. The other original captures are
+[MazeLab](https://github.com/daniel-kindl/mazelab/blob/b5f55c9/docs/media/demo.png),
+[AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
 [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
 and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
 

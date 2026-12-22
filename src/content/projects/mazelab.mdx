@@ -1,0 +1,49 @@
+---
+title: 'MazeLab'
+summary: 'A terminal app in Rust that generates mazes and solves them one step at a time, so you can see how DFS, BFS and A* search the same maze.'
+demo:
+  src: '../../assets/projects/mazelab.png'
+  alt: 'Solved 24 by 8 maze in a terminal. A* expanded 122 cells and the previous BFS run expanded 176. Both paths are 89 long.'
+  tint: green
+stack: ['Rust', 'Ratatui', 'clap', 'GitHub Actions']
+links:
+  repository: 'https://github.com/daniel-kindl/mazelab'
+  release: 'https://github.com/daniel-kindl/mazelab/releases/tag/v0.1.0'
+status: 'finished'
+dates:
+  start: 2026-09-12
+  end: 2026-09-13
+weight: 35
+---
+
+## Context
+
+MazeLab builds a maze with Recursive Backtracker or Randomized Prim, then solves it with DFS, BFS or A\*. You can pause it, step through it and change its speed. The previous run stays on screen next to the current one.
+
+## Same path, different work
+
+By default there is exactly one route between any two cells. All three solvers therefore return the same path, and path length says nothing about which one did better.
+
+The number to compare is how many cells each one searched. In the screenshot, BFS expanded 176 cells and A\* expanded 122 to find the same path of 89 cells. To make the paths differ, you can add loops to the maze.
+
+## Animating the algorithm, not a recording
+
+Each algorithm is a struct with a `step` method. The screen reads its frontier, the cells it will visit next, while it is still running.
+
+A Rust iterator would have been less code, but it hides that state from the screen. Replaying a finished run would have worked too, but then a single step would step through a recording.
+
+Generators and solvers have separate traits. A generator gets `&mut Maze` and a solver gets `&Maze`, so the compiler stops a solver from changing the maze that it solves.
+
+## The same seed, the same maze
+
+A seed gives the same maze on Linux, Windows and macOS in the same version of MazeLab. Rust's usual `StdRng` does not promise that: a patch release of the `rand` crate may change its output. MazeLab uses `Pcg64Mcg`, which is documented as portable.
+
+## Trade-offs
+
+Colors come from the terminal theme, so I cannot guarantee their contrast. Each kind of cell has its own glyph as well, and the maze stays readable without color.
+
+Two solvers never run at the same time. Showing one run after the other leaves enough room to compare their numbers.
+
+## Outcome
+
+I released `v0.1.0` on 2026-09-13. CI builds, tests and lints it on Linux, Windows and macOS. MazeLab is finished, and I do not plan more work on it.

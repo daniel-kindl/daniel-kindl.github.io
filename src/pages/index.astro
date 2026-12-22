@@ -13,7 +13,7 @@ const headline = 'I design and build apps and developer tools.';
 const lead = 'Software engineer in Czechia, working in C# and .NET.';
 const projects = await getSortedProjects();
 const pictured = projects.filter(({ data }) => data.demo).slice(0, 4);
-const others = projects.filter(({ data }) => !data.demo).slice(0, 3);
+const others = projects.filter((project) => !pictured.includes(project)).slice(0, 3);
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
 ---
 
@@ -42,7 +42,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
         </Button>
       </header>
       {others.map((project) => (
-        <ProjectCard {project} headingLevel="h3" />
+        <ProjectCard {project} headingLevel="h3" pictured={false} />
       ))}
     </section>
     <section id="writing">

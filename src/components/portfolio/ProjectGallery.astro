@@ -9,9 +9,12 @@ interface Props {
   details?: boolean;
 }
 const { projects, headingLevel, details }: Props = Astro.props;
+// Four cards make two even rows. Three columns would leave one card alone.
+const rest = projects.length - 1;
+const columns = rest === 4 ? 2 : Math.min(Math.max(rest, 1), 3);
 ---
 
-<div class="gallery" style={`--columns: ${String(Math.min(Math.max(projects.length - 1, 1), 3))}`}>
+<div class="gallery" style={`--columns: ${String(columns)}`}>
   {projects.map((project, index) => (
     <ProjectCard {project} {headingLevel} {details} priority={index === 0} />
   ))}
@@ -19,16 +22,15 @@ const { projects, headingLevel, details }: Props = Astro.props;
 
 <style>
   .gallery {
+    --gap: 1.5rem;
+    /* The width of one card when all columns fit, so auto-fit never adds a column.
+       The 1px stops rounding from dropping one. */
+    --share: calc((100% - (var(--columns) - 1) * var(--gap)) / var(--columns) - 1px);
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
-    gap: clamp(2.5rem, 4.5vw, 3.5rem) 1.5rem;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, max(15rem, var(--share))), 1fr));
+    gap: clamp(2.5rem, 4.5vw, 3.5rem) var(--gap);
   }
   .gallery > :global(:first-child) {
     grid-column: 1 / -1;
-  }
-  @media (width >= 56rem) {
-    .gallery {
-      grid-template-columns: repeat(var(--columns), minmax(0, 1fr));
-    }
   }
 </style>
