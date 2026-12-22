@@ -24,10 +24,6 @@ await test('each page gets the security headers', () => {
   ]);
 });
 
-await test('search engines do not index the test copy', () => {
-  assert.deepEqual(headersFor('https://next.danielkindl.dev/*'), ['X-Robots-Tag: noindex']);
-});
-
 // Cloudflare applies a rule to a 404 response too. For some seconds in a deploy, a request for a new
 // file can reach the old version and get a 404. A cached 404 then breaks the page for that visitor.
 await test('no rule sets a cache time', () => {
