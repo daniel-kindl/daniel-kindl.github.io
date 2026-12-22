@@ -1,0 +1,71 @@
+---
+title: 'Kynex'
+summary: 'An offline Android workout logger in C# and Avalonia. Log a set with one tap, record heart rate over Bluetooth and keep your history in a plain SQLite database.'
+demo:
+  src: '../../assets/projects/kynex.png'
+  alt: 'Overhead press with set 1 done, set 2 ready at 45 kg for 8 reps and a rest timer at 1:07.'
+  tint: blue
+  more:
+    - src: '../../assets/projects/kynex-timer.png'
+      alt: 'Plank with a ring that counts down the set. 40 seconds are left.'
+    - src: '../../assets/projects/kynex-summary.png'
+      alt: 'Finished workout with its active time, 3 exercises and the weight and reps of each set.'
+stack: ['C#', '.NET 11', 'Avalonia', 'SQLite', 'Bluetooth LE', 'xUnit']
+links:
+  repository: 'https://github.com/daniel-kindl/kynex'
+  release: 'https://github.com/daniel-kindl/kynex/releases/latest'
+status: 'development'
+dates:
+  start: 2026-12-03
+  end: null
+weight: 90
+---
+
+## Context
+
+Kynex is the workout logger I use myself. Each set starts from the last workout or the routine, so most sets take one tap on **Complete set**. That saves the set and starts the rest timer.
+
+There is no account, server or telemetry. The app goes online only to check GitHub for an update and download it.
+
+## A set is saved when the database says so
+
+Each command is one SQLite transaction with `synchronous = FULL`. Until it commits, the screen says "Saving set 2". The checkmark appears after the commit, never before.
+
+If Android kills the app during a workout, the next launch offers to resume, finish or discard it.
+
+## Timers that work in a pocket
+
+A plank or a rest has to end on time with the screen off. The timers therefore run in an Android foreground service, not in the UI. The service holds a partial wake lock while a timer counts, plays the alerts and saves a timed set when it reaches its target.
+
+The workout notification shows the same countdown and can pause the workout or stop the set. Android draws the countdown, so Kynex does not post an update every second.
+
+## Heart rate without invented data
+
+Kynex reads any sensor that uses the standard Bluetooth heart rate service. Samples go into a log that the database refuses to change. A lost connection is an entry in that log too, so a gap has a reason and is never filled with an estimate.
+
+A missing sensor never stops a workout.
+
+## Taking the data out
+
+**Export database** saves a plain SQLite file. The tables are documented, and the repository has 12 example queries. Tests check each query against a separate calculation. This is the end of the one that finds the heaviest bench press of each day:
+
+```sql
+SELECT day, max(kg) AS max_kg FROM efforts
+WHERE builtin_key = 'bench-press'
+  AND day BETWEEN date(:as_of, '-6 months') AND :as_of
+GROUP BY day ORDER BY day;
+```
+
+## What I removed
+
+The early versions also had progress charts, a weekly schedule, reminders and Health Connect sync. I removed all of them in `v0.2.0`, with their code and permissions. A feature now has to serve logging or the data to stay.
+
+## Trade-offs
+
+Without charts, a question about progress needs SQL. Without cloud sync, a new phone needs a backup file.
+
+My reference phone is a Galaxy A14 5G. With 1,000 workouts on it, opening the history can still take longer than my 150 ms target.
+
+## Outcome
+
+`v0.2.0` came out on 2026-12-18 and `v0.5.0` on 2026-12-20. The signed APK is on GitHub and needs Android 15 or later. The app then updates itself after it checks the file size, digest, version and signing certificate.
