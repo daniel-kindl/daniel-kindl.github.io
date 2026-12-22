@@ -2,8 +2,8 @@
 
 ## Scope
 
-This repository is a static portfolio site. Astro builds it, and GitHub Pages serves it behind
-Cloudflare. It has no backend, no login and no user accounts. The only visitor input is the search
+This repository is a static portfolio site. Astro builds it, and Cloudflare serves
+it. It has no backend, no login and no user accounts. The only visitor input is the search
 box, and the search runs in the browser. The build uses only the files and the dependencies in
 this repository.
 

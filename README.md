@@ -9,7 +9,7 @@ The source of [danielkindl.dev](https://danielkindl.dev), the portfolio site of 
 software engineer. The site shows projects as case studies, engineering posts, an About page and a
 CV.
 
-The site is static. Astro builds it from MDX files, and GitHub Pages serves it behind Cloudflare.
+The site is static. Astro builds it from MDX files, and Cloudflare serves it.
 
 ## Features
 
