@@ -98,8 +98,10 @@ do not delete the route. No other server has the site, so it goes offline.
 ## Security
 
 `CLOUDFLARE_API_TOKEN` is a secret of the GitHub environment `cloudflare`, which only `master` can
-use. The token can change each Worker in the Cloudflare account. It cannot change DNS, domains or
-zone settings. If it leaks, delete the token `GitHub Actions: deploy portfolio` in the Cloudflare
-dashboard, create a new one with the permission `Workers Scripts: Edit` and replace the secret.
+use. The token can read and deploy the Worker `portfolio`. It cannot change another Worker, DNS,
+domains or zone settings, and it cannot create a Worker. If it leaks, delete the token
+`GitHub Actions: deploy portfolio only` in the Cloudflare dashboard, under Manage account > Account
+API tokens. Then create a new one there: scope Specified Workers, Worker `portfolio`, and Editor under
+Individual Workers. Replace the secret with it. The `cf` login cannot create this token.
 
 To report a vulnerability, see [`SECURITY.md`](../SECURITY.md).
