@@ -1,6 +1,6 @@
 ---
 title: 'dkstack'
-summary: 'A set of 18 skills that guide AI coding agents through design, build, review and docs. Install them with one command, update them, or pin a known version.'
+summary: 'A set of 22 skills that guide AI coding agents through design, build, review and docs. Install them with one command, update them, or pin a known version.'
 stack: ['Markdown', 'JavaScript', 'Node.js', 'GitHub Actions']
 links:
   repository: 'https://github.com/daniel-kindl/dkstack'
@@ -20,7 +20,9 @@ It is guidance only. It runs no service and changes nothing in a project by itse
 
 ## From one rule file to installable skills
 
-The first versions were one large set of rules that each project pointed to by URL. That grew to 29 skills by `v1.6.0`. In `v2.0.0` I cut it to ten installable skills and removed 31, because an agent that loads many rules follows each one less well. `v3.0.0` set a catalog of 17 skills, and `v3.2.0` added `dk-deliver` and replaced `dk-plain` with `dk-write`, which makes 18.
+The first versions were one large set of rules that each project pointed to by URL. That grew to 29 skills by `v1.6.0`. In `v2.0.0` I cut it to ten installable skills and removed 31, because an agent that loads many rules follows each one less well. `v3.0.0` set a catalog of 17 skills, and `v3.2.0` added `dk-deliver` and replaced `dk-plain` with `dk-write`.
+
+Three releases on 2026-12-16 and 2026-12-17 then took the catalog to 22. `v3.3.0` added `dk-design` and `dk-critique` for user interfaces. `v3.4.0` added `dk-factory`, which finds out how an agent can run and check a project. `v3.5.0` added `dk-learn`, which makes me reason about real code before it explains anything. Only a person can start that one.
 
 Each project now installs the skills with `npx skills add daniel-kindl/dkstack` and updates them with `npx skills update`. The `dk-init` skill sets up a project and checks the setup.
 
@@ -34,15 +36,15 @@ I want every repository to pick up compatible updates, but a breaking change mus
 | Pin a `vX.Y.Z` tag   | One edit in each consumer  | Each consumer, by itself  | Consumers drift to old versions             |
 | Follow a `v1` branch | Nothing, for MINOR / PATCH | Pin the last good tag     | One more release step and one more ruleset  |
 
-I chose the `v1` branch, with a fixed `vX.Y.Z` tag for each release. A moving `v1` tag was rejected, because moving a tag needs a force-push, and the project never force-pushes. A merge to `main` reaches nobody until a release.
+I chose the `v1` branch, with a fixed `vX.Y.Z` tag for each release. A moving `v1` tag was rejected, because moving a tag needs a force-push, and the project never force-pushes. With that branch, a merge to `main` reached nobody until a release.
 
-The skill-based install changed this. A release is now a version tag that `npx skills` installs and updates, and you can pin one with the tag URL. The `v1` branch is frozen at the last `v1` rules, so projects that still follow it do not break. The first ADR is superseded by a later one. There is no `v2` branch.
+The skill-based install changed this. `npx skills` installs from `main`, which can be ahead of the last release. To stay on a release, you install from its tag URL. Installed skills change only when you run the update. A plain update covers only the skills that you have: `--discover` adds new ones, and `--prune` removes deleted ones from a project. The `v1` branch is frozen at the last `v1` rules, so projects that still follow it do not break. The first ADR is superseded by a later one. There is no `v2` branch.
 
 ## Breaking changes for documents
 
 SemVer for a set of documents needs its own definitions. In dkstack, MAJOR means a removed or renamed skill, page, or linked anchor, or a new hard limit. MINOR means a new skill, page, or duty. PATCH means a wording change only. A release that needs a consumer to act has a "Consumer action:" line in the changelog.
 
-I use MAJOR often because of these rules. `v2.0.0` removed 31 skills. `v3.0.0` replaced `dk-setup` with `dk-init` and changed the review outcome to APPROVE or REQUEST CHANGES, with the status INCOMPLETE. `v3.2.0` removed `dk-plain`.
+I use MAJOR often because of these rules. `v2.0.0` removed 31 skills. `v3.0.0` replaced `dk-setup` with `dk-init` and changed the review outcome to APPROVE or REQUEST CHANGES, with the status INCOMPLETE. `v3.2.0` broke the rule: it removed `dk-plain` in a MINOR release, with a consumer action in the changelog.
 
 ## Checks
 
@@ -59,10 +61,10 @@ The unit tests for the check scripts must cover at least 95% of the lines and 90
 
 ## Trade-offs
 
-Semantic versions for documents depend on honest labels. A breaking change released as MINOR reaches every follower at once. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal is a MAJOR release with a consumer action.
+Semantic versions for documents depend on honest labels. A breaking change to a skill, released as MINOR, reaches projects that installed that skill from `main` at their next update. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal needs a consumer action.
 
 A release is one workflow run, and no agent can start it, tag a version, or publish it. Only I start the run, and its write job waits for my approval in a protected environment.
 
 ## Outcome
 
-Eleven GitHub releases from `v1.3.1` on 2026-11-11 to `v3.2.0` on 2026-12-11, and tags back to `v1.0.0`. The catalog has 18 skills, from `dk-grill` and `dk-build` to `dk-review` and `dk-deliver`. dkstack is MIT-licensed.
+Fifteen GitHub releases from `v1.3.1` on 2026-11-11 to `v3.5.1` on 2026-12-18, and tags back to `v1.0.0`. The catalog has 22 skills. dkstack is MIT-licensed.
