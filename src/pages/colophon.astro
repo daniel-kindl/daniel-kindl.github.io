@@ -4,7 +4,7 @@ import Container from '@components/ui/Container.astro';
 import Tag from '@components/ui/Tag.astro';
 import { pageTitle } from '@lib/siteConfig';
 
-const stack = ['Astro 7', 'TypeScript (strict)', 'Tailwind CSS 4', 'Pagefind'];
+const stack = ['Astro 7', 'TypeScript (strict)', 'Pagefind'];
 const fonts = ['Onest', 'JetBrains Mono'];
 ---
 
@@ -18,7 +18,7 @@ const fonts = ['Onest', 'JetBrains Mono'];
     </header>
     <div class="prose">
       <h2>Tools</h2>
-      <div class="flex flex-wrap gap-2">
+      <div class="chips">
         {stack.map((item) => (
           <Tag label={item} />
         ))}
@@ -60,7 +60,7 @@ const fonts = ['Onest', 'JetBrains Mono'];
       </p>
       <p>All rights reserved for the CV, bio, personal images and logo.</p>
       <h2>Typefaces</h2>
-      <div class="mb-5 flex flex-wrap gap-2">
+      <div class="chips">
         {fonts.map((item) => (
           <Tag label={item} />
         ))}
@@ -72,3 +72,12 @@ const fonts = ['Onest', 'JetBrains Mono'];
     </div>
   </Container>
 </Layout>
+
+<style>
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-bottom: 1.25rem;
+  }
+</style>

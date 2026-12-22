@@ -48,7 +48,7 @@ const relatedPosts = await getRelatedPosts(project.id);
       <div>
         <div class="entry-meta" data-pagefind-ignore>
           <Button href="/projects" variant="link">
-            <Icon name="arrow" class="rotate-180" size={18} /> Projects
+            <Icon name="arrow" point="left" size={18} /> Projects
           </Button>
           <span>Case study · {getReadingTime(project.body ?? '')} min read</span>
         </div>
@@ -69,7 +69,7 @@ const relatedPosts = await getRelatedPosts(project.id);
           </div>
         </dl>
         {actions.length > 0 && (
-          <div class="mt-7 flex flex-wrap items-center gap-x-6 gap-y-3" data-pagefind-ignore>
+          <div class="actions" data-pagefind-ignore>
             {actions.map((action, index) => (
               <ExternalLink href={action.href} variant={index === 0 ? 'primary' : 'link'}>
                 {action.label}
@@ -88,13 +88,13 @@ const relatedPosts = await getRelatedPosts(project.id);
       <Content />
       <Fragment slot="continue">
         {relatedPosts.length > 0 && (
-          <div class="mb-4">
+          <div class="related">
             <h2 class="label">Related writing</h2>
             <ul>
               {relatedPosts.map((post) => (
                 <li>
                   <Button href={`/writing/${post.id}`} variant="link">
-                    {post.data.title} <Icon name="arrow" class="shrink-0" />
+                    {post.data.title} <Icon name="arrow" />
                   </Button>
                 </li>
               ))}
@@ -103,7 +103,7 @@ const relatedPosts = await getRelatedPosts(project.id);
         )}
         {next ? (
           <Button href={`/projects/${next.id}`} variant="link">
-            Next project · {next.title} <Icon name="arrow" class="shrink-0" />
+            Next project · {next.title} <Icon name="arrow" />
           </Button>
         ) : (
           <Button href="/projects" variant="link">
@@ -120,6 +120,12 @@ const relatedPosts = await getRelatedPosts(project.id);
     grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
     align-items: start;
     gap: 2.5rem clamp(2rem, 5vw, 5rem);
+  }
+  .actions {
+    margin-top: 1.75rem;
+  }
+  .related {
+    margin-bottom: 1rem;
   }
   dl {
     display: grid;

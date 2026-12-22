@@ -2,7 +2,6 @@ import { defineConfig } from 'astro/config';
 import { satteri } from '@astrojs/markdown-satteri';
 import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
-import tailwindcss from '@tailwindcss/vite';
 
 const hastScrollableTables = {
   name: 'scrollable-tables',
@@ -26,8 +25,5 @@ export default defineConfig({
   markdown: {
     shikiConfig: { theme: 'css-variables' },
     processor: satteri({ hastPlugins: [hastScrollableTables] }),
-  },
-  vite: {
-    plugins: [tailwindcss()],
   },
 });

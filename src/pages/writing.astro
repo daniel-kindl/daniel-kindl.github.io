@@ -16,7 +16,7 @@ const sortedPosts = await getPublishedPosts();
 >
   <Container>
     <header class="page-head">
-      <div class="flex flex-wrap items-baseline justify-between gap-4">
+      <div class="heading">
         <h1 class="title">Writing</h1>
         <Button href="/rss.xml" variant="link">
           <Icon name="rss" size={18} />
@@ -30,3 +30,13 @@ const sortedPosts = await getPublishedPosts();
     {sortedPosts.length === 0 && <p>No posts published yet.</p>}
   </Container>
 </Layout>
+
+<style>
+  .heading {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+</style>

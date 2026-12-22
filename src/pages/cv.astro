@@ -22,9 +22,9 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
   description={`CV of ${name}. C# and .NET engineer in Czechia, ${technicalProfile.experienceYears} years of experience. I build browser UIs for industrial test systems with Avalonia UI and WebAssembly.`}
 >
   <Container as="div" class="cv">
-    <div class="mb-9 flex flex-wrap items-center justify-between gap-3 print:hidden">
+    <div class="toolbar">
       <Button href="/about" variant="link">
-        <Icon name="arrow" class="rotate-180" size={18} />
+        <Icon name="arrow" point="left" size={18} />
         About
       </Button>
       <Button type="button" data-print>
@@ -55,7 +55,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
     <div>
       <section aria-labelledby="cv-profile">
         <h2 id="cv-profile">Profile</h2>
-        <div class="space-y-2 leading-relaxed">
+        <div class="profile">
           {intro.map((paragraph) => (
             <p>{paragraph}</p>
           ))}
@@ -64,18 +64,18 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
 
       <section aria-labelledby="cv-experience">
         <h2 id="cv-experience">Experience</h2>
-        <p class="font-bold">
+        <p class="employer">
           {employer.name}, {employer.location}
         </p>
-        <p class="mt-1 mb-6 max-w-[54ch]">{employer.context}</p>
-        <div class="space-y-5">
+        <p class="context">{employer.context}</p>
+        <div class="roles">
           {experience.map((item) => (
-            <article class="break-inside-avoid">
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 class="font-bold">{item.role}</h3>
+            <article>
+              <div class="entry">
+                <h3>{item.role}</h3>
                 <span class="period">{item.period}</span>
               </div>
-              <ul class="mt-1 list-disc space-y-0.5 pl-5 leading-relaxed">
+              <ul class="achievements">
                 {item.achievements.map((achievement) => (
                   <li>{achievement}</li>
                 ))}
@@ -89,9 +89,9 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
         <h2 id="cv-projects">Projects</h2>
         <div class="projects">
           {projects.map((project) => (
-            <article class="break-inside-avoid">
-              <div class="flex flex-wrap items-baseline justify-between gap-x-4">
-                <h3 class="font-bold">
+            <article>
+              <div class="entry">
+                <h3>
                   <a href={`/projects/${project.id}`}>{project.data.title}</a>
                 </h3>
                 <span class="period">
@@ -99,7 +99,7 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
                   {getProjectTimelineLabel(project.data.dates)}
                 </span>
               </div>
-              <p class="leading-relaxed">{project.data.summary}</p>
+              <p class="summary">{project.data.summary}</p>
               <p class="stack">
                 {project.data.stack.join(' · ')}
                 {project.data.links?.repository && (
@@ -116,17 +116,17 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
         </div>
       </section>
 
-      <section class="break-inside-avoid" aria-labelledby="cv-skills">
+      <section aria-labelledby="cv-skills">
         <h2 id="cv-skills">Skills</h2>
         <dl class="skills">
           {skills.map((group) => (
-            <div class="flex flex-wrap gap-x-2">
-              <dt class="font-bold">{group.label}</dt>
+            <div>
+              <dt>{group.label}</dt>
               <dd>{group.items.join(', ')}</dd>
             </div>
           ))}
         </dl>
-        <p class="mt-3 text-(--text-muted)">
+        <p class="agent-built">
           AI agents wrote the following under my direction, outside my core stack.{' '}
           {agentBuilt.map((entry) => `${entry.stack} (${entry.where})`).join(' and ')}.
         </p>
@@ -203,10 +203,66 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
   .projects article + article {
     margin-top: 1.6rem;
   }
+  .toolbar,
+  .entry {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .toolbar {
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 2.25rem;
+  }
+  .entry {
+    align-items: baseline;
+    column-gap: 1rem;
+  }
+  .profile,
+  .achievements,
+  .summary {
+    line-height: 1.625;
+  }
+  .profile p + p {
+    margin-top: 0.5rem;
+  }
+  .employer,
+  dt {
+    font-weight: 700;
+  }
+  .context {
+    max-width: 54ch;
+    margin-block: 0.25rem 1.5rem;
+  }
+  .roles article + article {
+    margin-top: 1.25rem;
+  }
+  .achievements {
+    margin-top: 0.25rem;
+    padding-left: 1.25rem;
+    list-style-type: disc;
+  }
+  .achievements li + li {
+    margin-top: 0.125rem;
+  }
+  article,
+  section[aria-labelledby='cv-skills'] {
+    break-inside: avoid;
+  }
   .skills > div {
+    display: flex;
+    flex-wrap: wrap;
+    column-gap: 0.5rem;
     margin-bottom: 0.82rem;
   }
+  .agent-built {
+    margin-top: 0.75rem;
+    color: var(--text-muted);
+  }
   @media print {
+    .toolbar {
+      display: none;
+    }
     .cv {
       font-size: 11pt;
       line-height: 1.4;

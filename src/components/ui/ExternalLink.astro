@@ -1,32 +1,32 @@
 ---
 import Icon from './Icon.astro';
 import type { HTMLAttributes } from 'astro/types';
-import { buttonBaseStyles, buttonVariants, type ButtonVariant } from '@lib/buttonStyles';
 
 interface Props extends Omit<HTMLAttributes<'a'>, 'target' | 'rel' | 'href'> {
   href: string;
-  variant?: ButtonVariant;
+  /** Look like a button. The default is a plain link. */
+  variant?: 'primary' | 'link';
   class?: string;
   showIcon?: boolean;
 }
 
-const {
-  href,
-  variant = 'plain',
-  class: className = '',
-  showIcon = true,
-  ...rest
-}: Props = Astro.props;
-
-const variantClass =
-  variant === 'plain' ? buttonVariants.plain : `${buttonBaseStyles} ${buttonVariants[variant]}`;
-const combinedClass = ['inline-flex items-center gap-1', variantClass, className]
-  .filter(Boolean)
-  .join(' ');
+const { href, variant, class: className, showIcon = true, ...rest }: Props = Astro.props;
+const classes = [variant ? `button button-${variant}` : 'plain', className];
 ---
 
-<a href={href} target="_blank" rel="noopener noreferrer" class={combinedClass} {...rest}>
+<a href={href} target="_blank" rel="noopener noreferrer" class:list={classes} {...rest}>
   <slot />
-  {showIcon && <Icon name="external" size={14} class="shrink-0" />}
+  {showIcon && <Icon name="external" size={14} />}
   <span class="sr-only">(opens in new tab)</span>
 </a>
+
+<style>
+  /* A parent can restyle a plain link, so keep the specificity low. */
+  :where(.plain) {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    font-weight: 500;
+  }
+</style>

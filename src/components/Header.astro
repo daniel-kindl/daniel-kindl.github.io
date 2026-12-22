@@ -14,7 +14,7 @@ const path = Astro.url.pathname;
 const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
 ---
 
-<header class="print:hidden">
+<header>
   <Container as="div" class="bar">
     <a
       href="/"
@@ -111,6 +111,11 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       justify-content: space-between;
       margin-inline: calc(-1 * var(--pad)) 0.5rem;
       font-size: 0.95rem;
+    }
+  }
+  @media print {
+    header {
+      display: none;
     }
   }
 </style>

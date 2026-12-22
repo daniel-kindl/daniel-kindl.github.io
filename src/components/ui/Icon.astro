@@ -13,14 +13,16 @@ interface Props {
   name: keyof typeof shapes;
   class?: string;
   size?: number;
+  /** Turn the arrow, which points right. */
+  point?: 'left' | 'up' | 'down';
 }
-const { name: iconName, class: className, size = 20 } = Astro.props;
+const { name: iconName, class: className, size = 20, point }: Props = Astro.props;
 ---
 
 <svg
   aria-hidden="true"
   focusable="false"
-  class={className}
+  class:list={[point, className]}
   width={size}
   height={size}
   style={`width: ${String(size / 16)}rem; height: ${String(size / 16)}rem`}
@@ -33,3 +35,18 @@ const { name: iconName, class: className, size = 20 } = Astro.props;
 >
   <path d={shapes[iconName]} />
 </svg>
+
+<style>
+  svg {
+    flex-shrink: 0;
+  }
+  .left {
+    rotate: 180deg;
+  }
+  .up {
+    rotate: -90deg;
+  }
+  .down {
+    rotate: 90deg;
+  }
+</style>

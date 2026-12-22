@@ -10,11 +10,30 @@ interface Props {
 const { color, label }: Props = Astro.props;
 ---
 
-<span class="inline-flex items-center gap-2 align-middle whitespace-nowrap">
-  <span
-    class="inline-block h-4 w-4 shrink-0 border border-(--border-color)"
-    style={`background-color: ${color}`}
-    aria-hidden="true"
-  ></span>
-  <span class="text-sm font-medium uppercase tabular-nums">{label ?? color}</span>
+<span class="swatch">
+  <span class="chip" style={`background-color: ${color}`} aria-hidden="true"></span>
+  <span class="value">{label ?? color}</span>
 </span>
+
+<style>
+  .swatch {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .chip {
+    flex-shrink: 0;
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid var(--border-color);
+  }
+  .value {
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.25rem;
+    font-variant-numeric: tabular-nums;
+    text-transform: uppercase;
+  }
+</style>
