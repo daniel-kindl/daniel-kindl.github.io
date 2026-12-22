@@ -1,7 +1,7 @@
 @import 'tailwindcss';
 
 @theme {
-  --font-sans: 'Finlandica', 'Finlandica Fallback', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Onest', 'Onest Fallback', ui-sans-serif, system-ui, sans-serif;
   --font-mono:
     'JetBrains Mono', 'JetBrains Mono Fallback', ui-monospace, SFMono-Regular, Menlo, Monaco,
     Consolas, monospace;
@@ -10,17 +10,19 @@
 @layer base {
   :root {
     color-scheme: light;
-    --metadata: 400 0.8rem/1.5 var(--font-mono);
-    --bg-primary: #fcfcfb;
-    --surface: #ffffff;
-    --surface-strong: #eff1f5;
-    --text-primary: #191c24;
-    --text-muted: #575f6d;
-    --border-color: #dddfe4;
-    --border-interactive: #787f89;
-    --accent: #087343;
-    --accent-focus: #087343;
-    --selection: #c6f1d9;
+    --metadata: 400 0.95rem/1.5 var(--font-sans);
+    --bg-primary: #eceef0;
+    --surface: #f7f8f9;
+    --surface-strong: #dee2e6;
+    --text-primary: #14171a;
+    --text-muted: #525960;
+    --border-color: #cdd1d5;
+    --border-interactive: #747b82;
+    --selection: #b9d4f1;
+    --tint-blue: #a9c8ea;
+    --tint-slate: #c3cbd8;
+    --tint-green: #b9d6bd;
+    --tint-red: #e9b4ae;
     --astro-code-background: var(--surface);
     --astro-code-foreground: var(--text-primary);
     --astro-code-token-comment: var(--text-muted);
@@ -31,21 +33,23 @@
     --astro-code-token-function: #1f47b2;
     --astro-code-token-constant: #953719;
     --astro-code-token-parameter: var(--text-primary);
-    --astro-code-token-link: var(--accent);
+    --astro-code-token-link: var(--text-primary);
   }
 
   :root[data-theme='dark'] {
     color-scheme: dark;
-    --bg-primary: #131518;
-    --surface: #191c20;
-    --surface-strong: #22262d;
-    --text-primary: #f1f3f6;
-    --text-muted: #b1b8c5;
-    --border-color: #343942;
-    --border-interactive: #848c98;
-    --accent: #69dfa1;
-    --accent-focus: #92edbb;
-    --selection: #205039;
+    --bg-primary: #17191b;
+    --surface: #202326;
+    --surface-strong: #2c3034;
+    --text-primary: #eef0f1;
+    --text-muted: #a9b0b6;
+    --border-color: #363b3f;
+    --border-interactive: #7f878e;
+    --selection: #2f5273;
+    --tint-blue: #294968;
+    --tint-slate: #2d3950;
+    --tint-green: #29452f;
+    --tint-red: #5c2522;
     --astro-code-token-keyword: #dbafff;
     --astro-code-token-string: #8be6c1;
     --astro-code-token-function: #98caff;
@@ -65,7 +69,7 @@
     color: var(--text-primary);
   }
   :focus-visible {
-    outline: 2px solid var(--accent-focus);
+    outline: 2px solid var(--text-primary);
     outline-offset: 4px;
   }
   :target {
@@ -95,33 +99,33 @@
   }
 
   @font-face {
-    font-family: 'Finlandica';
-    src: url('/fonts/Finlandica-VariableFont_wght.woff2') format('woff2');
+    font-family: 'Onest';
+    src: url('/fonts/Onest-VariableFont_wght.woff2') format('woff2');
     font-weight: 400 700;
     font-display: swap;
   }
 
-  /* Width ratios against Arial for the logging article (400) and home name (700).
-     Scale Finlandica's 950/250 metrics by the inverse of each size adjustment. */
+  /* Width ratios against Arial for the logging article (400) and home statement (600).
+     Scale Onest's 970/305 metrics by the inverse of each size adjustment. */
   @font-face {
-    font-family: 'Finlandica Fallback';
+    font-family: 'Onest Fallback';
     src: local('Arial'), local('ArialMT'), local('Liberation Sans'), local('Roboto');
     font-weight: 400 500;
-    size-adjust: 94.7%;
-    ascent-override: 100.32%;
-    descent-override: 26.4%;
+    size-adjust: 105.5%;
+    ascent-override: 91.92%;
+    descent-override: 28.9%;
     line-gap-override: 0%;
   }
 
   @font-face {
-    font-family: 'Finlandica Fallback';
+    font-family: 'Onest Fallback';
     src:
       local('Arial Bold'), local('Arial-BoldMT'), local('Liberation Sans Bold'),
       local('Roboto Bold');
     font-weight: 600 700;
-    size-adjust: 94.5%;
-    ascent-override: 100.53%;
-    descent-override: 26.46%;
+    size-adjust: 99.4%;
+    ascent-override: 97.56%;
+    descent-override: 30.68%;
     line-gap-override: 0%;
   }
 
@@ -169,7 +173,6 @@
       --text-primary: #1a1a1a;
       --text-muted: #555555;
       --border-color: #d4d4d4;
-      --accent: #222;
     }
 
     @page {
@@ -194,11 +197,11 @@
   }
 
   .prose {
-    font-size: clamp(1.05rem, 1rem + 0.2vw, 1.18rem);
-    line-height: 1.7;
+    font-size: clamp(1.05rem, 1rem + 0.2vw, 1.125rem);
+    line-height: 1.65;
   }
   .prose :where(p, li, blockquote, figcaption) {
-    max-width: 54ch;
+    max-width: 34em;
     text-wrap: pretty;
   }
   .prose :is(h2, h3, h4, h5, h6) {
@@ -220,7 +223,7 @@
     margin-bottom: 1.22em;
   }
   .prose ul {
-    list-style-type: square;
+    list-style-type: disc;
   }
   .prose ol {
     list-style-type: decimal;
@@ -233,21 +236,20 @@
     padding-left: 0.2em;
   }
   .prose li::marker {
-    color: var(--accent);
+    color: var(--text-muted);
   }
   .prose strong {
     font-weight: 650;
   }
   .prose a {
-    color: var(--accent);
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
   .prose a:hover {
-    color: var(--text-primary);
+    text-decoration-thickness: 2px;
   }
   .prose blockquote {
-    border-left: 3px solid var(--accent);
+    border-left: 2px solid var(--text-primary);
     padding-left: 1.2em;
     margin: 1.6em 0;
     color: var(--text-muted);
@@ -292,10 +294,8 @@
     position: absolute;
     left: 1.1rem;
     top: 0.85rem;
-    text-transform: uppercase;
     color: var(--text-muted);
-    font: 600 0.8rem/1.5 var(--font-sans);
-    letter-spacing: 0.08em;
+    font: var(--metadata);
   }
   .copy-code-button {
     position: absolute;
@@ -303,7 +303,6 @@
     right: 0.4rem;
     min-height: 2.75rem;
     padding-inline: 0.75rem;
-    color: var(--accent);
     font: var(--metadata);
   }
   .copy-code-button:hover {
@@ -331,7 +330,7 @@
   }
 
   .prose .table-scroll:focus-visible {
-    outline: 2px solid var(--accent-focus);
+    outline: 2px solid var(--text-primary);
     outline-offset: 2px;
   }
 
@@ -425,59 +424,51 @@
 }
 
 @layer components {
+  /* Every page shares one left edge. A page sets --measure to limit its own content. */
   .wrap {
-    width: 89%;
-    max-width: 51rem;
-    margin-inline: auto;
+    padding-inline: max(clamp(1.25rem, 3vw, 2.5rem), (100% - 77rem) / 2);
+  }
+  .wrap > * {
+    max-width: var(--measure, none);
   }
   .title,
   .section-title,
   .item-title {
-    line-height: 1.14;
-    font-weight: 680;
-    letter-spacing: -0.02em;
+    font-weight: 600;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
   }
   .title {
-    font-size: clamp(2rem, 4.2vw, 3rem);
+    font-size: clamp(2.1rem, 4.4vw, 3.35rem);
   }
   .section-title {
-    font-size: 1.5rem;
+    font-size: clamp(1.55rem, 2.4vw, 1.9rem);
   }
   .item-title {
-    font-size: 1.14rem;
-    font-weight: 550;
-    letter-spacing: 0;
-    line-height: 1.4;
+    font-size: 1.3rem;
+    letter-spacing: -0.02em;
+    line-height: 1.35;
   }
-  .eyebrow {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 0.5rem;
-    color: var(--accent);
-    font: 600 0.8rem/1.5 var(--font-sans);
-    text-transform: uppercase;
-    letter-spacing: 0.08em;
-    margin-bottom: 1rem;
+  .label {
+    font-weight: 600;
+    margin-bottom: 0.75rem;
   }
   .action {
-    border: 1px solid transparent;
-    font: 650 1rem/1.4 var(--font-sans);
-    border-radius: 0.42rem;
-    padding: 0.77rem 1.15rem;
+    border-radius: 0.5rem;
+    padding: 0.7rem 1.15rem;
     color: var(--bg-primary);
-    background: var(--accent);
+    background: var(--text-primary);
+    font: 600 1rem/1.4 var(--font-sans);
   }
   .action:hover {
-    background: var(--text-primary);
+    background: var(--text-muted);
   }
   .text-link {
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
-    gap: 0.48rem;
-    color: var(--accent);
-    font: 600 1rem/1.4 var(--font-sans);
+    gap: 0.45rem;
+    font: 500 1rem/1.4 var(--font-sans);
   }
   .text-link:is(:hover, :active) {
     text-decoration: underline;
@@ -485,75 +476,43 @@
   }
   .section-head {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
     flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    column-gap: 1rem;
     margin-bottom: 0.5rem;
   }
-  .section-space {
-    margin-top: clamp(2rem, 5vw, 3.5rem);
+  .page-head {
+    padding-block: clamp(2.25rem, 5vw, 4.5rem) clamp(2rem, 4vw, 3rem);
   }
-  @media (max-width: 42rem) {
-    .wrap {
-      width: calc(100% - min(2.5rem, 10vw));
-    }
-    .section-head {
-      gap: 0.4rem;
-    }
-    .section-title {
-      font-size: 1.3rem;
-    }
-    .section-head .text-link {
-      font-size: 0.92rem;
-    }
-  }
-  @media print {
-    .wrap {
-      width: 100%;
-    }
-  }
-}
-
-@layer components {
-  .entry {
-    max-width: 66rem;
+  .lead {
+    max-width: 38rem;
+    margin-top: 1rem;
+    font-size: 1.15rem;
+    line-height: 1.5;
+    color: var(--text-muted);
+    text-wrap: pretty;
   }
   .entry-head {
-    padding-block: clamp(1.7rem, 3.8vw, 3.6rem) clamp(2.2rem, 4.6vw, 4rem);
-    border-bottom: 1px solid var(--border-color);
-    margin-bottom: clamp(1.8rem, 4.6vw, 4rem);
+    padding-block: clamp(1.5rem, 3.5vw, 3rem) clamp(2rem, 4vw, 3.5rem);
   }
   .entry-meta {
     display: flex;
     align-items: center;
-    gap: 0.45rem 1.5rem;
+    gap: 0.25rem 1.5rem;
     flex-wrap: wrap;
+    margin-bottom: 1.25rem;
     color: var(--text-muted);
     font: var(--metadata);
-    font-variant-numeric: tabular-nums;
-    margin-bottom: 1.4rem;
   }
   @media (width < 56rem) {
-    .entry {
-      max-width: 43rem;
-    }
     .entry-head {
-      margin-bottom: 0;
-    }
-    .entry-meta {
-      column-gap: 1rem;
+      padding-bottom: 1.5rem;
     }
   }
-  .page-head {
-    padding-block: clamp(2rem, 5vw, 4rem) 2rem;
-  }
-  .lead {
-    max-width: 37rem;
-    margin-top: 1.35rem;
-    font-size: 1.13rem;
-    line-height: 1.55;
-    color: var(--text-muted);
-    text-wrap: pretty;
+  @media print {
+    .wrap {
+      padding-inline: 0;
+    }
   }
 }

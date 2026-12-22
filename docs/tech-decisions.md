@@ -835,3 +835,27 @@ Keep Finlandica for prose and headings. Only Finlandica gets a preload.
 
 **Consequences:** Pages with dates or tags load the mono font even when they have no code.
 The two font files together remain under the 96 KB budget.
+
+---
+
+## 32. Onest for text, a neutral palette and no artwork, superseding ADR #29 and ADR #31
+
+**Status:** Accepted, 2026-12-22 (supersedes the text font in #29 and all of #31)
+
+**Context:** The Signal Hill landscape, the pixel icons and the mascot gave the site its identity,
+and the font was chosen to fit them. Daniel removed all artwork from the design and chose a layout
+that leads with project screenshots.
+
+**Decision:** Use [Onest](https://github.com/google/fonts/tree/main/ofl/onest) at weights 400
+through 700 for all text, metadata included. Keep JetBrains Mono at 400 for code only. Use neutral
+colors for the pages, with no accent color. Each project selects one of four tints for the panel
+behind its screenshot.
+
+**Rejected options:** A type-only index of project names. It does not show the interfaces that
+Daniel builds. A writing-first page with a fixed sidebar, for the same reason. Finlandica without
+the artwork. Its angular shapes came from the pixel art.
+
+**Consequences:** The Onest file is a Latin subset with Czech diacritics and has 26,440 bytes. Both
+font files stay under the 96 KB budget, and pages without code load one. The font names
+an older repository in its copyright record than in its license file, so the font test pins both. A
+new project needs a good, current screenshot to appear at the top of the home page.

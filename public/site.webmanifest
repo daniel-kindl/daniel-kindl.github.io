@@ -3,8 +3,8 @@
   "short_name": "Daniel Kindl",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#fcfcfb",
-  "theme_color": "#fcfcfb",
+  "background_color": "#eceef0",
+  "theme_color": "#eceef0",
   "icons": [
     {
       "src": "/assets/meta/icon-192.png",

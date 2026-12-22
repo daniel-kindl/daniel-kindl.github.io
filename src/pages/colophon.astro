@@ -5,14 +5,14 @@ import Tag from '@components/ui/Tag.astro';
 import { pageTitle } from '@lib/siteConfig';
 
 const stack = ['Astro 7', 'TypeScript (strict)', 'Tailwind CSS 4', 'Pagefind'];
-const fonts = ['Finlandica', 'JetBrains Mono'];
+const fonts = ['Onest', 'JetBrains Mono'];
 ---
 
 <Layout
   title={pageTitle('Colophon')}
   description="How Astro, Pagefind and GitHub Pages serve this portfolio, what Cloudflare collects and which licenses apply."
 >
-  <Container class="max-w-3xl">
+  <Container>
     <header class="page-head">
       <h1 class="title">Colophon</h1>
       <p class="lead">
@@ -49,9 +49,6 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
           The theme follows your system setting until you change it. Your browser keeps that choice
           in <code>localStorage</code>.
         </li>
-        <li>
-          Pausing the puppy saves your choice in <code>sessionStorage</code> for this tab.
-        </li>
         <li>Cloudflare handles each request to this site.</li>
         <li>
           Cloudflare Web Analytics loads a script from <code>static.cloudflareinsights.com</code>{' '}
@@ -74,8 +71,8 @@ const fonts = ['Finlandica', 'JetBrains Mono'];
         ))}
       </div>
       <p>
-        I use Finlandica for text and JetBrains Mono for dates and code. This site serves both fonts
-        under the SIL Open Font License 1.1.
+        I use Onest for text and JetBrains Mono for code. This site serves both fonts under the SIL
+        Open Font License 1.1.
       </p>
     </div>
   </Container>

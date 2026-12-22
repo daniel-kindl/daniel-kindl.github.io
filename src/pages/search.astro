@@ -66,8 +66,8 @@ const directory = [
 
 <style>
   .search {
-    max-width: 52rem;
-    padding-top: clamp(2.6rem, 5vw, 5rem);
+    --measure: 52rem;
+    padding-top: clamp(2.25rem, 5vw, 4.5rem);
   }
   .field {
     position: relative;
@@ -85,7 +85,6 @@ const directory = [
     width: 100%;
     padding: 1rem 1rem 1rem 3.4rem;
     color: var(--text-primary);
-    caret-color: var(--accent);
     font-size: clamp(1.12rem, 1.55vw, 1.35rem);
     border: 1px solid var(--border-interactive);
     background: var(--surface);
@@ -115,21 +114,21 @@ const directory = [
     font: var(--metadata);
   }
   li :global(svg) {
-    color: var(--accent);
     align-self: center;
   }
   strong {
     font: 600 1.1rem/1.4 var(--font-sans);
     letter-spacing: -0.02em;
   }
-  .search :global(a:is(:hover, :active)) {
-    color: var(--accent);
+  .search :global(a:is(:hover, :active) strong) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
   #search-results :global(a) {
     display: block;
   }
   #search-results :global(strong) {
-    font: 700 1.34rem/1.3 var(--font-sans);
+    font: 600 1.3rem/1.3 var(--font-sans);
     letter-spacing: -0.02em;
   }
   #search-results :global(p) {

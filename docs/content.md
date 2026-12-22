@@ -36,27 +36,37 @@ field.
 
 No other registration is necessary. The project shows on `/projects` and gets its own page.
 
-| Field       | Rule                                                                                                                                                        |
-| :---------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                            |
-| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                              |
-| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                   |
-| `weight`    | An integer. A higher weight comes first. The home page shows the three projects with the highest weights. `/projects` shows all projects in the same order. |
+| Field       | Rule                                                                                                                                         |
+| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------- |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                             |
+| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                               |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                    |
+| `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows up to four with a screenshot and three without. |
 
 ### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-The case study shows it beside or below the introduction and links to the full-size image.
-Ocho uses the following fields.
+The home page, `/projects` and the case study show it on a tinted panel. The case study links to
+the full-size image. Ocho uses the following fields.
 
 ```yaml
 demo:
   src: '../../assets/projects/ocho.png'
   alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
   caption: 'The background changes with the phase so you can check it at a glance.'
+  tint: red
 ```
 
-The original captures are [Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
+- `tint` is `blue`, `slate`, `green` or `red`. Select the one nearest to the main color of the
+  app. The default is `slate`.
+- A capture that is wider than it is tall fills the width of its panel. A phone capture sits in a
+  narrow panel, and a card crops its lower part.
+- Give each project with a `demo` a higher `weight` than each project without one. The first
+  project takes the full width, so use a wide capture there. A built-site check compares the order
+  with the "Next project" links.
+
+The original captures are [AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
+[Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
 and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
 
 ### Write a case study

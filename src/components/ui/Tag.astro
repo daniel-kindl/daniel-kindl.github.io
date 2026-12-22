@@ -33,12 +33,8 @@ const { label, href }: Props = Astro.props;
   .chip {
     align-self: center;
   }
-  .tag span {
-    text-decoration: underline;
-    text-underline-offset: 0.18rem;
-  }
   .tag:is(:hover, :active, :focus-visible) span {
-    color: var(--accent);
-    background: var(--surface);
+    color: var(--text-primary);
+    background: var(--selection);
   }
 </style>

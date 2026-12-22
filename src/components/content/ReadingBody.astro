@@ -26,7 +26,6 @@ const showContents = hasToc(headings);
 <style>
   .reading {
     max-width: 43rem;
-    margin-inline: auto;
   }
   .column {
     min-width: 0;
@@ -48,8 +47,9 @@ const showContents = hasToc(headings);
     .reading.columns {
       display: grid;
       align-items: start;
-      grid-template-columns: minmax(0, 43rem) minmax(13rem, 1fr);
-      gap: clamp(2.5rem, 6.6vw, 6rem);
+      grid-template-columns: minmax(0, 43rem) minmax(13rem, 18rem);
+      justify-content: space-between;
+      gap: clamp(2.5rem, 6vw, 6rem);
       max-width: 100%;
     }
   }

@@ -1,0 +1,63 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  demo: NonNullable<CollectionEntry<'projects'>['data']['demo']>;
+  /** Show the whole capture. A card crops a tall one to keep the row even. */
+  whole?: boolean;
+  /** Load at once, for the first image of a page. */
+  priority?: boolean;
+}
+const { demo, whole = false, priority = false }: Props = Astro.props;
+const wide = demo.src.width > demo.src.height;
+---
+
+<div
+  class:list={['shot', { wide, whole }]}
+  style={`--tint: var(--tint-${demo.tint})`}
+  data-pagefind-ignore
+>
+  <Image
+    src={demo.src}
+    alt={demo.alt}
+    widths={wide ? [480, 800, 1280] : [272, 408, 544]}
+    sizes={wide ? '(width < 56rem) 90vw, 60rem' : '17rem'}
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+  />
+</div>
+
+<style>
+  .shot {
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--tint);
+  }
+  img {
+    display: block;
+    height: auto;
+    margin-inline: auto;
+  }
+  .wide {
+    padding: clamp(1.25rem, 5vw, 4rem) clamp(1.25rem, 7vw, 6rem) 0;
+  }
+  .wide img {
+    width: 100%;
+    max-width: 60rem;
+    border-radius: 0.5rem 0.5rem 0 0;
+  }
+  .shot:not(.wide) {
+    padding: 2.5rem 1.5rem 0;
+  }
+  .shot:not(.wide, .whole) {
+    height: clamp(22rem, 34vw, 29rem);
+  }
+  .shot:not(.wide) img {
+    width: min(100%, 17rem);
+    border-radius: 1.1rem;
+  }
+  .whole:not(.wide) {
+    padding-bottom: 2.5rem;
+  }
+</style>

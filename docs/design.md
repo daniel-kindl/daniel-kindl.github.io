@@ -1,45 +1,52 @@
-# Developer portfolio
+# Design
 
-Help developers find a post or tool in one scan. Use a short introduction, four dated posts
-and three project rows. Keep the project summary and source link visible next to the name.
-The writing index adds summaries, reading time and tags. The projects index uses
-the same rows for all projects.
+Show what Daniel builds. The pages are plain and neutral, and the color comes from the project
+screenshots. Use no illustration, pixel art, mascot or decorative image.
 
-## Layout and typography
+## Color and type
 
-Use the shared styles in [global.css](../src/styles/global.css). The main column is 51rem wide
-at most. Align the header, section headings and footer to that column. Separate rows with a
-thin rule. On phones, move dates above headlines and the stack below the project description.
-Keep search and the theme switch visible above the navigation on narrow screens.
+Use the variables in [global.css](../src/styles/global.css). The system preference selects the
+initial theme. A visitor can override it with the sun or moon button.
 
-Use Finlandica for headings and prose. Use JetBrains Mono at regular weight for metadata and
-code. Keep dates in YYYY-MM-DD format on the homepage. Green marks links and focus against
-a near-white or charcoal background. Use Daniel’s name as the home link. Keep the DK mark out of the header.
+- Pair `--text-primary` with `--text-muted` for supporting details on `--bg-primary`. Use
+  `--surface` for code and inputs, and `--surface-strong` for tags, table headings and inline code.
+- There is no accent color. Underline links in prose and contact links. Underline other links on
+  hover. The primary button inverts the text and page colors.
+- Use the `--tint-*` colors only behind a project screenshot.
+- `test/contrast.test.mjs` checks the text and control colors against WCAG AA in both themes.
+- Set all text in Onest: 400 for prose, 500 for controls, 600 for headings and 650 for the name in
+  the header. Keep JetBrains Mono for code. Preload only Onest. See
+  [the font licenses](../LICENSE-CONTENT.md).
+- Icons are 24px line drawings in `Icon.astro` with one stroke width.
 
-The header pet walks to random points between the name and navigation. Click its track or
-focus the pause button and press Space to stop or resume it. Remember a manual pause for the tab. Suspend motion offscreen. Keep it still without JavaScript
-or with reduced motion. Hide it when the gap is narrower than 68px.
+## Layout
 
-The sprite in `public/pet.webp` has six 28 × 22 frames. The first four form the walk cycle.
-The last two show the puppy sitting and blinking. Display at twice the native size.
+`Container` gives every page the same left edge and a content width of up to 77rem. A page with
+less content sets `--measure` and stays aligned to that edge.
 
-## Reading and print
-
+- **Header.** Daniel's name goes home. The links, search and the theme button follow. Below 42rem
+  the name takes the first row. Keep the visual order and the tab order the same.
+- **Home.** One statement and the contact links, then the projects with a screenshot, then further
+  projects beside the recent posts. The first project takes the full width.
+- **Projects.** The same gallery with the status and repository link. The title link covers the
+  card. The repository link stays independently clickable.
+- **Writing.** Each row has the headline, summary, date and reading time, with the tags beside it.
 - **Reading.** Posts and case studies use `ReadingBody`. The column measures up to 43rem.
-  Paragraphs, list items, quotes and captions stop at 54ch (about 75 characters in Finlandica). Two or more
-  H2 or H3 headings add a sticky table of contents on the right, or a disclosure above the text
-  below 56rem. Code and wide tables scroll inside their own containers.
+  Paragraphs, list items, quotes and captions stop at 34em, about 73 characters in Onest. Two or
+  more H2 or H3 headings add a sticky table of contents on the right, or a disclosure above the
+  text below 56rem. Code and wide tables scroll inside their own containers.
 - **CV.** Keep the contact details and repository addresses legible on paper. Print uses dark
   type on white in both themes. Check A4 and US Letter after changing the content.
 
 ## Figures
 
-Use real screenshots in case studies. Link each capture to its full-size image.
+Show real screenshots, never mockups. `ProjectShot` puts the main capture of a project on its
+tint. See [the authoring guide](content.md#project-screenshots).
 
 Use `Figure` for evidence in a case study. Include a caption that explains what to look for
 and alt text that describes the image. Import images through `astro:assets` so they have
 intrinsic dimensions. Use MP4 or WebM with a poster for motion. `Swatch` pairs a color chip
-with its hex value. See [the authoring guide](content.md#project-screenshots).
+with its hex value.
 
 ## Check a change
 

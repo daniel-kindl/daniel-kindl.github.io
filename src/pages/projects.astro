@@ -2,10 +2,13 @@
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
+import ProjectGallery from '@components/portfolio/ProjectGallery.astro';
 import { getSortedProjects } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
 
-const sortedProjects = await getSortedProjects();
+const projects = await getSortedProjects();
+const pictured = projects.filter(({ data }) => data.demo);
+const others = projects.filter(({ data }) => !data.demo);
 ---
 
 <Layout
@@ -16,9 +19,28 @@ const sortedProjects = await getSortedProjects();
     <header class="page-head">
       <h1 class="title">Projects</h1>
     </header>
-
-    {sortedProjects.map((project) => (
-      <ProjectCard project={project} />
-    ))}
+    <ProjectGallery projects={pictured} details />
+    {others.length > 0 && (
+      <section class="further">
+        <h2 class="section-title">More projects</h2>
+        <div class="rows">
+          {others.map((project) => (
+            <ProjectCard {project} headingLevel="h3" details />
+          ))}
+        </div>
+      </section>
+    )}
   </Container>
 </Layout>
+
+<style>
+  .further {
+    padding-top: clamp(4rem, 8vw, 6.5rem);
+  }
+  .rows {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+    gap: 0 1.5rem;
+    margin-top: 1.25rem;
+  }
+</style>

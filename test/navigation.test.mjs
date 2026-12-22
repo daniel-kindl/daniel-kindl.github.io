@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { draftIds, extractIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
+import { draftIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const read = (file) => readFileSync(join(dist, file), 'utf8');

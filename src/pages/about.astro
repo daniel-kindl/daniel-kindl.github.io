@@ -38,7 +38,7 @@ const { name, role, location, summary, about, experienceYears, coreStack } = tec
         </div>
         <div>
           <dt>Core stack</dt>
-          <dd data-pagefind-meta="stack">{coreStack.join(' · ')}</dd>
+          <dd data-pagefind-meta="stack">{coreStack.join(', ')}</dd>
         </div>
         <div>
           <dt>Now</dt>
@@ -54,14 +54,14 @@ const { name, role, location, summary, about, experienceYears, coreStack } = tec
     display: grid;
     grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
     gap: clamp(2.6rem, 6.6vw, 6.4rem);
-    padding-top: clamp(2.6rem, 5.25vw, 5.3rem);
+    padding-top: clamp(2.25rem, 5vw, 4.5rem);
   }
   .role {
     display: flex;
     align-items: center;
     gap: 0.55rem;
-    color: var(--accent);
-    font: 600 clamp(1.05rem, 1.55vw, 1.3rem)/1.35 var(--font-sans);
+    color: var(--text-muted);
+    font: 500 clamp(1.05rem, 1.55vw, 1.3rem)/1.35 var(--font-sans);
     margin: 0.9rem 0 2rem;
   }
   /* The value moves below its label when the row has no room for both. */
@@ -82,10 +82,9 @@ const { name, role, location, summary, about, experienceYears, coreStack } = tec
     flex: 1 1 9rem;
     min-width: 0;
   }
-  @media (max-width: 54rem) {
+  @media (width < 56rem) {
     .bio {
       grid-template-columns: minmax(0, 1fr);
-      max-width: 39rem;
     }
     dt {
       flex-basis: 5.75rem;

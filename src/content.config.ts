@@ -13,6 +13,7 @@ const projects = defineCollection({
           src: image(),
           alt: z.string().min(1),
           caption: z.string().min(1),
+          tint: z.enum(['blue', 'slate', 'green', 'red']).default('slate'),
         })
         .optional(),
       title: z.string().min(1),

@@ -6,82 +6,96 @@ import Container from '@components/ui/Container.astro';
 import Button from '@components/ui/Button.astro';
 import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
+import ProjectGallery from '@components/portfolio/ProjectGallery.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
 import { getPublishedPosts, getSortedProjects } from '@lib/content';
 
-const features = (await getSortedProjects()).slice(0, 3);
+const projects = await getSortedProjects();
+const pictured = projects.filter(({ data }) => data.demo).slice(0, 4);
+const others = projects.filter(({ data }) => !data.demo).slice(0, 3);
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
 ---
 
 <Layout title="Daniel Kindl — C# and .NET Software Engineer" description={technicalProfile.summary}>
   <Container class="intro">
-    <h1 class="title">{technicalProfile.name}</h1>
-    <p>
-      I'm a software engineer in {technicalProfile.location}. I build browser interfaces for
-      industrial test systems in C# and .NET at SPS software. After hours, I make{' '}
-      <a href="#projects">Android apps and developer tools</a>.
-    </p>
+    <h1 class="title">
+      I build browser interfaces for industrial test systems in C# and .NET. After hours, I make
+      apps and developer tools.
+    </h1>
     <div class="contact">
-      <a href={siteConfig.socials.github}>
-        GitHub <Icon name="external" size={14} />
-      </a>
       <a href={mailto}>{siteConfig.email}</a>
+      <a href={siteConfig.socials.github}>GitHub</a>
+      <a href={siteConfig.socials.linkedin}>LinkedIn</a>
     </div>
   </Container>
-  <Container id="writing">
-    <header class="section-head">
-      <h2 class="section-title">Latest writing</h2>
-      <Button href="/writing" variant="link">
-        All writing <Icon name="arrow" size={16} />
-      </Button>
-    </header>
-    {recentPosts.map((post) => (
-      <WritingPostCard post={post} compact headingLevel="h3" />
-    ))}
+  <Container id="projects">
+    <h2 class="sr-only">Projects</h2>
+    <ProjectGallery projects={pictured} headingLevel="h3" />
   </Container>
-  <Container id="projects" class="section-space">
-    <header class="section-head">
-      <h2 class="section-title">Selected projects</h2>
-      <Button href="/projects" variant="link">
-        All projects <Icon name="arrow" size={16} />
-      </Button>
-    </header>
-    {features.map((project) => (
-      <ProjectCard project={project} headingLevel="h3" />
-    ))}
+  <Container as="div" class="more">
+    <section>
+      <header class="section-head">
+        <h2 class="section-title">More projects</h2>
+        <Button href="/projects" variant="link">
+          All projects <Icon name="arrow" size={18} />
+        </Button>
+      </header>
+      {others.map((project) => (
+        <ProjectCard {project} headingLevel="h3" />
+      ))}
+    </section>
+    <section id="writing">
+      <header class="section-head">
+        <h2 class="section-title">Writing</h2>
+        <Button href="/writing" variant="link">
+          All writing <Icon name="arrow" size={18} />
+        </Button>
+      </header>
+      {recentPosts.map((post) => (
+        <WritingPostCard {post} compact headingLevel="h3" />
+      ))}
+    </section>
   </Container>
 </Layout>
+
 <style>
   .intro {
-    padding-block: clamp(2rem, 5vw, 4rem) 2rem;
-  }
-  .intro p {
-    max-width: 57ch;
-    margin-top: 1rem;
-    font-size: 1.15rem;
-    line-height: 1.55;
-    text-wrap: pretty;
-  }
-  .intro a {
-    color: var(--accent);
-  }
-  .intro p a,
-  .contact a:hover {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
+    display: grid;
+    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem 3rem;
+    padding-block: clamp(2.25rem, 5.5vw, 4.5rem) clamp(2rem, 4.5vw, 3.5rem);
   }
   .contact {
     display: flex;
-    flex-wrap: wrap;
-    column-gap: 1.5rem;
-    margin-top: 0.5rem;
+    flex-direction: column;
+    align-items: flex-start;
+    font-weight: 500;
   }
   .contact a {
     display: inline-flex;
     align-items: center;
-    gap: 0.3rem;
     min-height: 2.75rem;
-    font-size: 0.98rem;
-    font-weight: 550;
+    text-decoration: underline;
+    text-underline-offset: 0.25em;
+  }
+  .contact a:hover {
+    text-decoration-thickness: 2px;
+  }
+  .more {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 3.5rem clamp(2.5rem, 5vw, 4.5rem);
+    padding-top: clamp(4rem, 8vw, 6.5rem);
+  }
+  @media (width < 56rem) {
+    .intro,
+    .more {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .contact {
+      flex-flow: row wrap;
+      column-gap: 1.5rem;
+    }
   }
 </style>
