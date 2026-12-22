@@ -23,9 +23,6 @@ const sortedPosts = await getPublishedPosts();
           RSS feed
         </Button>
       </div>
-      <p class="lead">
-        How I test requirements, debug production failures and review code written by AI agents.
-      </p>
     </header>
     {sortedPosts.map((post) => (
       <WritingPostCard post={post} />

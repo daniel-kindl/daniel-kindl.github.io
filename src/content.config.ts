@@ -12,13 +12,11 @@ const projects = defineCollection({
         .object({
           src: image(),
           alt: z.string().min(1),
-          caption: z.string().min(1),
           tint: z.enum(['blue', 'slate', 'green', 'red']).default('slate'),
         })
         .optional(),
       title: z.string().min(1),
       summary: z.string().max(200),
-      role: z.string(),
       stack: z.array(z.string()),
       links: z
         .object({

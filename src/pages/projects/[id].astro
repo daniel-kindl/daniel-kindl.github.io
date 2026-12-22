@@ -32,7 +32,7 @@ type Props = InferGetStaticPropsType<typeof getStaticPaths>;
 
 const { project, next }: Props = Astro.props;
 const { Content, headings } = await render(project);
-const { title, summary, dates, status, role, stack, demo, links } = project.data;
+const { title, summary, dates, status, stack, demo, links } = project.data;
 const fullSize = demo ? await getImage({ src: demo.src }) : null;
 const actions = [
   { href: links?.production, label: 'Live site' },
@@ -57,10 +57,6 @@ const relatedPosts = await getRelatedPosts(project.id);
         <p class="lead">{summary}</p>
         <dl data-pagefind-ignore>
           <div>
-            <dt>Role</dt>
-            <dd>{role}</dd>
-          </div>
-          <div>
             <dt>Timeline</dt>
             <dd>{getProjectTimelineLabel(dates)}</dd>
           </div>
@@ -84,13 +80,10 @@ const relatedPosts = await getRelatedPosts(project.id);
         )}
       </div>
       {demo && fullSize && (
-        <figure>
-          <a class="capture" href={fullSize.src} data-astro-reload>
-            <ProjectShot {demo} whole priority />
-            <span class="sr-only">Open the full-size capture</span>
-          </a>
-          <figcaption data-pagefind-ignore>{demo.caption}</figcaption>
-        </figure>
+        <a class="capture" href={fullSize.src} data-astro-reload>
+          <ProjectShot {demo} whole priority />
+          <span class="sr-only">Open the full-size capture</span>
+        </a>
       )}
     </header>
     <ReadingBody {headings}>
@@ -151,20 +144,13 @@ const relatedPosts = await getRelatedPosts(project.id);
     min-width: 0;
     line-height: 1.48;
   }
-  .entry-head:not(.split) figure {
+  .entry-head:not(.split) .capture {
     margin-top: 2.5rem;
   }
   .capture {
     display: block;
     border-radius: 0.75rem;
     cursor: zoom-in;
-  }
-  figcaption {
-    max-width: 38rem;
-    margin-top: 0.75rem;
-    font: var(--metadata);
-    color: var(--text-muted);
-    text-wrap: pretty;
   }
   @media (width < 50rem) {
     .split {

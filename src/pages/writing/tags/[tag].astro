@@ -63,9 +63,6 @@ const description =
         <Icon name="arrow" class="rotate-180" size={18} /> Writing
       </Button>
       <h1 class="title">{tagLabel}</h1>
-      <p class="lead">
-        {posts.length} {posts.length === 1 ? 'post' : 'posts'} on this topic
-      </p>
     </header>
     {posts.map((post) => (
       <WritingPostCard post={post} currentTag={tag} />

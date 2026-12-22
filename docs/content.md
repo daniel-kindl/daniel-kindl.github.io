@@ -18,7 +18,6 @@ field.
    ---
    title: 'Project Title'
    summary: 'One or two sentences, 200 characters or fewer.'
-   role: 'Solo Developer'
    stack: ['C#', '.NET 10', 'xUnit']
    links:
      production: 'https://...'
@@ -53,7 +52,6 @@ the full-size image. Ocho uses the following fields.
 demo:
   src: '../../assets/projects/ocho.png'
   alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
-  caption: 'The background changes with the phase so you can check it at a glance.'
   tint: red
 ```
 
@@ -121,11 +119,7 @@ import Figure from '@components/content/Figure.astro';
 import Swatch from '@components/content/Swatch.astro';
 import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 
-<Figure
-  src={phaseScreen}
-  alt="Session screen showing the red work plate"
-  caption="Work phase. Full-bleed red-500, white text on the plate."
-/>
+<Figure src={phaseScreen} alt="Session screen showing the red work plate" />
 
 | Phase  | Light plate                | On-plate |
 | ------ | -------------------------- | -------- |
@@ -134,8 +128,8 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 
 - Give `Figure` one source. Use `src` for an imported image, `diagram` for an imported SVG
   component or `video` for a video under `public/`. Inline diagrams inherit the page font and
-  theme colors. Give every figure a `caption` and every image or diagram an `alt` description.
-  `./eng/verify.sh` fails when the caption or the alt text is missing.
+  theme colors. Give every figure an `alt` description. `./eng/verify.sh` fails when it
+  is missing. Add a `caption` only for a fact that the image does not show.
 - Put images in `src/assets/` and import them. Do not use a URL string. The import lets
   `astro:assets` convert the image to AVIF and WebP and set its size.
 - `srcDark` is an optional second image for the dark theme, for example for a diagram with fixed
@@ -146,8 +140,7 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 - `Swatch` shows a color chip next to its hex value, also in a table cell. Use it for a color
   value. Do not describe a color in words.
 
-A figure is evidence. If a caption cannot say what the image proves, do not add the image. See
-Media & Figures in [`design.md`](design.md).
+A figure is evidence. If it proves nothing, do not add it. See Figures in [`design.md`](design.md).
 
 MDX does not accept a raw `{` or `<` outside code. If the build fails with a parse error in an
 `.mdx` file, look for these characters first.
@@ -167,4 +160,6 @@ a real one exists.
 - Name a deliverable, a date, a test count or a link that the visitor can open.
 - Add no incident or number that you cannot show. If you do not have a fact, leave it out.
 - Do not add a testimonial, a client logo, a usage metric or a case study that is not true.
+- Do not write text that fills space. Leave out a caption that describes a visible image, an
+  introduction that repeats the page title and a sentence that explains the page itself.
 - Use plain, specific sentences. Write as a working engineer who is open to a conversation.

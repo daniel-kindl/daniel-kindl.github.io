@@ -86,6 +86,16 @@ test('each project screenshot has alt text and belongs to a linked project', () 
   }
 });
 
+test('project screenshots have no caption', () => {
+  const pages = listHtmlFiles(dist).filter((file) => /^projects\/[^/]+\/index\.html$/.test(file));
+  assert.ok(pages.length > 0);
+  for (const file of pages) {
+    const head = read(file).match(/<article\b.*?<\/header>/s)?.[0] ?? '';
+    assert.match(head, /<h1\b/, file);
+    assert.doesNotMatch(head, /<figcaption/, file);
+  }
+});
+
 test('no page has a mascot, scenery or pixel art', () => {
   for (const file of listHtmlFiles(dist)) {
     assert.doesNotMatch(read(file), /header-pet|pet\.webp|\/art\/|pixelated/, file);

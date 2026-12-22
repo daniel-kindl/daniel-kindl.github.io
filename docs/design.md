@@ -42,10 +42,10 @@ less content sets `--measure` and stays aligned to that edge.
 ## Figures
 
 Show real screenshots, never mockups. `ProjectShot` puts the main capture of a project on its
-tint. See [the authoring guide](content.md#project-screenshots).
+tint, with no caption. See [the authoring guide](content.md#project-screenshots).
 
-Use `Figure` for evidence in a case study. Include a caption that explains what to look for
-and alt text that describes the image. Import images through `astro:assets` so they have
+Use `Figure` for evidence inside a text. Its alt text describes the image. Add a caption
+only for a fact that the image does not show. Import images through `astro:assets` so they have
 intrinsic dimensions. Use MP4 or WebM with a poster for motion. `Swatch` pairs a color chip
 with its hex value.
 
