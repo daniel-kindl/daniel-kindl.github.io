@@ -61,7 +61,7 @@ The unit tests for the check scripts must cover at least 95% of the lines and 90
 
 ## Trade-offs
 
-Semantic versions for documents depend on honest labels. A breaking change to a skill, released as MINOR, reaches each project that follows `main` at its next update. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal needs a consumer action.
+Semantic versions for documents depend on honest labels. A breaking change to a skill, released as MINOR, reaches projects that installed that skill from `main` at their next update. A smaller catalog is easier to follow, but it removes skills that some projects used, so each removal needs a consumer action.
 
 A release is one workflow run, and no agent can start it, tag a version, or publish it. Only I start the run, and its write job waits for my approval in a protected environment.
 
