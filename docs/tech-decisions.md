@@ -1015,3 +1015,19 @@ The HSTS setting in the dashboard stays off, so the header has one source.
 
 **Consequences:** Clients that do not use the preload list also stay on HTTPS for a year after a visit.
 In a browser nothing changes. The site must keep a valid certificate, which `.dev` needs anyway.
+
+---
+
+## 40. Deploy with a token for one Worker, updating ADR #36
+
+**Status:** Accepted, 2026-12-22 (replaces the token of #36)
+
+**Context:** The deploy token of #36 could change each Worker in the account, because the `cf` login
+cannot create a token for one Worker. The Cloudflare dashboard can.
+
+**Decision:** The deploy uses the account token `GitHub Actions: deploy portfolio only`. It has the
+role Editor on the Worker `portfolio` and no other permission. The earlier token is deleted.
+
+**Consequences:** A leaked token cannot change another Worker in the account. The token cannot create
+a Worker, so a new name in `cloudflare.config.ts` needs a new Worker and a new token first. Only the
+dashboard can create the replacement. `docs/operations.md` has the steps.
