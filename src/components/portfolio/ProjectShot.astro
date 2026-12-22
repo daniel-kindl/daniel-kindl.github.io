@@ -6,15 +6,18 @@ interface Props {
   demo: NonNullable<CollectionEntry<'projects'>['data']['demo']>;
   /** Show the whole capture. A card crops a tall one to keep the row even. */
   whole?: boolean;
+  /** Show the extra phone captures beside the main one, where the panel is wide enough. */
+  row?: boolean;
   /** Load at once, for the first image of a page. */
   priority?: boolean;
 }
-const { demo, whole = false, priority = false }: Props = Astro.props;
+const { demo, whole = false, row = false, priority = false }: Props = Astro.props;
+const extra = row ? demo.more : [];
 const wide = demo.src.width > demo.src.height;
 ---
 
 <div
-  class:list={['shot', { wide, whole }]}
+  class:list={['shot', { wide, whole, row: extra.length > 0, peek: wide && !whole && !priority }]}
   style={`--tint: var(--tint-${demo.tint})`}
   data-pagefind-ignore
 >
@@ -26,6 +29,15 @@ const wide = demo.src.width > demo.src.height;
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : 'auto'}
   />
+  {extra.map((capture) => (
+    <Image
+      src={capture.src}
+      alt={capture.alt}
+      widths={[272, 408, 544]}
+      sizes="17rem"
+      loading="lazy"
+    />
+  ))}
 </div>
 
 <style>
@@ -59,5 +71,33 @@ const wide = demo.src.width > demo.src.height;
   }
   .whole:not(.wide) {
     padding-bottom: 2.5rem;
+  }
+  /* A wide capture beside phone captures keeps their height and shows its left part. */
+  @media (width >= 56rem) {
+    .peek {
+      height: clamp(22rem, 34vw, 29rem);
+      padding: 2.5rem 0 0 2rem;
+    }
+    .peek img {
+      width: auto;
+      max-width: none;
+      height: 100%;
+      margin-inline: 0;
+      border-radius: 0.5rem 0 0;
+    }
+  }
+  .row {
+    display: flex;
+    justify-content: center;
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3.5rem);
+  }
+  .row img {
+    margin-inline: 0;
+  }
+  @media (width < 56rem) {
+    .row img:not(:first-child) {
+      display: none;
+    }
   }
 </style>

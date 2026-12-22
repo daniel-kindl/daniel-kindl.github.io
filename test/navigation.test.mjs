@@ -77,7 +77,9 @@ test('each project screenshot has alt text and belongs to a linked project', () 
     );
     assert.ok(cards.length >= 3, file + ' has too few screenshots');
     for (const card of cards) {
-      assert.match(card, /<img\b[^>]*\balt="[^"]{20,}"/, file);
+      for (const [image] of card.matchAll(/<img\b[^>]*>/g)) {
+        assert.match(image, /\balt="[^"]{20,}"/, file);
+      }
       assert.ok(
         extractLinks(card).some((href) => href.startsWith('/projects/')),
         file,

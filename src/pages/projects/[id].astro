@@ -39,7 +39,8 @@ const actions = [
   { href: links?.repository, label: 'GitHub' },
   { href: links?.release, label: 'Release' },
 ].filter((action): action is { href: string; label: string } => Boolean(action.href));
-const wide = demo ? demo.src.width > demo.src.height : false;
+const row = (demo?.more.length ?? 0) > 0;
+const wide = demo ? row || demo.src.width > demo.src.height : false;
 const relatedPosts = await getRelatedPosts(project.id);
 ---
 
@@ -81,7 +82,7 @@ const relatedPosts = await getRelatedPosts(project.id);
       </div>
       {demo && fullSize && (
         <a class="capture" href={fullSize.src} data-astro-reload>
-          <ProjectShot {demo} whole priority />
+          <ProjectShot {demo} {row} whole priority />
           <span class="sr-only">Open the full-size capture</span>
         </a>
       )}
