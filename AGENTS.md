@@ -21,7 +21,7 @@ These limits apply to every task. A project rule cannot remove them.
 
 - Project rule: the default branch is `master`. Read each rule about `main`, including the
   hard limits above, as a rule about `master`.
-- Reason: GitHub Pages and the workflows of this repository use `master`.
+- Reason: the workflows and the deploy environment of this repository use `master`.
 
 ### Commit subjects
 

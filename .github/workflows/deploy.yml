@@ -8,7 +8,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: pages
+  group: deploy
   cancel-in-progress: false
 
 jobs:
@@ -33,26 +33,14 @@ jobs:
         run: ./eng/verify.sh
 
       - name: Upload artifact
-        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
+          name: dist
           path: ./dist
+          if-no-files-found: error
+          retention-days: 7
 
   deploy:
-    needs: build
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 5
-    permissions:
-      pages: write
-      id-token: write
-    steps:
-      - name: Deploy to GitHub Pages
-        id: deployment
-        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
-
-  cloudflare:
     needs: build
     environment:
       name: cloudflare
@@ -76,15 +64,11 @@ jobs:
       - name: Install dependencies
         run: npm ci --ignore-scripts
 
-      # The same artifact as GitHub Pages gets. It holds the built site in one tar file.
       - name: Download artifact
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: github-pages
-          path: ${{ runner.temp }}
-
-      - name: Unpack artifact
-        run: mkdir dist && tar -xf "$RUNNER_TEMP/artifact.tar" -C dist
+          name: dist
+          path: ./dist
 
       # Pass the built directory. Without it, cf runs its own build, which skips the search index.
       - name: Deploy to Cloudflare

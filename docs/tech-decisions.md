@@ -972,3 +972,29 @@ rollback to GitHub Pages is possible.
 **Consequences:** A request about three times each second during the switch saw no failure, and 625
 requests after it were correct. A rollback is the deletion of one route. The route is a dashboard
 setting, so no pull request reviews a change to it.
+
+---
+
+## 38. End the GitHub Pages deploy, updating ADR #36 and ADR #37
+
+**Status:** Accepted, 2026-12-22 (completes #36, replaces the hosting parts of #13 and #24)
+
+**Context:** `danielkindl.dev` runs on the Worker since #37. GitHub Pages was only the rollback and
+the server of two redirects. It got each deploy, and four `A` records and one `CNAME` pointed to it.
+
+**Decision:**
+
+- `deploy.yml` deploys only to Cloudflare. The test copy `next.danielkindl.dev` is gone.
+- A Cloudflare redirect rule sends `www.danielkindl.dev` to `https://danielkindl.dev` with a 301. It
+  keeps the path and the query.
+- `danielkindl.dev` and `www.danielkindl.dev` each have one proxied `AAAA` record, `100::`. It is a
+  placeholder with no server. The route stays, because a custom domain needs a name with no records.
+- The response-header rule of #24 is gone. `public/_headers` sets the headers. The No-Sniff option
+  stays on.
+- GitHub Pages stays on in the repository settings, with its custom domain and no new deploy. It
+  redirects old `daniel-kindl.github.io` links.
+
+**Consequences:** A rollback is a revert pull request or an earlier Worker version, not another host.
+The site depends on Cloudflare alone. The SSL/TLS mode has no effect on these two names, because
+Cloudflare connects to no other server for them. The reason of #24 against HSTS, the invalid
+certificate of GitHub Pages, does not apply to them. HSTS stays off until a separate decision.
