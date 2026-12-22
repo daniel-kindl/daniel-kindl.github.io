@@ -1,5 +1,6 @@
 // Checks of dist/ in a real browser: what a visitor can do on the built site.
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
@@ -11,8 +12,8 @@ const routes = (listHtmlFiles(join(root, 'dist')) as string[]).map(
   (file) => '/' + file.replace(/(^|\/)index\.html$/, '$1'),
 );
 
-let server: Awaited<ReturnType<typeof preview>>;
-let browser: Browser;
+let server: Awaited<ReturnType<typeof preview>> | undefined;
+let browser: Browser | undefined;
 let origin: string;
 
 before(async () => {
@@ -22,12 +23,17 @@ before(async () => {
 });
 
 after(async () => {
-  await browser.close();
-  await server.stop();
+  // Undefined when the start failed. An open server would keep the test process alive.
+  try {
+    await browser?.close();
+  } finally {
+    await server?.stop();
+  }
 });
 
 /** Runs a check on a new page and fails on any script error or failed request of the site. */
 async function visit(check: (page: Page) => Promise<void>, options: BrowserContextOptions = {}) {
+  assert.ok(browser);
   const context = await browser.newContext({
     baseURL: origin,
     viewport: { width: 1280, height: 900 },
@@ -54,22 +60,25 @@ const overflow = (page: Page) =>
 const theme = (page: Page) => page.evaluate(() => document.documentElement.dataset.theme);
 
 void test('no page scrolls sideways or has a broken image', async () => {
-  await visit(async (page) => {
-    for (const route of routes) {
-      await page.goto(route);
-      const broken = await page.evaluate(async () => {
-        const images = [...document.images];
-        for (const image of images) image.loading = 'eager';
-        await Promise.allSettled(images.map((image) => image.decode()));
-        return images.filter((image) => !image.naturalWidth).map((image) => image.src);
-      });
-      assert.deepEqual(broken, [], route);
-      for (const width of [320, 360, 390, 768, 896, 1024, 1920]) {
-        await page.setViewportSize({ width, height: 900 });
-        assert.ok((await overflow(page)) <= 0, `${route} at ${String(width)}px`);
-      }
-    }
-  });
+  // A new context for each width: on a resize, the browser keeps an image that it already has.
+  const checkWidth = (width: number) =>
+    visit(
+      async (page) => {
+        for (const route of routes) {
+          await page.goto(route);
+          const broken = await page.evaluate(async () => {
+            const images = [...document.images];
+            for (const image of images) image.loading = 'eager';
+            await Promise.allSettled(images.map((image) => image.decode()));
+            return images.filter((image) => !image.naturalWidth).map((image) => image.currentSrc);
+          });
+          assert.deepEqual(broken, [], `${route} at ${String(width)}px`);
+          assert.ok((await overflow(page)) <= 0, `${route} at ${String(width)}px`);
+        }
+      },
+      { viewport: { width, height: 900 } },
+    );
+  await Promise.all([320, 360, 390, 768, 896, 1024, 1920].map(checkWidth));
 });
 
 void test('text at 200% fits on a phone', async () => {
@@ -159,7 +168,11 @@ void test('each capture in a case study opens its own full-size image', async ()
     for (let index = 0; index < count; index++) {
       await page.locator('.shot a').nth(index).click();
       await page.waitForURL(/\/_astro\//);
-      assert.ok(await page.evaluate(() => document.images[0]?.naturalWidth));
+      const name = /\/_astro\/([\w-]+)\./.exec(page.url())?.[1] ?? '';
+      const source = readFileSync(join(root, `src/assets/projects/${name}.png`));
+      // A PNG file holds its width at byte 16.
+      const width = await page.evaluate(() => document.images[0]?.naturalWidth);
+      assert.equal(width, source.readUInt32BE(16), name);
       opened.add(page.url());
       await page.goBack();
       await page.waitForURL(/\/projects\/kynex\/?$/);
