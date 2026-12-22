@@ -955,9 +955,7 @@ job. A redirect to the URL with a trailing slash has the status 307 instead of 3
 
 **Status:** Accepted, 2026-12-22 (updates #36, changes the hosting parts of #13 and #24)
 
-**Context:** The live domain needs to move from GitHub Pages to the Worker with no gap. Cloudflare
-does not attach a custom domain to a name that has DNS records (error 100117). To delete the records
-first makes a gap, and a resolver can keep the empty answer for some time. The name also holds the
+**Context:** The live domain needs to move from GitHub Pages to the Worker with no gap. Cloudflare does not attach a custom domain to a name that has A records from another host (error 100117). To delete the A records first makes a gap, and a resolver can keep the empty answer for some time. The name also holds the
 mail records.
 
 **Decision:** The Worker route `danielkindl.dev/*` sends the traffic to the Worker. The DNS records
@@ -969,5 +967,5 @@ GitHub Pages stays as the rollback and for the two redirects until a later entry
 `public/_headers` now sets the same headers as the dashboard rule of #24. The rule stays while a
 rollback to GitHub Pages is possible.
 
-**Consequences:** The switch had no failed request, and a rollback is the deletion of one route. The
+**Consequences:** A request about three times each second during the switch saw no failure, and 625 requests after it were correct. A rollback is the deletion of one route. The
 route is a dashboard setting, so no pull request reviews a change to it.
