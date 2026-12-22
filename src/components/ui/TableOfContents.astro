@@ -52,8 +52,9 @@ const Element = mobile ? 'details' : 'nav';
   summary::-webkit-details-marker {
     display: none;
   }
+  /* Replaces the turn of the down arrow, so the arrow points up. */
   details[open] summary :global(svg) {
-    rotate: 180deg;
+    rotate: -90deg;
   }
   ul {
     padding: 4px;

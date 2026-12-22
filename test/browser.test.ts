@@ -212,6 +212,25 @@ void test('an article marks the section in view and copies code', async () => {
   );
 });
 
+void test('the contents arrow on a phone points down when closed and up when open', async () => {
+  await visit(
+    async (page) => {
+      await page.goto('/projects/kynex/');
+      const summary = page.locator('summary', { hasText: 'On this page' });
+      // The drawing points right, so its x-axis on the screen is the direction of the arrow.
+      const direction = () =>
+        summary.locator('path').evaluate((path: SVGPathElement) => {
+          const matrix = path.getScreenCTM();
+          return matrix && [Math.sign(Math.round(matrix.a)), Math.sign(Math.round(matrix.b))];
+        });
+      assert.deepEqual(await direction(), [0, 1]);
+      await summary.click();
+      assert.deepEqual(await direction(), [0, -1]);
+    },
+    { viewport: { width: 390, height: 844 } },
+  );
+});
+
 void test('the CV print button prints once', async () => {
   await visit(async (page) => {
     await page.addInitScript(() => {
