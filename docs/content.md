@@ -45,8 +45,8 @@ No other registration is necessary. The project shows on `/projects` and gets it
 ### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-The home page, `/projects` and the case study show it on a tinted panel. The case study links to
-the full-size image. Ocho uses the following fields.
+The home page, `/projects` and the case study show it on a tinted panel. Each capture in the case
+study links to its full-size image. Ocho uses the following fields.
 
 ```yaml
 demo:

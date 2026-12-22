@@ -41,7 +41,7 @@ The workout notification shows the same countdown and can pause the workout or s
 
 ## Heart rate without invented data
 
-Kynex reads any sensor that uses the standard Bluetooth heart rate service. Samples go into a log that the database refuses to change. A lost connection is an entry in that log too, so a gap has a reason and is never filled with an estimate.
+Kynex reads heart rate over the standard Bluetooth LE Heart Rate Service. Samples go into a log that the database refuses to change. A lost connection is an entry in that log too, so a gap has a reason and is never filled with an estimate.
 
 A missing sensor never stops a workout.
 
