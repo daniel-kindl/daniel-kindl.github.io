@@ -217,15 +217,15 @@ void test('the contents arrow on a phone points down when closed and up when ope
     async (page) => {
       await page.goto('/projects/kynex/');
       const summary = page.locator('summary', { hasText: 'On this page' });
-      // The drawing points right, so its x-axis on the screen is the direction of the arrow.
-      const direction = () =>
+      // The drawing points right, so the turn of its x-axis on the screen is the angle of the arrow.
+      const angle = () =>
         summary.locator('path').evaluate((path: SVGPathElement) => {
           const matrix = path.getScreenCTM();
-          return matrix && [Math.sign(Math.round(matrix.a)), Math.sign(Math.round(matrix.b))];
+          return matrix && Math.round((Math.atan2(matrix.b, matrix.a) * 180) / Math.PI);
         });
-      assert.deepEqual(await direction(), [0, 1]);
+      assert.equal(await angle(), 90);
       await summary.click();
-      assert.deepEqual(await direction(), [0, -1]);
+      assert.equal(await angle(), -90);
     },
     { viewport: { width: 390, height: 844 } },
   );
