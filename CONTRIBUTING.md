@@ -123,4 +123,4 @@ A merge to `master` deploys the site. See [`docs/operations.md`](docs/operations
 - A schema error names the file and the field. Fix the frontmatter and run `npm run typecheck`.
 - An MDX parse error is often a raw `{` or `<` outside a code block. Put it in a code span.
 - A failed check in `test/` reads `dist/`. Run `npm run build` first, then
-  `node --test "test/*.test.{mjs,ts}"`.
+  `node --test "test/*.test.ts"`.

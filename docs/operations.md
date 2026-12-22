@@ -58,7 +58,7 @@ To check the live headers or the analytics script, use a browser or a browser-li
   pull requests.
 - To change the Node.js major version, use one pull request. Change `.nvmrc`, `engines.node` in
   `package.json` and `package-lock.json`, the `node-version` in each workflow and `NODE_MAJOR` in
-  `test/node-version.test.mjs`. Record the decision as an ADR entry. See ADR #27.
+  `test/node-version.test.ts`. Record the decision as an ADR entry. See ADR #27.
 
 ## Roll back
 

@@ -2,27 +2,27 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { draftIds, extractLinks, listHtmlFiles } from './site-checks.mjs';
+import { draftIds, extractLinks, listHtmlFiles } from './site-checks.ts';
 
 const dist = join(import.meta.dirname, '..', 'dist');
-const read = (file) => readFileSync(join(dist, file), 'utf8');
-const published = (section) => {
+const read = (file: string) => readFileSync(join(dist, file), 'utf8');
+const published = (section: string) => {
   const dir = join(import.meta.dirname, '..', 'src', 'content', section);
   return readdirSync(dir).filter((f) => /\.mdx?$/.test(f)).length - draftIds(dir).length;
 };
 
-test('primary destinations and contact links are present before JavaScript loads', () => {
+await test('primary destinations and contact links are present before JavaScript loads', () => {
   for (const file of listHtmlFiles(dist)) {
     const html = read(file);
-    const homeLink = html.match(/<header\b.*?<a\b[^>]*href="\/"[^>]*>(.*?)<\/a>/s)?.[1];
+    const homeLink = /<header\b.*?<a\b[^>]*href="\/"[^>]*>(.*?)<\/a>/s.exec(html)?.[1];
     assert.equal(homeLink?.trim(), 'Daniel Kindl', file);
     assert.match(
       html,
       /<header\b.*?href="\/"[^>]*>.*?<nav\b.*?<\/nav>.*?href="\/search".*?id="theme-toggle"/s,
       file + ' header order differs from the layout',
     );
-    const header = extractLinks(html.match(/<header\b.*?<\/header>/s)?.[0] ?? '');
-    const footer = extractLinks(html.match(/<footer\b.*?<\/footer>/s)?.[0] ?? '');
+    const header = extractLinks(/<header\b.*?<\/header>/s.exec(html)?.[0] ?? '');
+    const footer = extractLinks(/<footer\b.*?<\/footer>/s.exec(html)?.[0] ?? '');
     for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {
       assert.ok(header.includes(path), file + ' header is missing ' + path);
     }
@@ -32,7 +32,7 @@ test('primary destinations and contact links are present before JavaScript loads
   }
 });
 
-test('homepage links, keyboard order and layout stay accessible', () => {
+await test('homepage links, keyboard order and layout stay accessible', () => {
   const home = read('index.html');
   const styles = extractLinks(home)
     .filter((link) => link.endsWith('.css'))
@@ -45,9 +45,9 @@ test('homepage links, keyboard order and layout stay accessible', () => {
   assert.ok(/\bnav\s*\{[^}]*flex-wrap:\s*wrap/.test(css), 'navigation cannot wrap');
 });
 
-test('the homepage shows projects with screenshots first, then recent posts', () => {
+await test('the homepage shows projects with screenshots first, then recent posts', () => {
   const home = read('index.html');
-  const entries = (html, section) => [
+  const entries = (html: string, section: string) => [
     ...new Set(
       extractLinks(html).filter(
         (link) => link.startsWith('/' + section + '/') && !link.includes('/tags/'),
@@ -70,7 +70,7 @@ test('the homepage shows projects with screenshots first, then recent posts', ()
   assert.deepEqual(entries(home, 'writing'), posts.slice(0, 4));
 });
 
-test('each project screenshot has alt text and belongs to a linked project', () => {
+await test('each project screenshot has alt text and belongs to a linked project', () => {
   for (const file of ['index.html', 'projects/index.html']) {
     const cards = (read(file).match(/<article\b.*?<\/article>/gs) ?? []).filter((card) =>
       card.includes('<img'),
@@ -88,40 +88,40 @@ test('each project screenshot has alt text and belongs to a linked project', () 
   }
 });
 
-test('each case study screenshot opens its own full-size capture', () => {
+await test('each case study screenshot opens its own full-size capture', () => {
   for (const id of ['axview', 'folium', 'kynex', 'ocho']) {
-    const head = read(`projects/${id}/index.html`).match(/<article\b.*?<\/header>/s)?.[0] ?? '';
+    const head = /<article\b.*?<\/header>/s.exec(read(`projects/${id}/index.html`))?.[0] ?? '';
     const images = head.match(/<img\b/g) ?? [];
     const links = (head.match(/<a\b.*?<\/a>/gs) ?? []).filter((link) => link.includes('<img'));
     assert.equal(images.length, id === 'kynex' ? 3 : 1, id);
     assert.equal(links.length, images.length, id + ' needs one link for each screenshot');
-    const targets = links.map((link) => extractLinks(link.match(/<a\b[^>]*>/)?.[0] ?? '')[0]);
+    const targets = links.map((link) => extractLinks(/<a\b[^>]*>/.exec(link)?.[0] ?? '')[0]);
     assert.equal(new Set(targets).size, images.length, id + ' links must differ');
   }
 });
 
-test('project screenshots have no caption', () => {
+await test('project screenshots have no caption', () => {
   const pages = listHtmlFiles(dist).filter((file) => /^projects\/[^/]+\/index\.html$/.test(file));
   assert.ok(pages.length > 0);
   for (const file of pages) {
-    const head = read(file).match(/<article\b.*?<\/header>/s)?.[0] ?? '';
+    const head = /<article\b.*?<\/header>/s.exec(read(file))?.[0] ?? '';
     assert.match(head, /<h1\b/, file);
     assert.doesNotMatch(head, /<figcaption/, file);
   }
 });
 
-test('no page has a mascot, scenery or pixel art', () => {
+await test('no page has a mascot, scenery or pixel art', () => {
   for (const file of listHtmlFiles(dist)) {
     assert.doesNotMatch(read(file), /header-pet|pet\.webp|\/art\/|pixelated/, file);
   }
-  const shipped = readdirSync(dist, { recursive: true });
+  const shipped = readdirSync(dist, { recursive: true, encoding: 'utf8' });
   assert.deepEqual(
     shipped.filter((name) => /(^|\/)(pet\.webp|art)(\/|$)/.test(name)),
     [],
   );
 });
 
-test('writing rows link to the post once and keep tag links separate', () => {
+await test('writing rows link to the post once and keep tag links separate', () => {
   const rows = read('writing/index.html').match(/<article\b.*?<\/article>/gs) ?? [];
   assert.ok(
     rows.some((row) => row.includes('href="/writing/tags/')),
@@ -129,13 +129,13 @@ test('writing rows link to the post once and keep tag links separate', () => {
   );
   for (const row of rows) {
     const [post, ...tags] = extractLinks(row);
-    assert.match(post, /^\/writing\/[^/]+$/);
+    assert.match(post ?? '', /^\/writing\/[^/]+$/);
     for (const tag of tags) assert.ok(tag.startsWith('/writing/tags/'), tag);
     assert.doesNotMatch(row, /<a\b[^>]*>(?:(?!<\/a>).)*<a\b/s);
   }
 });
 
-test('code blocks and table wrappers are keyboard focusable', () => {
+await test('code blocks and table wrappers are keyboard focusable', () => {
   for (const file of listHtmlFiles(dist)) {
     const html = read(file);
     for (const [pre] of html.matchAll(/<pre\b[^>]*>/g)) {
@@ -147,18 +147,18 @@ test('code blocks and table wrappers are keyboard focusable', () => {
   }
 });
 
-test('every case study leads to the next project in the index, wrapping at the end', () => {
+await test('every case study leads to the next project in the index, wrapping at the end', () => {
   const links = extractLinks(read('projects/index.html'));
   const projects = [...new Set(links.filter((link) => link.startsWith('/projects/')))];
   assert.ok(projects.length > 1);
   projects.forEach((path, i) => {
-    const next = projects[(i + 1) % projects.length];
+    const next = projects[(i + 1) % projects.length] ?? '';
     const html = read(path.slice(1) + '/index.html');
     assert.ok(extractLinks(html).includes(next), path + ' should link to ' + next);
   });
 });
 
-test('contents links match the reading order on phones and desktops', () => {
+await test('contents links match the reading order on phones and desktops', () => {
   const entries = listHtmlFiles(dist).filter((file) =>
     /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
   );
@@ -166,7 +166,7 @@ test('contents links match the reading order on phones and desktops', () => {
   for (const file of entries) {
     const html = read(file);
     const headings = [...html.matchAll(/<h[23]\b[^>]*\sid="([^"]+)"/g)].map(
-      (match) => '#' + match[1],
+      ([, id = '']) => '#' + id,
     );
     const lists = [...html.matchAll(/<ul\b[^>]*\bdata-toc\b[^>]*>.*?<\/ul>/gs)];
     assert.equal(lists.length, headings.length >= 2 ? 2 : 0, file);
@@ -174,11 +174,11 @@ test('contents links match the reading order on phones and desktops', () => {
   }
 });
 
-test('search offers a labelled input and a browsable directory without the index', () => {
+await test('search offers a labelled input and a browsable directory without the index', () => {
   const page = read('search/index.html');
   assert.match(page, /<label\b[^>]*for="search-input"/);
   assert.match(page, /<input\b[^>]*id="search-input"/);
-  const directory = page.match(/<ul\b[^>]*id="search-directory".*?<\/ul>/s)?.[0] ?? '';
+  const directory = /<ul\b[^>]*id="search-directory".*?<\/ul>/s.exec(page)?.[0] ?? '';
   const files = listHtmlFiles(dist).filter(
     (file) => file === 'about/index.html' || /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
   );
@@ -187,14 +187,14 @@ test('search offers a labelled input and a browsable directory without the index
   assert.deepEqual(extractLinks(directory).sort(), urls.sort());
 });
 
-test('topic pages show their own topic as text, not a link to the same page', () => {
+await test('topic pages show their own topic as text, not a link to the same page', () => {
   const pages = listHtmlFiles(dist).filter((file) =>
     /^writing\/tags\/[^/]+\/index\.html$/.test(file),
   );
   assert.ok(pages.length > 0, 'no topic pages');
   for (const file of pages) {
     const self = '/' + file.replace(/\/index\.html$/, '');
-    const main = read(file).match(/<main\b.*?<\/main>/s)?.[0] ?? '';
+    const main = /<main\b.*?<\/main>/s.exec(read(file))?.[0] ?? '';
     const rows = main.match(/<article\b.*?<\/article>/gs) ?? [];
     assert.ok(rows.length > 0, file);
     assert.ok(!extractLinks(main).includes(self), file + ' links to itself');
@@ -203,7 +203,7 @@ test('topic pages show their own topic as text, not a link to the same page', ()
 });
 
 for (const file of ['projects/axview/index.html', 'about/index.html']) {
-  test(`details on ${file} fit narrow screens with enlarged text`, () => {
+  await test(`details on ${file} fit narrow screens with enlarged text`, () => {
     const page = read(file);
     const styles = extractLinks(page)
       .filter((link) => link.endsWith('.css'))

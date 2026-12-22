@@ -16,10 +16,14 @@ const KNOWN_TAGS = (
   .split(' ')
   .map((tag) => tag.replace('_', ' '));
 
-export function readBase128(buf, pos) {
+interface Position {
+  at: number;
+}
+
+export function readBase128(buf: Buffer, pos: Position) {
   let value = 0;
   for (let i = 0; i < 5; i++) {
-    const byte = buf[pos.at++];
+    const byte = buf.readUInt8(pos.at++);
     if (i === 0 && byte === 0x80) throw new Error('UIntBase128 has a leading zero byte');
     value = value * 128 + (byte & 0x7f);
     if ((byte & 0x80) === 0) return value;
@@ -27,19 +31,19 @@ export function readBase128(buf, pos) {
   throw new Error('UIntBase128 is longer than 5 bytes');
 }
 
-function isTransformed(tag, version) {
+function isTransformed(tag: string | undefined, version: number) {
   return tag === 'glyf' || tag === 'loca' ? version !== 3 : version !== 0;
 }
 
-function tableData(buf, wantedTag) {
+function tableData(buf: Buffer, wantedTag: string) {
   if (buf.toString('latin1', 0, 4) !== 'wOF2') throw new Error('not a WOFF2 file');
   const numTables = buf.readUInt16BE(12);
   const compressedSize = buf.readUInt32BE(20);
   const pos = { at: 48 };
   let offset = 0;
-  let found;
+  let found: { offset: number; length: number } | undefined;
   for (let i = 0; i < numTables; i++) {
-    const flags = buf[pos.at++];
+    const flags = buf.readUInt8(pos.at++);
     let tag = KNOWN_TAGS[flags & 0x3f];
     if ((flags & 0x3f) === 63) {
       tag = buf.toString('latin1', pos.at, pos.at + 4);
@@ -57,7 +61,7 @@ function tableData(buf, wantedTag) {
   return data.subarray(found.offset, found.offset + found.length);
 }
 
-function decode(bytes, platformID) {
+function decode(bytes: Buffer, platformID: number) {
   if (platformID === 1) return bytes.toString('latin1');
   let text = '';
   for (let i = 0; i + 1 < bytes.length; i += 2) text += String.fromCharCode(bytes.readUInt16BE(i));
@@ -65,11 +69,11 @@ function decode(bytes, platformID) {
 }
 
 /** Returns the name records of a WOFF2 font as `{ nameID, platformID, text }`. */
-export function readNameRecords(path) {
+export function readNameRecords(path: string) {
   const name = tableData(readFileSync(path), 'name');
   const count = name.readUInt16BE(2);
   const stringOffset = name.readUInt16BE(4);
-  const records = [];
+  const records: { nameID: number; platformID: number; text: string }[] = [];
   for (let i = 0; i < count; i++) {
     const at = 6 + i * 12;
     const platformID = name.readUInt16BE(at);
@@ -86,8 +90,8 @@ export function readNameRecords(path) {
 }
 
 /** Returns the typographic family name (name ID 16) or else the family name (name ID 1). */
-export function familyName(path) {
+export function familyName(path: string) {
   const records = readNameRecords(path);
-  const pick = (id) => records.find((r) => r.nameID === id && r.platformID === 3)?.text;
+  const pick = (id: number) => records.find((r) => r.nameID === id && r.platformID === 3)?.text;
   return pick(16) ?? pick(1);
 }

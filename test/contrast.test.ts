@@ -6,40 +6,49 @@ import { test } from 'node:test';
 
 const css = readFileSync(join(import.meta.dirname, '..', 'src', 'styles', 'global.css'), 'utf8');
 
-function tokens(selector) {
-  const body = css.slice(css.indexOf(selector + ' {')).match(/\{([^}]*)\}/)?.[1] ?? '';
+type Tokens = Partial<Record<string, string>>;
+
+function tokens(selector: string): Tokens {
+  const body = /\{([^}]*)\}/.exec(css.slice(css.indexOf(selector + ' {')))?.[1] ?? '';
   return Object.fromEntries(
-    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map(([, name, value]) => [name, value]),
+    [...body.matchAll(/--([\w-]+):\s*(#[0-9a-f]{6});/g)].map(([, name = '', value = '']) => [
+      name,
+      value,
+    ]),
   );
 }
 
-function luminance(hex) {
-  const [r, g, b] = [1, 3, 5].map((at) => {
+function luminance(hex: string) {
+  const channelAt = (at: number) => {
     const channel = parseInt(hex.slice(at, at + 2), 16) / 255;
     return channel <= 0.04045 ? channel / 12.92 : ((channel + 0.055) / 1.055) ** 2.4;
-  });
-  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  return 0.2126 * channelAt(1) + 0.7152 * channelAt(3) + 0.0722 * channelAt(5);
 }
 
-function contrast(a, b) {
-  const [light, dark] = [luminance(a), luminance(b)].toSorted((x, y) => y - x);
-  return (light + 0.05) / (dark + 0.05);
+function contrast(a: string, b: string) {
+  const [first, second] = [luminance(a), luminance(b)];
+  return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
 const light = tokens(':root');
-const themes = { light, dark: { ...light, ...tokens(":root[data-theme='dark']") } };
+const themes: Record<string, Tokens> = {
+  light,
+  dark: { ...light, ...tokens(":root[data-theme='dark']") },
+};
 
-test('contrast calculation matches the WCAG reference values', () => {
+await test('contrast calculation matches the WCAG reference values', () => {
   assert.equal(contrast('#000000', '#ffffff'), 21);
   assert.ok(Math.abs(contrast('#767676', '#ffffff') - 4.54) < 0.01);
 });
 
 for (const [name, theme] of Object.entries(themes)) {
-  test(`${name} theme text and controls meet WCAG AA`, () => {
-    const problems = [];
-    const check = (front, back, minimum) => {
-      assert.ok(theme[front] && theme[back], `${front} or ${back} is missing`);
-      const ratio = contrast(theme[front], theme[back]);
+  await test(`${name} theme text and controls meet WCAG AA`, () => {
+    const problems: string[] = [];
+    const check = (front: string, back: string, minimum: number) => {
+      const [frontColor, backColor] = [theme[front], theme[back]];
+      assert.ok(frontColor && backColor, `${front} or ${back} is missing`);
+      const ratio = contrast(frontColor, backColor);
       if (ratio < minimum) problems.push(`${front} on ${back}: ${ratio.toFixed(2)}`);
     };
     for (const back of ['bg-primary', 'surface', 'surface-strong']) {

@@ -16,32 +16,32 @@ import {
   listHtmlFiles,
   resolvePath,
   xmlTagValues,
-} from './site-checks.mjs';
+} from './site-checks.ts';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const writingDir = join(import.meta.dirname, '..', 'src', 'content', 'writing');
 
-test('dist exists (run npm run build first)', () => {
+await test('dist exists (run npm run build first)', () => {
   assert.ok(existsSync(join(dist, 'index.html')), 'dist/index.html is missing');
 });
 
-test('internal links and anchors resolve', () => {
-  const broken = [];
+await test('internal links and anchors resolve', () => {
+  const broken: string[] = [];
   for (const rel of listHtmlFiles(dist)) {
     broken.push(...findBrokenLinks(dist, rel, readFileSync(join(dist, rel), 'utf8')));
   }
   assert.deepEqual(broken, []);
 });
 
-test('links that open a new tab have rel="noopener"', () => {
-  const problems = [];
+await test('links that open a new tab have rel="noopener"', () => {
+  const problems: string[] = [];
   for (const rel of listHtmlFiles(dist)) {
     problems.push(...findUnsafeBlankLinks(rel, readFileSync(join(dist, rel), 'utf8')));
   }
   assert.deepEqual(problems, []);
 });
 
-test('RSS feed is well formed and every item points at a built page', () => {
+await test('RSS feed is well formed and every item points at a built page', () => {
   const xml = readFileSync(join(dist, 'rss.xml'), 'utf8');
   assert.match(xml, /^<\?xml[^>]*\?><rss version="2\.0">/);
   assert.match(xml, /<\/channel><\/rss>\s*$/);
@@ -53,7 +53,7 @@ test('RSS feed is well formed and every item points at a built page', () => {
   }
 });
 
-test('sitemap is well formed and every URL is a built page', () => {
+await test('sitemap is well formed and every URL is a built page', () => {
   const index = readFileSync(join(dist, 'sitemap-index.xml'), 'utf8');
   const maps = xmlTagValues(index, 'loc');
   assert.ok(maps.length > 0, 'sitemap index is empty');
@@ -67,7 +67,7 @@ test('sitemap is well formed and every URL is a built page', () => {
   }
 });
 
-test('draft posts are not in the production build, RSS, or sitemap', () => {
+await test('draft posts are not in the production build, RSS, or sitemap', () => {
   const rss = readFileSync(join(dist, 'rss.xml'), 'utf8');
   const sitemap = readFileSync(join(dist, 'sitemap-0.xml'), 'utf8');
   for (const id of draftIds(writingDir)) {
@@ -77,16 +77,16 @@ test('draft posts are not in the production build, RSS, or sitemap', () => {
   }
 });
 
-test('every figure image has alt text and is not aria-hidden', () => {
-  const problems = [];
+await test('every figure image has alt text and is not aria-hidden', () => {
+  const problems: string[] = [];
   for (const rel of listHtmlFiles(dist)) {
     problems.push(...findFigureImageProblems(rel, readFileSync(join(dist, rel), 'utf8')));
   }
   assert.deepEqual(problems, []);
 });
 
-test('every built page has a title, a description, one canonical URL, and one h1', () => {
-  const problems = [];
+await test('every built page has a title, a description, one canonical URL, and one h1', () => {
+  const problems: string[] = [];
   for (const rel of listHtmlFiles(dist)) {
     problems.push(...findHeadMetadataProblems(rel, readFileSync(join(dist, rel), 'utf8')));
   }
@@ -95,37 +95,37 @@ test('every built page has a title, a description, one canonical URL, and one h1
 
 // Search results show about 160 characters. Case studies and posts take their
 // description from the owner's summary, so their wording is not checked here.
-test('meta descriptions are 50 to 160 characters, except case studies and posts', () => {
-  const problems = [];
+await test('meta descriptions are 50 to 160 characters, except case studies and posts', () => {
+  const problems: string[] = [];
   let checked = 0;
   for (const rel of listHtmlFiles(dist)) {
     if (/^projects\/[^/]+\//.test(rel) || /^writing\/(?!tags\/)[^/]+\//.test(rel)) continue;
-    const match = readFileSync(join(dist, rel), 'utf8').match(
-      /<meta\s+name="description"\s+content="([^"]*)"/,
+    const match = /<meta\s+name="description"\s+content="([^"]*)"/.exec(
+      readFileSync(join(dist, rel), 'utf8'),
     );
-    const entities = { amp: '&', quot: '"', '#39': "'" };
+    const entities: Partial<Record<string, string>> = { amp: '&', quot: '"', '#39': "'" };
     const description = (match?.[1] ?? '').replace(
       /&(amp|quot|#39);/g,
-      (_, name) => entities[name],
+      (entity, name: string) => entities[name] ?? entity,
     );
-    const length = [...description].length;
+    const length = Array.from(description).length;
     checked += 1;
-    if (length < 50 || length > 160) problems.push(`${rel}: ${length} characters`);
+    if (length < 50 || length > 160) problems.push(`${rel}: ${String(length)} characters`);
   }
   assert.ok(checked > 0, 'no pages were checked');
   assert.deepEqual(problems, []);
 });
 
-test('only the 404 page is noindex', () => {
+await test('only the 404 page is noindex', () => {
   const noindex = listHtmlFiles(dist).filter((rel) =>
     hasNoindex(readFileSync(join(dist, rel), 'utf8')),
   );
   assert.deepEqual(noindex, ['404.html']);
 });
 
-test('the 404 page offers home and search without decorative backgrounds', () => {
+await test('the 404 page offers home and search without decorative backgrounds', () => {
   const page = readFileSync(join(dist, '404.html'), 'utf8');
-  const main = page.match(/<main\b.*?<\/main>/s)?.[0] ?? '';
+  const main = /<main\b.*?<\/main>/s.exec(page)?.[0] ?? '';
   assert.match(main, /href="\/"/);
   assert.match(main, /href="\/search"/);
   assert.doesNotMatch(page, /\/art\//);
@@ -144,7 +144,7 @@ function fixture() {
   return { dir, posts };
 }
 
-test('checker reports a missing page and a missing anchor', () => {
+await test('checker reports a missing page and a missing anchor', () => {
   const { dir } = fixture();
   const html =
     '<a href="/a/"></a><a href="/a/#ok"></a><a href="/gone/"></a><a href="/a/#nope"></a>' +
@@ -156,12 +156,12 @@ test('checker reports a missing page and a missing anchor', () => {
   ]);
 });
 
-test('draft detection finds only draft: true entries', () => {
+await test('draft detection finds only draft: true entries', () => {
   const { posts } = fixture();
   assert.deepEqual(draftIds(posts), ['wip']);
 });
 
-test('figure image check reports an empty alt, a missing alt, and aria-hidden', () => {
+await test('figure image check reports an empty alt, a missing alt, and aria-hidden', () => {
   const html =
     '<figure><img src="a.svg" alt="A diagram"><img src="b.svg" alt="" aria-hidden="true">' +
     '<img src="c.svg" alt="  "><img src="d.svg"><figcaption>x</figcaption></figure>' +
@@ -174,7 +174,7 @@ test('figure image check reports an empty alt, a missing alt, and aria-hidden', 
   ]);
 });
 
-test('expected canonical URL follows the file path', () => {
+await test('expected canonical URL follows the file path', () => {
   assert.equal(expectedCanonical('index.html'), `${SITE_ORIGIN}/`);
   assert.equal(expectedCanonical('about/index.html'), `${SITE_ORIGIN}/about/`);
   assert.equal(
@@ -193,11 +193,11 @@ function head({
   return `<!doctype html><html><head>${title}${description}${canonical}</head><body>${body}</body></html>`;
 }
 
-test('head check accepts a complete page', () => {
+await test('head check accepts a complete page', () => {
   assert.deepEqual(findHeadMetadataProblems('a/index.html', head()), []);
 });
 
-test('head check reports a missing or empty title and description', () => {
+await test('head check reports a missing or empty title and description', () => {
   assert.deepEqual(findHeadMetadataProblems('a/index.html', head({ title: '' })), [
     'a/index.html: expected one <title>, found 0',
   ]);
@@ -216,7 +216,7 @@ test('head check reports a missing or empty title and description', () => {
   );
 });
 
-test('head check reports a missing, wrong, or repeated canonical', () => {
+await test('head check reports a missing, wrong, or repeated canonical', () => {
   assert.deepEqual(findHeadMetadataProblems('a/index.html', head({ canonical: '' })), [
     'a/index.html: expected one canonical link, found 0',
   ]);
@@ -233,7 +233,7 @@ test('head check reports a missing, wrong, or repeated canonical', () => {
   ]);
 });
 
-test('head check reports a page with no h1 or two h1 elements', () => {
+await test('head check reports a page with no h1 or two h1 elements', () => {
   assert.deepEqual(findHeadMetadataProblems('a/index.html', head({ body: '<h2>x</h2>' })), [
     'a/index.html: expected one <h1>, found 0',
   ]);
@@ -248,7 +248,7 @@ test('head check reports a page with no h1 or two h1 elements', () => {
   );
 });
 
-test('noindex check reads the robots meta tag only', () => {
+await test('noindex check reads the robots meta tag only', () => {
   assert.equal(hasNoindex(head()), false);
   assert.equal(hasNoindex('<meta name="robots" content="noindex, follow">'), true);
   assert.equal(hasNoindex('<meta content="noindex" name="robots">'), true);

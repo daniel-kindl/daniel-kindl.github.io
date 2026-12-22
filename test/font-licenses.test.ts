@@ -9,7 +9,7 @@ import { test } from 'node:test';
 const fontsDir = join(import.meta.dirname, '..', 'public', 'fonts');
 
 // The first line of the upstream OFL file of each family, pinned with no change.
-const UPSTREAM_COPYRIGHT = {
+const UPSTREAM_COPYRIGHT: Partial<Record<string, string>> = {
   'Onest-OFL.txt':
     'Copyright 2021 The Onest Project Authors (https://github.com/googlefonts/onest)',
   'JetBrainsMono-OFL.txt':
@@ -20,7 +20,7 @@ const UPSTREAM_COPYRIGHT = {
 // end, with CRLF changed to LF.
 const OFL_BODY_SHA256 = 'f19c674290e5dc79f02e8efe16139ab56a06a7128876f5b1579ffd0db5bc897e';
 
-function oflBody(text) {
+function oflBody(text: string) {
   const lines = text.replace(/\r\n/g, '\n').split('\n');
   const start = lines.findIndex((line) => line.startsWith('SIL OPEN FONT LICENSE'));
   return start < 0 ? '' : lines.slice(start).join('\n');
@@ -29,20 +29,20 @@ function oflBody(text) {
 const fontFiles = () => readdirSync(fontsDir).filter((file) => file.endsWith('.woff2'));
 
 // `Onest-VariableFont_wght.woff2` -> `Onest-OFL.txt`
-function licenseFileFor(fontFile) {
-  return `${fontFile.replace(/\.woff2$/, '').split('-VariableFont')[0]}-OFL.txt`;
+function licenseFileFor(fontFile: string) {
+  return `${fontFile.replace(/(-VariableFont.*)?\.woff2$/, '')}-OFL.txt`;
 }
 
-test('licenseFileFor maps a font file to the license file of its family', () => {
+await test('licenseFileFor maps a font file to the license file of its family', () => {
   assert.equal(licenseFileFor('Onest-VariableFont_wght.woff2'), 'Onest-OFL.txt');
   assert.equal(licenseFileFor('Foo-VariableFont_wdth,wght.woff2'), 'Foo-OFL.txt');
   assert.equal(licenseFileFor('JetBrainsMono.woff2'), 'JetBrainsMono-OFL.txt');
 });
 
-test('each font file has a license file with a copyright line and the OFL 1.1 text', () => {
+await test('each font file has a license file with a copyright line and the OFL 1.1 text', () => {
   const fonts = fontFiles();
   assert.ok(fonts.length > 0, 'no .woff2 file in public/fonts');
-  const problems = [];
+  const problems: string[] = [];
   for (const font of fonts) {
     const license = licenseFileFor(font);
     const path = join(fontsDir, license);
@@ -51,8 +51,7 @@ test('each font file has a license file with a copyright line and the OFL 1.1 te
       continue;
     }
     const text = readFileSync(path, 'utf8');
-    const [first] = text.split('\n');
-    if (!/^Copyright\b/.test(first)) problems.push(`${license}: line 1 is not a copyright line`);
+    if (!/^Copyright\b/.test(text)) problems.push(`${license}: line 1 is not a copyright line`);
     if (text.includes('\r')) problems.push(`${license}: has CR line ends, use LF`);
     if (!text.includes('SIL OPEN FONT LICENSE Version 1.1')) {
       problems.push(`${license}: no OFL 1.1 title`);
@@ -64,7 +63,7 @@ test('each font file has a license file with a copyright line and the OFL 1.1 te
   assert.deepEqual(problems, []);
 });
 
-test('each license file starts with the pinned upstream copyright line', () => {
+await test('each license file starts with the pinned upstream copyright line', () => {
   const licenses = new Set(fontFiles().map(licenseFileFor));
   for (const license of licenses) {
     assert.ok(license in UPSTREAM_COPYRIGHT, `${license} has no pinned upstream copyright line`);
@@ -75,13 +74,13 @@ test('each license file starts with the pinned upstream copyright line', () => {
   }
 });
 
-test('oflBody returns the text from the title line to the end, with LF line ends', () => {
+await test('oflBody returns the text from the title line to the end, with LF line ends', () => {
   const text = 'Copyright\r\n\r\n---\r\nSIL OPEN FONT LICENSE V\r\nbody\r\n';
   assert.equal(oflBody(text), 'SIL OPEN FONT LICENSE V\nbody\n');
   assert.equal(oflBody('no title here'), '');
 });
 
-test('the OFL body of each license file is the same as the pinned upstream text', () => {
+await test('the OFL body of each license file is the same as the pinned upstream text', () => {
   for (const license of new Set(fontFiles().map(licenseFileFor))) {
     const body = oflBody(readFileSync(join(fontsDir, license), 'utf8'));
     const hash = createHash('sha256').update(body).digest('hex');

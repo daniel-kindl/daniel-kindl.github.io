@@ -5,15 +5,15 @@ import { join } from 'node:path';
 import { test } from 'node:test';
 
 const root = join(import.meta.dirname, '..');
-const read = (file) => readFileSync(join(root, file), 'utf8');
-const pkg = JSON.parse(read('package.json'));
+const read = (file: string) => readFileSync(join(root, file), 'utf8');
+const pkg = JSON.parse(read('package.json')) as { license?: string; private?: boolean };
 
-test('package.json declares the MIT license and stays private', () => {
+await test('package.json declares the MIT license and stays private', () => {
   assert.equal(pkg.license, 'MIT');
   assert.equal(pkg.private, true);
 });
 
-test('LICENSE is the MIT text for Daniel Kindl and agrees with package.json', () => {
+await test('LICENSE is the MIT text for Daniel Kindl and agrees with package.json', () => {
   const text = read('LICENSE');
   assert.match(text, /^MIT License\n/, 'LICENSE must start with the MIT License title');
   assert.match(text, /^Copyright \(c\) \d{4} Daniel Kindl$/m);
@@ -25,7 +25,7 @@ test('LICENSE is the MIT text for Daniel Kindl and agrees with package.json', ()
   assert.equal(pkg.license, 'MIT', 'package.json license must match the LICENSE text');
 });
 
-test('LICENSE-CONTENT.md gives the posts CC BY 4.0 and names the exceptions', () => {
+await test('LICENSE-CONTENT.md gives the posts CC BY 4.0 and names the exceptions', () => {
   const text = read('LICENSE-CONTENT.md');
   assert.ok(text.includes('src/content/writing'), 'it must name the folder of the posts');
   assert.ok(text.includes('CC BY 4.0'));
@@ -35,8 +35,11 @@ test('LICENSE-CONTENT.md gives the posts CC BY 4.0 and names the exceptions', ()
   assert.ok(text.includes('SIL OFL 1.1'), 'it must say the fonts keep their own license');
 });
 
-test('the CC BY 4.0 license covers only posts: src/content/writing holds only .mdx files', () => {
-  const files = readdirSync(join(root, 'src/content/writing'), { recursive: true });
+await test('the CC BY 4.0 license covers only posts: src/content/writing holds only .mdx files', () => {
+  const files = readdirSync(join(root, 'src/content/writing'), {
+    recursive: true,
+    encoding: 'utf8',
+  });
   const other = files.filter((file) => !file.endsWith('.mdx'));
   assert.deepEqual(other, [], 'LICENSE-CONTENT.md must name any non-post file in this folder');
 });

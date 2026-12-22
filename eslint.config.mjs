@@ -46,12 +46,6 @@ export default defineConfig(
     },
   },
   {
-    // The .mjs scripts are untyped, so type-aware rules report about 560 findings, mostly
-    // unsafe-*. Typing them is follow-up work. The non-type-aware strict rules still apply.
-    files: ['**/*.mjs'],
-    extends: [tseslint.configs.disableTypeChecked],
-  },
-  {
     rules: {
       '@typescript-eslint/no-unused-vars': [
         'error',
