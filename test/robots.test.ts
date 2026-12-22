@@ -3,17 +3,17 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { SITE_ORIGIN } from './site-checks.mjs';
+import { SITE_ORIGIN } from './site-checks.ts';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 
 /** The directive lines of a robots.txt file as `[name, value]`, without comments and blanks. */
-function directives(text) {
+function directives(text: string) {
   return text
     .split(/\r?\n/)
     .map((line) => line.replace(/#.*/, '').trim())
     .filter(Boolean)
-    .map((line) => {
+    .map((line): [name: string, value: string] => {
       const i = line.indexOf(':');
       return [line.slice(0, i).trim().toLowerCase(), line.slice(i + 1).trim()];
     });
@@ -21,7 +21,7 @@ function directives(text) {
 
 const robots = () => directives(readFileSync(join(dist, 'robots.txt'), 'utf8'));
 
-test('robots.txt has only standard directives', () => {
+await test('robots.txt has only standard directives', () => {
   const standard = new Set(['user-agent', 'allow', 'disallow', 'sitemap']);
   const other = robots()
     .map(([name]) => name)
@@ -29,7 +29,7 @@ test('robots.txt has only standard directives', () => {
   assert.deepEqual(other, [], 'non-standard directives (for example Host)');
 });
 
-test('robots.txt allows all crawlers and names the sitemap', () => {
+await test('robots.txt allows all crawlers and names the sitemap', () => {
   const lines = robots();
   assert.deepEqual(
     lines.filter(([name]) => name === 'user-agent'),
@@ -41,17 +41,17 @@ test('robots.txt allows all crawlers and names the sitemap', () => {
   );
 });
 
-test('the Sitemap line is an absolute URL of a file in the build', () => {
+await test('the Sitemap line is an absolute URL of a file in the build', () => {
   const urls = robots()
     .filter(([name]) => name === 'sitemap')
     .map(([, value]) => value);
   assert.equal(urls.length, 1);
-  const url = new URL(urls[0]);
+  const url = new URL(urls[0] ?? '');
   assert.equal(url.origin, SITE_ORIGIN);
   assert.ok(existsSync(join(dist, url.pathname)), `${url.pathname} is not in dist/`);
 });
 
-test('directives reads names and values, and ignores comments and blank lines', () => {
+await test('directives reads names and values, and ignores comments and blank lines', () => {
   const text =
     '# note\nUser-agent: *\n\nHost: https://x.test # c\r\nSitemap: https://x.test/s.xml\n';
   assert.deepEqual(directives(text), [

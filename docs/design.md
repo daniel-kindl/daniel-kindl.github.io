@@ -14,7 +14,7 @@ initial theme. A visitor can override it with the sun or moon button.
   Underline other links, the footer included, on hover. The primary button inverts the text and
   page colors.
 - Use the `--tint-*` colors only behind a project screenshot.
-- `test/contrast.test.mjs` checks the text and control colors against WCAG AA in both themes.
+- `test/contrast.test.ts` checks the text and control colors against WCAG AA in both themes.
 - Set all text in Onest: 400 for prose, 500 for controls, 600 for headings and 650 for the name in
   the header. Keep JetBrains Mono for code. Preload only Onest. See
   [the font licenses](../LICENSE-CONTENT.md).

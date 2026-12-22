@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { SITE_ORIGIN, listHtmlFiles } from './site-checks.mjs';
+import { SITE_ORIGIN, listHtmlFiles } from './site-checks.ts';
 
 const dist = join(import.meta.dirname, '..', 'dist');
 const writingDir = join(import.meta.dirname, '..', 'src', 'content', 'writing');
 
-function decode(text) {
+function decode(text: string) {
   return text
     .replaceAll('&quot;', '"')
     .replaceAll('&#39;', "'")
@@ -18,25 +18,40 @@ function decode(text) {
 }
 
 /** Attributes of every <meta> tag in the page, with values decoded. */
-function metaTags(html) {
+function metaTags(html: string) {
   return [...html.matchAll(/<meta\b[^>]*>/g)].map((m) => {
-    const attrs = {};
-    for (const a of m[0].matchAll(/\s([a-zA-Z:-]+)="([^"]*)"/g)) attrs[a[1]] = decode(a[2]);
+    const attrs: Partial<Record<string, string>> = {};
+    for (const [, name = '', value = ''] of m[0].matchAll(/\s([a-zA-Z:-]+)="([^"]*)"/g))
+      attrs[name] = decode(value);
     return attrs;
   });
 }
 
 /** Content of the meta tags that use `attr` (`property` or `name`) equal to `key`. */
-function metaContent(html, attr, key) {
+function metaContent(html: string, attr: 'property' | 'name', key: string) {
   return metaTags(html)
     .filter((t) => t[attr] === key)
     .map((t) => t.content);
 }
 
-function jsonLdBlocks(html) {
+function jsonLdBlocks(html: string) {
   return [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map(
-    (m) => m[1],
+    (m) => m[1] ?? '',
   );
+}
+
+interface BlogPosting {
+  '@context': string;
+  '@type': string;
+  headline: string;
+  description: string;
+  datePublished: string;
+  dateModified?: string;
+  url: string;
+  mainEntityOfPage: { '@id': string };
+  image: string;
+  keywords?: string;
+  author: { '@type': string; name: string };
 }
 
 /** Published posts with the front matter fields the checks need. */
@@ -44,9 +59,10 @@ function publishedPosts() {
   return readdirSync(writingDir)
     .filter((f) => /\.mdx?$/.test(f))
     .map((f) => {
-      const fm = readFileSync(join(writingDir, f), 'utf8').match(/^---\n([\s\S]*?)\n---/)[1];
-      const field = (name) => fm.match(new RegExp(`^${name}:\\s*(.+?)\\s*$`, 'm'))?.[1];
-      const text = (name) =>
+      const fm = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(writingDir, f), 'utf8'))?.[1];
+      assert.ok(fm, `${f} has no front matter`);
+      const field = (name: string) => new RegExp(`^${name}:\\s*(.+?)\\s*$`, 'm').exec(fm)?.[1];
+      const text = (name: string) =>
         field(name)
           ?.replace(/^'(.*)'$/s, '$1')
           .replaceAll("''", "'");
@@ -65,14 +81,14 @@ function publishedPosts() {
 
 const posts = publishedPosts();
 const postFiles = new Set(posts.map((p) => `writing/${p.id}/index.html`));
-const read = (rel) => readFileSync(join(dist, rel), 'utf8');
+const read = (rel: string) => readFileSync(join(dist, rel), 'utf8');
 
-test('the checks find published posts in the build', () => {
+await test('the checks find published posts in the build', () => {
   assert.ok(posts.length > 0, 'no published posts');
   for (const rel of postFiles) assert.ok(listHtmlFiles(dist).includes(rel), `${rel} is missing`);
 });
 
-test('every post has og:type article and the published time', () => {
+await test('every post has og:type article and the published time', () => {
   for (const post of posts) {
     const html = read(`writing/${post.id}/index.html`);
     assert.deepEqual(metaContent(html, 'property', 'og:type'), ['article'], post.id);
@@ -80,12 +96,12 @@ test('every post has og:type article and the published time', () => {
   }
 });
 
-test('every post has one BlogPosting JSON-LD block that matches the post', () => {
+await test('every post has one BlogPosting JSON-LD block that matches the post', () => {
   for (const post of posts) {
     const html = read(`writing/${post.id}/index.html`);
     const blocks = jsonLdBlocks(html);
     assert.equal(blocks.length, 1, `${post.id}: expected one JSON-LD block`);
-    const data = JSON.parse(blocks[0]);
+    const data = JSON.parse(blocks[0] ?? '') as BlogPosting;
     const url = `${SITE_ORIGIN}/writing/${post.id}/`;
     assert.equal(data['@context'], 'https://schema.org', post.id);
     assert.equal(data['@type'], 'BlogPosting', post.id);
@@ -103,7 +119,7 @@ test('every post has one BlogPosting JSON-LD block that matches the post', () =>
   }
 });
 
-test('pages that are not posts keep og:type website and have no article data', () => {
+await test('pages that are not posts keep og:type website and have no article data', () => {
   const others = listHtmlFiles(dist).filter((rel) => !postFiles.has(rel));
   assert.ok(others.length > 0);
   for (const rel of others) {
@@ -114,7 +130,7 @@ test('pages that are not posts keep og:type website and have no article data', (
   }
 });
 
-test('every page has the five Twitter card tags with name= and none with property=', () => {
+await test('every page has the five Twitter card tags with name= and none with property=', () => {
   const keys = ['card', 'url', 'title', 'description', 'image'].map((k) => `twitter:${k}`);
   for (const rel of listHtmlFiles(dist)) {
     const tags = metaTags(read(rel));
@@ -126,7 +142,7 @@ test('every page has the five Twitter card tags with name= and none with propert
   }
 });
 
-test('Twitter card values match the Open Graph values', () => {
+await test('Twitter card values match the Open Graph values', () => {
   for (const rel of listHtmlFiles(dist)) {
     const html = read(rel);
     for (const key of ['url', 'title', 'description', 'image']) {

@@ -5,19 +5,25 @@ import { test } from 'node:test';
 import { tmpdir } from 'node:os';
 import { brotliCompressSync } from 'node:zlib';
 import { mkdtempSync, writeFileSync } from 'node:fs';
-import { familyName, readBase128, readNameRecords } from './woff2.mjs';
+import { familyName, readBase128, readNameRecords } from './woff2.ts';
 
 const root = join(import.meta.dirname, '..');
 const fontsDir = join(root, 'public', 'fonts');
 const dist = join(root, 'dist');
-const read = (file) => readFileSync(join(root, file), 'utf8');
+const read = (file: string) => readFileSync(join(root, file), 'utf8');
 
 // The upstream font names an older repository than the first line of its own license file.
 const ONEST_COPYRIGHT =
   'Copyright 2021 The Onest Project Authors (https://github.com/simpals/onest)';
 
 const textFile = 'Onest-VariableFont_wght.woff2';
-const fonts = [
+const fonts: {
+  file: string;
+  family: string;
+  license: string;
+  weight: string;
+  copyright?: string;
+}[] = [
   {
     file: textFile,
     family: 'Onest',
@@ -36,25 +42,25 @@ const fonts = [
 const fontFiles = () => readdirSync(fontsDir).filter((file) => file.endsWith('.woff2'));
 
 // Reads the family and sources of each @font-face block. Works on source CSS and on minified CSS.
-function fontFaces(css) {
-  return [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body]) => ({
-    weight: body.match(/font-weight\s*:\s*([^;}]+)/)?.[1].trim(),
-    display: body.match(/font-display\s*:\s*([^;}]+)/)?.[1].trim(),
+function fontFaces(css: string) {
+  return [...css.matchAll(/@font-face\s*{([^}]*)}/g)].map(([, body = '']) => ({
+    weight: /font-weight\s*:\s*([^;}]+)/.exec(body)?.[1]?.trim(),
+    display: /font-display\s*:\s*([^;}]+)/.exec(body)?.[1]?.trim(),
     metrics: ['ascent-override', 'descent-override', 'line-gap-override'].every((name) =>
       body.includes(name),
     ),
-    family: body.match(/font-family\s*:\s*["']?([^;"']+)["']?/)?.[1].trim(),
-    src: body.match(/src\s*:\s*([^;}]+)/)?.[1].trim(),
-    url: body.match(/url\(\s*["']?([^"')]+)["']?\s*\)/)?.[1],
+    family: /font-family\s*:\s*["']?([^;"']+)["']?/.exec(body)?.[1]?.trim(),
+    src: /src\s*:\s*([^;}]+)/.exec(body)?.[1]?.trim(),
+    url: /url\(\s*["']?([^"')]+)["']?\s*\)/.exec(body)?.[1],
   }));
 }
 
-const preloadHrefs = (html) =>
+const preloadHrefs = (html: string) =>
   [...html.matchAll(/<link\b[^>]*\brel="preload"[^>]*>/g)]
-    .map(([tag]) => tag.match(/\bhref="([^"]+)"/)?.[1])
+    .map(([tag]) => /\bhref="([^"]+)"/.exec(tag)?.[1])
     .filter((href) => href?.startsWith('/fonts/'));
 
-test('only the two licensed families ship, with their original copyright records', () => {
+await test('only the two licensed families ship, with their original copyright records', () => {
   assert.deepEqual(fontFiles().toSorted(), fonts.map(({ file }) => file).toSorted());
   for (const { file, family, license, copyright } of fonts) {
     const path = join(fontsDir, file);
@@ -68,7 +74,7 @@ test('only the two licensed families ship, with their original copyright records
   }
 });
 
-test('the text and code stacks use local metric fallbacks and swap in only the weights shipped', () => {
+await test('the text and code stacks use local metric fallbacks and swap in only the weights shipped', () => {
   const css = read('src/styles/global.css');
   assert.match(css, /--font-sans:\s*'Onest', 'Onest Fallback',/);
   assert.match(css, /--font-mono:\s*'JetBrains Mono', 'JetBrains Mono Fallback',/);
@@ -76,27 +82,28 @@ test('the text and code stacks use local metric fallbacks and swap in only the w
   assert.equal(faces.filter(({ url }) => url).length, fonts.length);
   for (const { file, family, weight } of fonts) {
     const hosted = faces.find((face) => face.family === family);
-    assert.equal(hosted?.url, '/fonts/' + file);
+    assert.ok(hosted, family);
+    assert.equal(hosted.url, '/fonts/' + file);
     assert.equal(hosted.weight, weight);
     assert.equal(hosted.display, 'swap');
     const fallbacks = faces.filter((face) => face.family === family + ' Fallback');
     assert.ok(fallbacks.length > 0, family);
     for (const fallback of fallbacks) {
-      assert.match(fallback.src, /^local\('[^']+'\)(?:,\s*local\('[^']+'\))*$/);
+      assert.match(fallback.src ?? '', /^local\('[^']+'\)(?:,\s*local\('[^']+'\))*$/);
       assert.ok(fallback.metrics, family);
     }
   }
 });
 
-test('only code selects the mono stack in the site styles', () => {
+await test('only code selects the mono stack in the site styles', () => {
   const css = read('src/styles/global.css');
   const selectors = [...css.matchAll(/([^{}]+)\{[^{}]*var\(--font-mono\)[^{}]*\}/g)];
   assert.deepEqual(
-    selectors.map((match) => match[1].replace(/\/\*.*?\*\//g, '').trim()),
+    selectors.map((match) => match[1]?.replace(/\/\*.*?\*\//g, '').trim()),
     ['.prose code:not(pre code)', '.prose :is(pre, pre code)'],
   );
   const src = join(root, 'src');
-  for (const file of readdirSync(src, { recursive: true }).filter((name) =>
+  for (const file of readdirSync(src, { recursive: true, encoding: 'utf8' }).filter((name) =>
     /\.(astro|svg)$/.test(name),
   )) {
     assert.doesNotMatch(
@@ -107,13 +114,13 @@ test('only code selects the mono stack in the site styles', () => {
   }
 });
 
-test('only the text font is preloaded in the layout and the build', () => {
+await test('only the text font is preloaded in the layout and the build', () => {
   for (const file of ['src/layouts/Layout.astro', 'dist/index.html']) {
     assert.deepEqual(preloadHrefs(read(file)), ['/fonts/' + textFile], file);
   }
 });
 
-test('both font files and licenses are listed in LICENSE-CONTENT.md and shipped in dist', () => {
+await test('both font files and licenses are listed in LICENSE-CONTENT.md and shipped in dist', () => {
   const text = read('LICENSE-CONTENT.md');
   const cssFiles = readdirSync(join(dist, '_astro')).filter((file) => file.endsWith('.css'));
   const faces = fontFaces(
@@ -130,9 +137,9 @@ test('both font files and licenses are listed in LICENSE-CONTENT.md and shipped 
   }
 });
 
-test('the colophon font list names the families of the font files, not the old family', () => {
+await test('the colophon font list names the families of the font files, not the old family', () => {
   const source = read('src/pages/colophon.astro');
-  const list = source.match(/const fonts = \[([^\]]*)\]/)?.[1];
+  const list = /const fonts = \[([^\]]*)\]/.exec(source)?.[1];
   assert.ok(list, 'no `const fonts = [...]` line in colophon.astro');
   const names = [...list.matchAll(/'([^']+)'/g)].map((m) => m[1]);
   assert.deepEqual(
@@ -143,12 +150,12 @@ test('the colophon font list names the families of the font files, not the old f
   );
 });
 
-test('readBase128 rejects a leading zero byte (WOFF2 spec section 5.1)', () => {
+await test('readBase128 rejects a leading zero byte (WOFF2 spec section 5.1)', () => {
   assert.equal(readBase128(Buffer.from([0x05]), { at: 0 }), 5);
   assert.throws(() => readBase128(Buffer.from([0x80, 0x05]), { at: 0 }), /leading zero/);
 });
 
-test('the WOFF2 reader stops a Brotli stream that expands past the size limit', () => {
+await test('the WOFF2 reader stops a Brotli stream that expands past the size limit', () => {
   // One `name` table entry, with a tiny Brotli stream that expands to 64 MiB of zeros.
   const stream = brotliCompressSync(Buffer.alloc(64 * 1024 * 1024));
   const header = Buffer.alloc(48);

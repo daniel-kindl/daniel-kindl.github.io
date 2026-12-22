@@ -42,6 +42,6 @@ echo "==> browser"
 npx playwright install --only-shell chromium
 
 echo "==> built-site checks"
-node --test "test/*.test.{mjs,ts}"
+node --test "test/*.test.ts"
 
 echo "verify: OK"

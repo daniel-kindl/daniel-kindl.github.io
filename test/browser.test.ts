@@ -5,10 +5,10 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
 import { type Browser, type BrowserContextOptions, chromium, type Page } from 'playwright';
-import { listHtmlFiles } from './site-checks.mjs';
+import { listHtmlFiles } from './site-checks.ts';
 
 const root = join(import.meta.dirname, '..');
-const routes = (listHtmlFiles(join(root, 'dist')) as string[]).map(
+const routes = listHtmlFiles(join(root, 'dist')).map(
   (file) => '/' + file.replace(/(^|\/)index\.html$/, '$1'),
 );
 
