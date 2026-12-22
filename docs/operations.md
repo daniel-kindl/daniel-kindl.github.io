@@ -101,7 +101,7 @@ do not delete the route. No other server has the site, so it goes offline.
 use. The token can read and deploy the Worker `portfolio`. It cannot change another Worker, DNS,
 domains or zone settings, and it cannot create a Worker. If it leaks, delete the token
 `GitHub Actions: deploy portfolio only` in the Cloudflare dashboard, under Manage account > Account
-API tokens. Then create a new one there with the scope Specified Workers, the Worker `portfolio` and
-the role Editor, and replace the secret. The `cf` login cannot create this token.
+API tokens. Then create a new one there: scope Specified Workers, Worker `portfolio`, and Editor under
+Individual Workers. Replace the secret with it. The `cf` login cannot create this token.
 
 To report a vulnerability, see [`SECURITY.md`](../SECURITY.md).
