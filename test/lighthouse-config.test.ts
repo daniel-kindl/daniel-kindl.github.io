@@ -13,7 +13,7 @@ interface AssertionOptions {
 interface LighthouseConfig {
   ci: {
     collect: { numberOfRuns: number };
-    assert: { assertions: Partial<Record<string, [level: string, options: AssertionOptions]>> };
+    assert: { assertions: Record<string, [level: string, options: AssertionOptions]> };
   };
 }
 
@@ -42,9 +42,9 @@ await test('each URL runs at least 3 times', () => {
 });
 
 await test('every assertion is an error and judges the median run, not the best run', () => {
-  for (const [id, assertion] of Object.entries(config.assert.assertions)) {
-    assert.equal(assertion?.[0], 'error', id);
-    assert.equal(assertion[1].aggregationMethod, 'median-run', `${id}: aggregationMethod`);
+  for (const [id, [level, options]] of Object.entries(config.assert.assertions)) {
+    assert.equal(level, 'error', id);
+    assert.equal(options.aggregationMethod, 'median-run', `${id}: aggregationMethod`);
   }
 });
 
