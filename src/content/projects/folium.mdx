@@ -35,7 +35,7 @@ below it, then the rest of the library.
 
 Each book has one of seven colors and keeps it after a restart, an edit and a restore. A finished
 book is a filled spine. A book to read has only a colored edge. Color is never the only sign: each
-spine also has a status icon and an accessible name with the title, author and status.
+spine in the library also has a status icon and an accessible name with the title, author and status.
 
 ## Progress, dates and a yearly goal
 
@@ -65,8 +65,8 @@ mismatch stops the library from opening. Folium leaves the files unchanged and o
 ## Open Library without a backend
 
 One field searches your saved books while you type. Nothing goes over the network until you choose
-**Search Open Library**, by title, author or ISBN. Folium then suggests an edition for the phone's
-language, and you can add it or choose another one.
+**Search Open Library**. You can search by title, author or ISBN. Choose a result, and Folium opens the
+edition that Open Library suggests for the phone's language. You can add it or choose another one.
 
 The client needs no API key and no backend of its own. Requests start only after a user action, run at
 most once per second, honor `Retry-After`, and are never retried automatically. Covers load after
@@ -111,8 +111,8 @@ the APK, and publishes the GitHub release only after signing succeeds.
 Folium is not on Google Play. Every user installs the APK by hand, and Android can ask for
 permission to install an app from an unknown source.
 
-Storage version 4 cannot be read by older app versions. A downgrade needs a backup from the current
-app, or the matching `.bak` file put back by hand.
+Older app versions cannot read storage version 4 or a backup from version 0.4.0. A downgrade needs
+the matching `.bak` file put back by hand, and it loses every change made after the migration.
 
 Backups have a 32 MiB limit. A larger library cannot be exported or restored in the current version.
 
