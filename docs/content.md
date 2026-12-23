@@ -68,11 +68,12 @@ demo:
   with the "Next project" links.
 
 The Kynex captures show a sample workout in version 0.5.0 on a Galaxy A14 5G, without the system
-bars. The other original captures are
+bars. The Folium captures show a sample library in the version 0.4.0 screens on the same phone, also
+without the system bars. They come from the verification build of commit `0f6c1f5`, which has the
+same app code as the release. The other original captures are
 [MazeLab](https://github.com/daniel-kindl/mazelab/blob/b5f55c9/docs/media/demo.png),
-[AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png),
-[Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png)
-and [Folium](https://github.com/daniel-kindl/folium/blob/a469a94/artifacts/android-ui-polish-pixel9a/01-library-dark.png).
+[AxView](https://github.com/daniel-kindl/axview/blob/6b21c87/docs/images/preview.png) and
+[Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png).
 
 ### Write a case study
 

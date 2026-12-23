@@ -93,7 +93,7 @@ await test('each case study screenshot opens its own full-size capture', () => {
     const head = /<article\b.*?<\/header>/s.exec(read(`projects/${id}/index.html`))?.[0] ?? '';
     const images = head.match(/<img\b/g) ?? [];
     const links = (head.match(/<a\b.*?<\/a>/gs) ?? []).filter((link) => link.includes('<img'));
-    assert.equal(images.length, id === 'kynex' ? 3 : 1, id);
+    assert.equal(images.length, ['folium', 'kynex'].includes(id) ? 3 : 1, id);
     assert.equal(links.length, images.length, id + ' needs one link for each screenshot');
     const targets = links.map((link) => extractLinks(/<a\b[^>]*>/.exec(link)?.[0] ?? '')[0]);
     assert.equal(new Set(targets).size, images.length, id + ' links must differ');
