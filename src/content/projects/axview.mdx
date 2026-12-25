@@ -48,9 +48,11 @@ The preview runs in a copy of the app's build output, so a new build can replace
 while a preview is open. The first start copies the full output. Later starts copy only the changed
 files.
 
-The host also keeps a JIT profile in that copy, and the next start replays it. On a small sample app,
-the first render went from 1743 ms to 868 ms and a save shows after 60 ms, before 176 ms. These are
-medians on one Linux machine, from [the pull request](https://github.com/daniel-kindl/axview/pull/58).
+The host also keeps a JIT profile in that copy, and the next start replays it. The launcher loads its
+own UI only when it needs the build window. On a small sample app, the two changes took the first
+render from 1743 ms to 868 ms. A shorter wait after a save took the update from 176 ms to 60 ms. These
+are medians on one Linux machine, from
+[the pull request](https://github.com/daniel-kindl/axview/pull/58).
 
 ## Libraries without a desktop app
 
@@ -64,11 +66,11 @@ once, keeps the list of files and compares only their write times on the next st
 
 ## Snapshots for scripts and agents
 
-The same host renders without a window:
+The same host renders to files, without the preview window:
 
-- `--snapshot` writes one PNG. `--snapshot-all` writes a PNG for each AXAML file of the project and
-  a `summary.txt` with one `ok`, `FAIL` or `skip` line for each file. A failed file does not stop the
-  run.
+- `--snapshot` writes one PNG. `--snapshot-all` writes a PNG for each view of the project and a
+  `summary.txt` with one `ok`, `FAIL` or `skip` line for each AXAML file. A failed file does not stop
+  the run.
 - `--size` and `--theme` set the viewport (Phone, Tablet, Desktop, or a custom size) and the
   light or dark variant. `--fit-content` crops to the content.
 - `--tree` writes the visual tree as JSON, with bounds, classes, text, and the DataContext type.
