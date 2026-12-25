@@ -2,6 +2,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod'; // Correct import for Astro 7
+import { TIMESTAMP } from './lib/videos';
 
 // Project Schema: Validates engineering portfolio items
 const projects = defineCollection({
@@ -52,7 +53,7 @@ const writing = defineCollection({
   }),
 });
 
-const timestamp = z.string().regex(/^(\d+:[0-5])?\d:[0-5]\d$/, 'Use m:ss or h:mm:ss.');
+const timestamp = z.string().regex(TIMESTAMP, 'Use m:ss or h:mm:ss.');
 
 // Video Schema: Validates long YouTube videos. YouTube hosts the video itself.
 const videos = defineCollection({

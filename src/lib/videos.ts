@@ -9,6 +9,9 @@ interface VideoAction {
   external: boolean;
 }
 
+/** `m:ss`, `mm:ss` or `h:mm:ss`. */
+export const TIMESTAMP = /^(\d+:[0-5]\d|[0-5]?\d):[0-5]\d$/;
+
 /** `toSeconds('1:36')` -> `96`. The schema checks the format. */
 export function toSeconds(timestamp: string): number {
   return timestamp.split(':').reduce((total, part) => total * 60 + Number(part), 0);
@@ -29,6 +32,11 @@ export function getPublished<T extends VideoEntry>(videos: T[], showDrafts: bool
   return videos
     .filter(({ data }) => showDrafts || !data.draft)
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
+}
+
+/** With fewer videos, the menu and the home page leave the section out. */
+export function isPromoted(videos: VideoEntry[]): boolean {
+  return videos.length >= 4;
 }
 
 /** The videos of one project, from a list that is newest first. */

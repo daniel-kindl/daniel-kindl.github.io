@@ -1,0 +1,31 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import VideoCard from './VideoCard.astro';
+
+interface Props {
+  videos: CollectionEntry<'videos'>[];
+  headingLevel?: 'h2' | 'h3';
+  /** Load the first poster at once, for the first image of a page. */
+  priority?: boolean;
+}
+const { videos, headingLevel, priority = false }: Props = Astro.props;
+---
+
+<div>
+  {videos.map((video, index) => (
+    <VideoCard {video} {headingLevel} priority={priority && index === 0} />
+  ))}
+</div>
+
+<style>
+  div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 4vw, 3rem);
+  }
+  @media (width < 56rem) {
+    div {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,10 +1,13 @@
 ---
 import Container from '@components/ui/Container.astro';
 import Icon from '@components/ui/Icon.astro';
+import { getPublishedVideos } from '@lib/content';
 import { siteConfig } from '@lib/siteConfig';
+import { isPromoted } from '@lib/videos';
 
 const navItems = [
   { href: '/projects', label: 'Projects' },
+  ...(isPromoted(await getPublishedVideos()) ? [{ href: '/videos', label: 'Videos' }] : []),
   { href: '/writing', label: 'Writing' },
   { href: '/about', label: 'About' },
   { href: '/cv', label: 'CV' },

@@ -6,6 +6,8 @@ import {
   getProjectVideos,
   getPublished,
   getVideoActions,
+  isPromoted,
+  TIMESTAMP,
   toSeconds,
   watchUrl,
 } from './videos.ts';
@@ -26,6 +28,19 @@ await test('a timestamp converts to seconds', () => {
   assert.equal(toSeconds('0:00'), 0);
   assert.equal(toSeconds('01:36'), 96);
   assert.equal(toSeconds('1:02:03'), 3723);
+});
+
+await test('a timestamp takes minutes with one or two digits, and hours', () => {
+  for (const valid of ['0:00', '9:59', '01:36', '10:00', '59:59', '1:02:03', '12:00:00'])
+    assert.match(valid, TIMESTAMP);
+  for (const invalid of ['', '36', '1:6', '1:60', '60:00', '1:2:03', '1:60:00', '1:00 '])
+    assert.doesNotMatch(invalid, TIMESTAMP);
+});
+
+await test('the menu and the home page get videos from the fourth one on', () => {
+  const videos = ['a', 'b', 'c', 'd'].map((id) => video(id, '2026-01-01'));
+  assert.equal(isPromoted(videos.slice(0, 3)), false);
+  assert.equal(isPromoted(videos), true);
 });
 
 await test('the YouTube links carry the start time only when there is one', () => {

@@ -76,6 +76,10 @@ await test('the menu and the home page show videos only from four on', () => {
     assert.ok(!header.includes('/videos'));
     assert.ok(!extractLinks(home).some((link) => link.startsWith('/videos')));
   } else {
-    assert.ok(header.includes('/videos'), 'add Videos to the menu and a row to the home page');
+    assert.ok(header.includes('/videos'), 'the menu has no Videos link');
+    const entries = (html: string) => [
+      ...new Set(extractLinks(html).filter((link) => /^\/videos\/[^/]+$/.test(link))),
+    ];
+    assert.deepEqual(entries(home), entries(read('videos/index.html')).slice(0, 2));
   }
 });

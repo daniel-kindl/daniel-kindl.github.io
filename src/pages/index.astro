@@ -7,13 +7,16 @@ import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
 import ProjectGallery from '@components/portfolio/ProjectGallery.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
-import { getPublishedPosts, getSortedProjects } from '@lib/content';
+import VideoGrid from '@components/videos/VideoGrid.astro';
+import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/content';
+import { isPromoted } from '@lib/videos';
 
 const headline = 'I design and build apps and developer tools.';
 const lead = 'Software engineer in Czechia, working in C# and .NET.';
 const projects = await getSortedProjects();
 const pictured = projects.filter(({ data }) => data.demo).slice(0, 4);
 const others = projects.filter((project) => !pictured.includes(project)).slice(0, 3);
+const videos = await getPublishedVideos();
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
 ---
 
@@ -33,6 +36,17 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
     <h2 class="sr-only">Projects</h2>
     <ProjectGallery projects={pictured} headingLevel="h3" />
   </Container>
+  {isPromoted(videos) && (
+    <Container id="videos" class="videos">
+      <header class="section-head">
+        <h2 class="section-title">Videos</h2>
+        <Button href="/videos" variant="link">
+          All videos <Icon name="arrow" size={18} />
+        </Button>
+      </header>
+      <VideoGrid videos={videos.slice(0, 2)} headingLevel="h3" />
+    </Container>
+  )}
   <Container as="div" class="more">
     <section>
       <header class="section-head">
@@ -82,6 +96,9 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
   }
   .contact a:hover {
     text-decoration-thickness: 2px;
+  }
+  .videos {
+    padding-top: clamp(4rem, 8vw, 6.5rem);
   }
   .more {
     display: grid;

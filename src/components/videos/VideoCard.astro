@@ -5,10 +5,11 @@ import { formatDate, toIsoDate } from '@lib/formatDate';
 
 interface Props {
   video: CollectionEntry<'videos'>;
+  headingLevel?: 'h2' | 'h3';
   /** Load the poster at once, for the first image of a page. */
   priority?: boolean;
 }
-const { video, priority = false }: Props = Astro.props;
+const { video, headingLevel: Heading = 'h2', priority = false }: Props = Astro.props;
 const { title, date, length, poster } = video.data;
 ---
 
@@ -21,9 +22,9 @@ const { title, date, length, poster } = video.data;
     loading={priority ? 'eager' : 'lazy'}
     fetchpriority={priority ? 'high' : 'auto'}
   />
-  <h2 class="item-title">
+  <Heading class="item-title">
     <a href={`/videos/${video.id}`}>{title}</a>
-  </h2>
+  </Heading>
   <p>
     <time datetime={toIsoDate(date)}>{formatDate(date)}</time> · {length}
   </p>
