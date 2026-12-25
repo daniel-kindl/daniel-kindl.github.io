@@ -24,7 +24,7 @@ const { title, youtubeId, poster } = video.data;
       fetchpriority={priority ? 'high' : 'auto'}
     />
     <span class="play">
-      <Icon name="play" size={32} />
+      <Icon name="play" size={28} />
     </span>
   </a>
 </div>
@@ -36,7 +36,7 @@ const { title, youtubeId, poster } = video.data;
     border-radius: 0.75rem;
     background: var(--surface-strong);
   }
-  .player:focus-within {
+  .player:has(:focus-visible) {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
   }
@@ -58,8 +58,8 @@ const { title, youtubeId, poster } = video.data;
     inset: 0;
     display: grid;
     place-items: center;
-    width: 5rem;
-    height: 5rem;
+    width: clamp(3rem, 9vw, 4.5rem);
+    aspect-ratio: 1;
     margin: auto;
     border-radius: 50%;
     color: var(--bg-primary);

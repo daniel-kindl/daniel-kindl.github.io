@@ -64,7 +64,7 @@ const actions = getVideoActions(
           {credits.map(({ kind, work, author, source, license, licenseUrl, changes }) => (
             <p>
               {kind}: <a href={source}>{work}</a> by {author}, <a href={licenseUrl}>{license}</a>.
-              {changes}
+              {changes && ` ${changes}`}
             </p>
           ))}
         </div>

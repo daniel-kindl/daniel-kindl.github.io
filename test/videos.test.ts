@@ -36,6 +36,13 @@ await test('the AxView video and project link to each other', () => {
   assert.ok(extractLinks(read('projects/axview/index.html')).includes('/videos/axview-tour'));
 });
 
+await test('a credit reads as sentences', () => {
+  const text = read('videos/axview-tour/index.html')
+    .replaceAll(/<[^>]*>/g, '')
+    .replaceAll(/\s+/g, ' ');
+  assert.ok(text.includes('Music: Momentum by JMHBM (Beat Mekanik), CC BY 4.0. Shortened, with'));
+});
+
 await test('the video sits between the project header and the case study', () => {
   const html = read('projects/axview/index.html');
   const article = html.slice(html.indexOf('<article'));
