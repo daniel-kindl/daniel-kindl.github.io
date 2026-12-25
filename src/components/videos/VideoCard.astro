@@ -13,7 +13,7 @@ const { video, headingLevel: Heading = 'h2', priority = false }: Props = Astro.p
 const { title, date, length, poster } = video.data;
 ---
 
-<article>
+<div class="card">
   <Image
     src={poster}
     alt=""
@@ -28,13 +28,13 @@ const { title, date, length, poster } = video.data;
   <p>
     <time datetime={toIsoDate(date)}>{formatDate(date)}</time> · {length}
   </p>
-</article>
+</div>
 
 <style>
-  article {
+  .card {
     position: relative;
   }
-  article :global(img) {
+  .card :global(img) {
     width: 100%;
     aspect-ratio: 16 / 9;
     object-fit: cover;
@@ -51,11 +51,11 @@ const { title, date, length, poster } = video.data;
   a:focus-visible {
     outline: none;
   }
-  article:has(a:focus-visible) {
+  .card:has(a:focus-visible) {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
   }
-  article:hover a {
+  .card:hover a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
   }
