@@ -1,0 +1,66 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import { formatDate, toIsoDate } from '@lib/formatDate';
+
+interface Props {
+  video: CollectionEntry<'videos'>;
+  /** Load the poster at once, for the first image of a page. */
+  priority?: boolean;
+}
+const { video, priority = false }: Props = Astro.props;
+const { title, date, length, poster } = video.data;
+---
+
+<article>
+  <Image
+    src={poster}
+    alt=""
+    widths={[480, 800, 1280]}
+    sizes="(width < 56rem) 90vw, 37rem"
+    loading={priority ? 'eager' : 'lazy'}
+    fetchpriority={priority ? 'high' : 'auto'}
+  />
+  <h2 class="item-title">
+    <a href={`/videos/${video.id}`}>{title}</a>
+  </h2>
+  <p>
+    <time datetime={toIsoDate(date)}>{formatDate(date)}</time> · {length}
+  </p>
+</article>
+
+<style>
+  article {
+    position: relative;
+  }
+  article :global(img) {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+    border-radius: 0.75rem;
+  }
+  .item-title {
+    margin-top: 1rem;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  a:focus-visible {
+    outline: none;
+  }
+  article:has(a:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 4px;
+  }
+  article:hover a {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  p {
+    margin-top: 0.25rem;
+    color: var(--text-muted);
+    font: var(--metadata);
+  }
+</style>

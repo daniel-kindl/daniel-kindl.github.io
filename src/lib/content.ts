@@ -1,4 +1,5 @@
 import { getCollection } from 'astro:content';
+import { getPublished } from './videos';
 
 export async function getPublishedPosts() {
   const posts = await getCollection('writing', (post) => !post.data.draft || import.meta.env.DEV);
@@ -12,6 +13,10 @@ export async function getPublishedPosts() {
 export async function getSortedProjects() {
   const projects = await getCollection('projects');
   return projects.sort((a, b) => b.data.weight - a.data.weight || a.id.localeCompare(b.id));
+}
+
+export async function getPublishedVideos() {
+  return getPublished(await getCollection('videos'), import.meta.env.DEV);
 }
 
 /**

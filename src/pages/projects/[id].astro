@@ -11,7 +11,9 @@ import ExternalLink from '@components/ui/ExternalLink.astro';
 import { getProjectTimelineLabel } from '@lib/projectTimeline';
 import { getProjectStatusLabel } from '@lib/projectStatus';
 import { getReadingTime } from '@lib/readingTime';
-import { getRelatedPosts, getSortedProjects } from '@lib/content';
+import VideoPlayer from '@components/videos/VideoPlayer.astro';
+import { getPublishedVideos, getRelatedPosts, getSortedProjects } from '@lib/content';
+import { getProjectVideos } from '@lib/videos';
 
 export async function getStaticPaths() {
   const projects = await getSortedProjects();
@@ -40,6 +42,10 @@ const actions = [
 const row = (demo?.more.length ?? 0) > 0;
 const wide = demo ? row || demo.src.width > demo.src.height : false;
 const relatedPosts = await getRelatedPosts(project.id);
+const { newest: video, others: otherVideos } = getProjectVideos(
+  await getPublishedVideos(),
+  project.id,
+);
 ---
 
 <Layout title={`${title} — Case Study`} description={summary}>
@@ -84,6 +90,24 @@ const relatedPosts = await getRelatedPosts(project.id);
         </div>
       )}
     </header>
+    {video && (
+      <section class="video" data-pagefind-ignore>
+        <h2 class="section-title">Video</h2>
+        <VideoPlayer {video} />
+        <ul>
+          {[video, ...otherVideos].map(({ id, data }) => (
+            <li>
+              <Button href={`/videos/${id}`} variant="link">
+                {data.title} <Icon name="arrow" />
+              </Button>
+            </li>
+          ))}
+        </ul>
+        <Button href="/videos" variant="link">
+          All videos <Icon name="arrow" />
+        </Button>
+      </section>
+    )}
     <ReadingBody {headings}>
       <Content />
       <Fragment slot="continue">
@@ -123,6 +147,16 @@ const relatedPosts = await getRelatedPosts(project.id);
   }
   .actions {
     margin-top: 1.75rem;
+  }
+  .video {
+    max-width: 50rem;
+    margin-bottom: clamp(2.5rem, 5vw, 4rem);
+  }
+  .video .section-title {
+    margin-bottom: 1rem;
+  }
+  .video ul {
+    margin-top: 0.75rem;
   }
   .related {
     margin-bottom: 1rem;
