@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { preview } from 'astro';
 import { type Browser, type BrowserContextOptions, chromium, type Page } from 'playwright';
-import { listHtmlFiles } from './site-checks.ts';
+import { listHtmlFiles, publishedVideos } from './site-checks.ts';
 
 const root = join(import.meta.dirname, '..');
 const routes = listHtmlFiles(join(root, 'dist')).map(
@@ -259,7 +259,14 @@ async function stubYouTube(page: Page) {
 }
 
 void test('a video contacts YouTube only after the visitor starts it', async () => {
-  for (const path of ['/videos/axview-tour/', '/projects/axview/']) {
+  const newest = publishedVideos(join(root, 'src/content/videos')).find(
+    ({ project }) => project === 'axview',
+  );
+  assert.ok(newest);
+  for (const [path, youtubeId] of [
+    ['/videos/axview-tour/', 'FjdN7Dv1a50'],
+    ['/projects/axview/', newest.youtubeId],
+  ] as const) {
     await visit(async (page) => {
       const requests = await stubYouTube(page);
       await page.goto(path, { waitUntil: 'networkidle' });
@@ -269,7 +276,7 @@ void test('a video contacts YouTube only after the visitor starts it', async () 
       await page.getByRole('link', { name: /^Play video/ }).click();
       const frame = page.locator('[data-video-player] iframe');
       await frame.waitFor();
-      const player = 'https://www.youtube-nocookie.com/embed/FjdN7Dv1a50?autoplay=1&start=0';
+      const player = `https://www.youtube-nocookie.com/embed/${youtubeId}?autoplay=1&start=0`;
       assert.equal(await frame.getAttribute('src'), player);
       assert.ok(await frame.getAttribute('title'));
       assert.deepEqual(requests, [player]);

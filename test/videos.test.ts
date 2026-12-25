@@ -3,17 +3,15 @@ import assert from 'node:assert/strict';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { draftIds, extractLinks, listHtmlFiles } from './site-checks.ts';
+import { draftIds, extractLinks, listHtmlFiles, publishedVideos } from './site-checks.ts';
 
 const root = join(import.meta.dirname, '..');
 const dist = join(root, 'dist');
 const videosDir = join(root, 'src', 'content', 'videos');
 const read = (file: string) => readFileSync(join(dist, file), 'utf8');
 const drafts = draftIds(videosDir);
-const published = readdirSync(videosDir)
-  .filter((file) => /\.mdx?$/.test(file))
-  .map((file) => file.replace(/\.mdx?$/, ''))
-  .filter((id) => !drafts.includes(id));
+const videos = publishedVideos(videosDir);
+const published = videos.map(({ id }) => id);
 
 await test('/videos lists every published video', () => {
   assert.ok(published.includes('axview-tour'));
@@ -43,18 +41,32 @@ await test('a credit reads as sentences', () => {
   assert.ok(text.includes('Music: Momentum by JMHBM (Beat Mekanik), CC BY 4.0. Shortened, with'));
 });
 
-await test('the video sits between the project header and the case study', () => {
-  const html = read('projects/axview/index.html');
-  const article = html.slice(html.indexOf('<article'));
-  const player = article.indexOf('data-video-player');
-  assert.ok(article.indexOf('</header>') < player);
-  assert.ok(player < article.indexOf('id="context"'));
-});
-
-await test('a project without a video has no trace of one', () => {
-  const main = /<main\b.*?<\/main>/s.exec(read('projects/mazelab/index.html'))?.[0] ?? '';
-  assert.ok(main);
-  assert.doesNotMatch(main, /data-video-player|\/videos/);
+await test('a project page shows its newest video before the case study and links them all', () => {
+  const projectsDir = join(root, 'src', 'content', 'projects');
+  const projects = readdirSync(projectsDir).map((file) => file.replace(/\.mdx?$/, ''));
+  let without = 0;
+  for (const project of projects) {
+    const html = read(`projects/${project}/index.html`);
+    const article = /<article\b.*?<\/article>/s.exec(html)?.[0] ?? '';
+    assert.ok(article, project);
+    const own = videos.filter((video) => video.project === project);
+    const players = [...article.matchAll(/data-video-player="([^"]*)"/g)];
+    assert.deepEqual(
+      players.map(([, youtubeId]) => youtubeId),
+      own.slice(0, 1).map(({ youtubeId }) => youtubeId),
+      project,
+    );
+    const links = extractLinks(article).filter((link) => link.startsWith('/videos'));
+    const expected = own.map(({ id }) => `/videos/${id}`);
+    assert.deepEqual(links, own.length > 0 ? [...expected, '/videos'] : [], project);
+    if (own.length === 0) without += 1;
+    else {
+      const player = players[0]?.index ?? -1;
+      assert.ok(article.indexOf('</header>') < player, project);
+      assert.ok(player < article.indexOf('id="context"'), project);
+    }
+  }
+  assert.ok(without < projects.length, 'no project has a video');
 });
 
 await test('no built page embeds YouTube or loads a file from it', () => {
