@@ -1,9 +1,9 @@
 # Content
 
-How to add a project or a post. For the code workflow, see
+How to add a project, a post or a video. For the code workflow, see
 [`CONTRIBUTING.md`](../CONTRIBUTING.md).
 
-`src/content.config.ts` defines the two collections and their schemas. Each entry is an `.mdx`
+`src/content.config.ts` defines the three collections and their schemas. Each entry is an `.mdx`
 file. The file name without the extension is the entry `id` and the last part of its URL (ADR #12).
 A frontmatter error fails `npm run typecheck`, the build and CI. The error names the file and the
 field.
@@ -113,6 +113,55 @@ and on its tag pages.
 | `tags`    | Free text. Each tag gets a page at `/writing/tags/<slug>`. Use the text of an existing tag when it fits, so that the posts share one tag page. For example, do not add `dotnet` when `.NET` exists.                                                 |
 | `draft`   | `true` removes the post from the production build and from the RSS feed. `npm run dev` still shows it.                                                                                                                                              |
 | `project` | Optional. The `id` of an entry in `src/content/projects/`. An `id` that does not exist fails the build. The post then links to the project, and the project page lists the post under "Related writing". Use it only for a post about that project. |
+
+## Add a video
+
+A video is a long YouTube video about a project or about software development. Do not add a Short.
+YouTube hosts the video. The repository holds the text and the poster.
+
+1. Upload the video to YouTube and allow embedding.
+2. Save its thumbnail as `src/assets/videos/<slug>.jpg`, 1920 x 1080 pixels.
+3. Create `src/content/videos/<slug>.mdx`. The URL is `/videos/<slug>`.
+4. Write the frontmatter:
+
+   ```yaml
+   ---
+   title: 'Video Title'
+   summary: 'One or two sentences, 50 to 160 characters.'
+   date: 2026-12-26
+   youtubeId: 'FjdN7Dv1a50'
+   length: '2:14'
+   poster: '../../assets/videos/<slug>.jpg'
+   project: axview
+   chapters:
+     - { time: '0:00', title: 'Open a view from the terminal' }
+   credits:
+     - kind: 'Music'
+       work: 'Momentum'
+       author: 'JMHBM (Beat Mekanik)'
+       source: 'https://...'
+       license: 'CC BY 4.0'
+       licenseUrl: 'https://creativecommons.org/licenses/by/4.0/'
+       changes: 'Shortened.'
+   draft: false
+   ---
+   ```
+
+5. Write text below the frontmatter only for a fact that the summary and the chapters do not give.
+
+The video shows on `/videos` and in the site search. It is not in the RSS feed.
+
+| Field            | Rule                                                                                                                                                                                                                    |
+| :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `youtubeId`      | The 11 characters after `v=` in the YouTube address.                                                                                                                                                                    |
+| `length`, `time` | `m:ss` or `h:mm:ss`, in quotes.                                                                                                                                                                                         |
+| `project`        | Optional. The `id` of an entry in `src/content/projects/`. The project page then shows its newest video and links the others. The main button of the video page opens the project. Without a project, it opens YouTube. |
+| `chapters`       | Optional. Use the chapters of the YouTube description.                                                                                                                                                                  |
+| `credits`        | Optional. Add each work that needs a credit, for example music under CC BY.                                                                                                                                             |
+| `draft`          | `true` removes the video from the production build. `npm run dev` still shows it.                                                                                                                                       |
+
+"Videos" joins the main menu, and the home page gets a row of videos, when four videos are
+published. A built-site check fails at the fourth video until the menu has the link.
 
 ## Add media and components
 

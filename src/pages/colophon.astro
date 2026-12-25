@@ -25,7 +25,7 @@ const fonts = ['Onest', 'JetBrains Mono'];
       </div>
       <h2>Content and search</h2>
       <p>
-        The project and writing collections use MDX files in the repository. Zod checks the
+        The project, video and writing collections use MDX files in the repository. Zod checks the
         frontmatter. Pagefind builds a search index after Astro builds the pages. Your browser loads
         the index when you search. If the index fails to load, you can still filter the directory by
         title, summary and topic.
@@ -34,7 +34,7 @@ const fonts = ['Onest', 'JetBrains Mono'];
       <p>
         Pull requests run lint, formatting checks, type checks, tests and a production build. A push
         to
-        <code>master</code> builds the site and deploys it to Cloudflare. Lighthouse checks five
+        <code>master</code> builds the site and deploys it to Cloudflare. Lighthouse checks six
         pages in a separate workflow. A failed Lighthouse check does not stop deployment.
       </p>
       <h2>Visitor data</h2>
@@ -51,6 +51,11 @@ const fonts = ['Onest', 'JetBrains Mono'];
         </li>
         <li>
           Cloudflare sends a header asking your browser to report failed connections to Cloudflare.
+        </li>
+        <li>
+          When you play a video, your browser loads the player from{' '}
+          <code>youtube-nocookie.com</code>, and YouTube gets your request. YouTube can then store
+          data in your browser. Before that, this site sends nothing to YouTube.
         </li>
       </ul>
       <h2>License</h2>
