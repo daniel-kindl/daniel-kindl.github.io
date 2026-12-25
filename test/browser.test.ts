@@ -245,6 +245,72 @@ void test('the CV print button prints once', async () => {
   });
 });
 
+/** Answers for YouTube, so that no test needs it. Returns each request that left the site. */
+async function stubYouTube(page: Page) {
+  const requests: string[] = [];
+  await page.route(
+    (url) => url.origin !== origin,
+    async (route) => {
+      requests.push(route.request().url());
+      await route.fulfill({ contentType: 'text/html', body: '<title>Player</title>' });
+    },
+  );
+  return requests;
+}
+
+void test('a video contacts YouTube only after the visitor starts it', async () => {
+  for (const path of ['/videos/axview-tour/', '/projects/axview/']) {
+    await visit(async (page) => {
+      const requests = await stubYouTube(page);
+      await page.goto(path, { waitUntil: 'networkidle' });
+      await page.locator('[data-video-player]').scrollIntoViewIfNeeded();
+      assert.deepEqual(requests, [], path);
+
+      await page.getByRole('link', { name: /^Play video/ }).click();
+      const frame = page.locator('[data-video-player] iframe');
+      await frame.waitFor();
+      const player = 'https://www.youtube-nocookie.com/embed/FjdN7Dv1a50?autoplay=1&start=0';
+      assert.equal(await frame.getAttribute('src'), player);
+      assert.ok(await frame.getAttribute('title'));
+      assert.deepEqual(requests, [player]);
+      assert.equal(new URL(page.url()).pathname, path);
+    });
+  }
+});
+
+void test('a chapter starts the video there, also from a running player', async () => {
+  await visit(async (page) => {
+    await stubYouTube(page);
+    await page.goto('/videos/axview-tour/');
+    const frame = page.locator('[data-video-player] iframe');
+    const chapters = page.locator('[data-video-start]');
+    const entries = await page.evaluate(() => history.length);
+    await chapters.filter({ hasText: '1:34' }).click();
+    assert.match((await frame.getAttribute('src')) ?? '', /&start=94$/);
+    await chapters.filter({ hasText: '0:24' }).click();
+    assert.equal(await frame.count(), 1);
+    assert.match((await frame.getAttribute('src')) ?? '', /&start=24$/);
+    assert.ok(await frame.evaluate((element) => element === document.activeElement));
+
+    // The player must not add entries that Back has to pass.
+    assert.equal(await page.evaluate(() => history.length), entries);
+  });
+});
+
+void test('without JavaScript the poster and the chapters lead to YouTube', async () => {
+  await visit(
+    async (page) => {
+      await page.goto('/videos/axview-tour/');
+      const watch = 'https://www.youtube.com/watch?v=FjdN7Dv1a50';
+      const poster = page.getByRole('link', { name: /^Play video/ });
+      assert.equal(await poster.getAttribute('href'), watch);
+      const chapter = page.locator('[data-video-start]', { hasText: '1:34' });
+      assert.equal(await chapter.getAttribute('href'), `${watch}&t=94s`);
+    },
+    { javaScriptEnabled: false },
+  );
+});
+
 void test('the site works without JavaScript', async () => {
   await visit(
     async (page) => {

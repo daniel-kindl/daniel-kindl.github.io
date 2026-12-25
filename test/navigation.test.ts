@@ -180,7 +180,8 @@ await test('search offers a labelled input and a browsable directory without the
   assert.match(page, /<input\b[^>]*id="search-input"/);
   const directory = /<ul\b[^>]*id="search-directory".*?<\/ul>/s.exec(page)?.[0] ?? '';
   const files = listHtmlFiles(dist).filter(
-    (file) => file === 'about/index.html' || /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
+    (file) =>
+      file === 'about/index.html' || /^(projects|videos|writing)\/[^/]+\/index\.html$/.test(file),
   );
   for (const file of files) assert.match(read(file), /<\w+\b[^>]*\sdata-pagefind-body\b/, file);
   const urls = files.map((file) => '/' + file.replace('/index.html', ''));
