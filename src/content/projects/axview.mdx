@@ -8,6 +8,7 @@ demo:
 stack: ['C#', '.NET 10', 'Avalonia', 'xUnit', 'GitHub Actions']
 links:
   repository: 'https://github.com/daniel-kindl/axview'
+  release: 'https://github.com/daniel-kindl/axview/releases/latest'
 status: 'development'
 dates:
   start: 2026-10-01
@@ -47,12 +48,27 @@ The preview runs in a copy of the app's build output, so a new build can replace
 while a preview is open. The first start copies the full output. Later starts copy only the changed
 files.
 
+The host also keeps a JIT profile in that copy, and the next start replays it. On a small sample app,
+the first render went from 1743 ms to 868 ms and a save shows after 60 ms, before 176 ms. These are
+medians on one Linux machine, from [the pull request](https://github.com/daniel-kindl/axview/pull/58).
+
+## Libraries without a desktop app
+
+The host needs a desktop app to run in. The shared UI library of an Android app has none. For such a
+library, AxView writes a small shell app into its own data folder. The shell app references the
+library and uses the same Avalonia version. AxView builds it and starts the preview in it.
+
+A change of the library's project files makes the shell app again. Only MSBuild knows the path of an
+import such as `$(Root)/Versions.props`, and one evaluation takes about 0.6 s. So AxView asks MSBuild
+once, keeps the list of files and compares only their write times on the next start.
+
 ## Snapshots for scripts and agents
 
 The same host renders without a window:
 
 - `--snapshot` writes one PNG. `--snapshot-all` writes a PNG for each AXAML file of the project and
-  a `summary.txt` with one `ok` or `FAIL` line for each file. A failed file does not stop the run.
+  a `summary.txt` with one `ok`, `FAIL` or `skip` line for each file. A failed file does not stop the
+  run.
 - `--size` and `--theme` set the viewport (Phone, Tablet, Desktop, or a custom size) and the
   light or dark variant. `--fit-content` crops to the content.
 - `--tree` writes the visual tree as JSON, with bounds, classes, text, and the DataContext type.
@@ -67,8 +83,8 @@ pressed, focus, disabled, and error.
 
 ## Trade-offs
 
-The test project runs against the Avalonia 12 host only. The Avalonia 11 host is checked by the
-compiler, not by tests.
+The host tests run on Avalonia 11.3 and 12.2, but not on 11.0, the oldest version that the host
+supports. CI runs on Linux only. The snapshots need a display, so CI does not run them on a real app.
 
 The gallery sets pseudo-classes in place of real input. It cannot show a state that needs a real
 popup or real focus, such as an open `ComboBox` or a focus adorner.
@@ -81,6 +97,9 @@ runtime assets next to the target app.
 Tagged `v1.0.0` on 2026-10-02 and `v1.1.0` on 2026-10-06. The second release added the Avalonia 12
 host, the control gallery, `--size`, `--theme`, `--tree`, and `--report`. `v1.2.0` on 2026-12-05
 added `--fit-content`, the copy of the build output, and the MIT license. It also fixed 96 DPI
-snapshots on Avalonia 12 and a NuGet package-folder lookup that ended with exit code 4. CI builds, tests, and checks the format on every
-pull request and every push to `main`, and a NuGet audit fails the build on a high or critical
-advisory.
+snapshots on Avalonia 12 and a NuGet package-folder lookup that ended with exit code 4.
+
+`v1.3.0` on 2026-12-25 added the preview of libraries without an app, the faster start and a new
+logo. `--snapshot-all` takes about half the time, and a build that fails now stops a snapshot with
+exit code 4. CI builds, tests, and checks the format on every pull request and every push to `main`,
+and a NuGet audit fails the build on a high or critical advisory.
