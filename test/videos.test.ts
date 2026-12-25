@@ -59,8 +59,12 @@ await test('a project page shows its newest video before the case study and link
     const links = extractLinks(article).filter((link) => link.startsWith('/videos'));
     const expected = own.map(({ id }) => `/videos/${id}`);
     assert.deepEqual(links, own.length > 0 ? [...expected, '/videos'] : [], project);
-    if (own.length === 0) without += 1;
-    else {
+    if (own.length === 0) {
+      without += 1;
+      const main = /<main\b.*?<\/main>/s.exec(html)?.[0] ?? '';
+      assert.ok(main, project);
+      assert.doesNotMatch(main, /data-video-player|\/videos/, project);
+    } else {
       const player = players[0]?.index ?? -1;
       assert.ok(article.indexOf('</header>') < player, project);
       assert.ok(player < article.indexOf('id="context"'), project);
