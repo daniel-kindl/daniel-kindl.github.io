@@ -21,6 +21,7 @@ field.
    stack: ['C#', '.NET 10', 'xUnit']
    links:
      production: 'https://...'
+     play: 'https://...'
      repository: 'https://...'
      release: 'https://...'
    status: 'development'
@@ -37,7 +38,7 @@ No other registration is necessary. The project shows on `/projects` and gets it
 
 | Field       | Rule                                                                                                                                                                  |
 | :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                                      |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "Google Play", "GitHub" and "Release".                                       |
 | `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                                        |
 | `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                             |
 | `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows the first three with a screenshot, and the first of them leads the page. |

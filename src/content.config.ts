@@ -26,6 +26,7 @@ const projects = defineCollection({
       links: z
         .object({
           production: z.url().optional(),
+          play: z.url().optional(),
           repository: z.url().optional(),
           release: z.url().optional(),
         })

@@ -36,6 +36,7 @@ const { Content, headings } = await render(project);
 const { title, summary, dates, status, stack, demo, links } = project.data;
 const actions = [
   { href: links?.production, label: 'Live site' },
+  { href: links?.play, label: 'Google Play' },
   { href: links?.repository, label: 'GitHub' },
   { href: links?.release, label: 'Release' },
 ].filter((action): action is { href: string; label: string } => Boolean(action.href));
