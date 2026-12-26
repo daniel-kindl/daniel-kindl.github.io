@@ -7,16 +7,15 @@ import Icon from '@components/ui/Icon.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
 import ProjectGallery from '@components/portfolio/ProjectGallery.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
-import VideoGrid from '@components/videos/VideoGrid.astro';
+import VideoCard from '@components/videos/VideoCard.astro';
 import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/content';
-import { isPromoted } from '@lib/videos';
 
 const headline = 'I design and build apps and developer tools.';
 const lead = 'Software engineer in Czechia, working in C# and .NET.';
 const projects = await getSortedProjects();
 const pictured = projects.filter(({ data }) => data.demo).slice(0, 4);
 const others = projects.filter((project) => !pictured.includes(project)).slice(0, 3);
-const videos = await getPublishedVideos();
+const recentVideos = (await getPublishedVideos()).slice(0, 4);
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
 ---
 
@@ -36,17 +35,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
     <h2 class="sr-only">Projects</h2>
     <ProjectGallery projects={pictured} headingLevel="h3" />
   </Container>
-  {isPromoted(videos) && (
-    <Container id="videos" class="videos">
-      <header class="section-head">
-        <h2 class="section-title">Videos</h2>
-        <Button href="/videos" variant="link">
-          All videos <Icon name="arrow" size={18} />
-        </Button>
-      </header>
-      <VideoGrid videos={videos.slice(0, 2)} headingLevel="h3" />
-    </Container>
-  )}
   <Container as="div" class="more">
     <section>
       <header class="section-head">
@@ -59,17 +47,32 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
         <ProjectCard {project} headingLevel="h3" pictured={false} />
       ))}
     </section>
-    <section id="writing">
-      <header class="section-head">
-        <h2 class="section-title">Writing</h2>
-        <Button href="/writing" variant="link">
-          All writing <Icon name="arrow" size={18} />
-        </Button>
-      </header>
-      {recentPosts.map((post) => (
-        <WritingPostCard {post} compact headingLevel="h3" />
-      ))}
-    </section>
+    <div class="recent">
+      <section id="writing">
+        <header class="section-head">
+          <h2 class="section-title">Writing</h2>
+          <Button href="/writing" variant="link">
+            All writing <Icon name="arrow" size={18} />
+          </Button>
+        </header>
+        {recentPosts.map((post) => (
+          <WritingPostCard {post} compact headingLevel="h3" />
+        ))}
+      </section>
+      {recentVideos.length > 0 && (
+        <section id="videos">
+          <header class="section-head">
+            <h2 class="section-title">Videos</h2>
+            <Button href="/videos" variant="link">
+              All videos <Icon name="arrow" size={18} />
+            </Button>
+          </header>
+          {recentVideos.map((video) => (
+            <VideoCard {video} compact headingLevel="h3" />
+          ))}
+        </section>
+      )}
+    </div>
   </Container>
 </Layout>
 
@@ -97,8 +100,10 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
   .contact a:hover {
     text-decoration-thickness: 2px;
   }
-  .videos {
-    padding-top: clamp(4rem, 8vw, 6.5rem);
+  .recent {
+    display: grid;
+    align-content: start;
+    gap: 3.5rem;
   }
   .more {
     display: grid;

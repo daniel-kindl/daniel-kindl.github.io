@@ -85,17 +85,11 @@ await test('the footer links YouTube and Instagram', () => {
   assert.ok(links.includes('https://instagram.com/danielkindl.dev'));
 });
 
-await test('the menu and the home page show videos only from four on', () => {
+await test('the home page lists the newest videos, and the menu links them from four on', () => {
   const home = read('index.html');
+  const main = /<main\b.*?<\/main>/s.exec(home)?.[0] ?? '';
+  const links = extractLinks(main).filter((link) => link.startsWith('/videos'));
+  assert.deepEqual(links, ['/videos', ...published.slice(0, 4).map((id) => `/videos/${id}`)]);
   const header = extractLinks(/<header\b.*?<\/header>/s.exec(home)?.[0] ?? '');
-  if (published.length < 4) {
-    assert.ok(!header.includes('/videos'));
-    assert.ok(!extractLinks(home).some((link) => link.startsWith('/videos')));
-  } else {
-    assert.ok(header.includes('/videos'), 'the menu has no Videos link');
-    const entries = (html: string) => [
-      ...new Set(extractLinks(html).filter((link) => /^\/videos\/[^/]+$/.test(link))),
-    ];
-    assert.deepEqual(entries(home), entries(read('videos/index.html')).slice(0, 2));
-  }
+  assert.equal(header.includes('/videos'), published.length >= 4);
 });

@@ -160,8 +160,8 @@ The video shows on `/videos` and in the site search. It is not in the RSS feed.
 | `credits`        | Optional. Add each work that needs a credit, for example music under CC BY.                                                                                                                                             |
 | `draft`          | `true` removes the video from the production build. `npm run dev` still shows it.                                                                                                                                       |
 
-From the fourth published video on, "Videos" is in the main menu and the home page shows the two
-newest videos.
+The home page lists the four newest videos. From the fourth published video on, "Videos" is in the
+main menu.
 
 ## Add media and components
 

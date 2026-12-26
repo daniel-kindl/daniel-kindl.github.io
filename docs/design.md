@@ -28,8 +28,8 @@ less content sets `--measure` and stays aligned to that edge.
 - **Header.** Daniel's name goes home. The links, search and the theme button follow. Below 42rem
   the name takes the first row. Keep the visual order and the tab order the same.
 - **Home.** One statement and the contact links, then the projects with a screenshot, then further
-  projects beside the recent posts. The first project takes the full width. From
-  four videos on, the two newest stand between the projects and the posts.
+  projects beside the recent posts. The first project takes the full width. The
+  recent videos follow the posts, in the same rows without a poster.
 - **Projects.** The same gallery with the status and repository link. The title link covers the
   card. The repository link stays independently clickable.
 - **Writing.** Each row has the headline, summary, date and reading time, with the tags beside it.

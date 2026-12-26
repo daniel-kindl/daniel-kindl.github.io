@@ -34,8 +34,8 @@ export function getPublished<T extends VideoEntry>(videos: T[], showDrafts: bool
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
-/** With fewer videos, the menu and the home page leave the section out. */
-export function isPromoted(videos: VideoEntry[]): boolean {
+/** With fewer videos, the main menu has no link to them. */
+export function isInMenu(videos: VideoEntry[]): boolean {
   return videos.length >= 4;
 }
 

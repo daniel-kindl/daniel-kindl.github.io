@@ -6,22 +6,31 @@ import { formatDate, toIsoDate } from '@lib/formatDate';
 interface Props {
   video: CollectionEntry<'videos'>;
   headingLevel?: 'h2' | 'h3';
+  /** One row of a list, without the poster. */
+  compact?: boolean;
   /** Load the poster at once, for the first image of a page. */
   priority?: boolean;
 }
-const { video, headingLevel: Heading = 'h2', priority = false }: Props = Astro.props;
+const {
+  video,
+  headingLevel: Heading = 'h2',
+  compact = false,
+  priority = false,
+}: Props = Astro.props;
 const { title, date, length, poster } = video.data;
 ---
 
-<div class="card">
-  <Image
-    src={poster}
-    alt=""
-    widths={[480, 800, 1280]}
-    sizes="(width < 56rem) 90vw, 37rem"
-    loading={priority ? 'eager' : 'lazy'}
-    fetchpriority={priority ? 'high' : 'auto'}
-  />
+<div class:list={['card', { compact }]}>
+  {!compact && (
+    <Image
+      src={poster}
+      alt=""
+      widths={[480, 800, 1280]}
+      sizes="(width < 56rem) 90vw, 37rem"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+  )}
   <Heading class="item-title">
     <a href={`/videos/${video.id}`}>{title}</a>
   </Heading>
@@ -43,6 +52,14 @@ const { title, date, length, poster } = video.data;
   .item-title {
     margin-top: 1rem;
   }
+  .compact {
+    border-top: 1px solid var(--border-color);
+    padding-block: 1rem 1.15rem;
+  }
+  .compact .item-title {
+    margin-top: 0;
+    font-size: 1.15rem;
+  }
   a::after {
     content: '';
     position: absolute;
@@ -63,5 +80,8 @@ const { title, date, length, poster } = video.data;
     margin-top: 0.25rem;
     color: var(--text-muted);
     font: var(--metadata);
+  }
+  .compact p {
+    margin-top: 0.15rem;
   }
 </style>
