@@ -39,7 +39,8 @@ less content sets `--measure` and stays aligned to that edge.
   lead project is the one with the highest weight. It has its text and two captures on its tint.
 - **Projects.** The same gallery as on the home page, with the status and repository link. The title
   link covers the card. The repository link stays independently clickable. On the page of a project,
-  the facts stand beside the summary on a wide screen.
+  the facts stand beside the summary on a wide screen. A single phone capture takes that place
+  itself, so the facts then stay below the summary.
 - **Writing.** The newest post leads in larger type. Each row has the headline, summary, date and
   reading time, with the topics beside it as plain links.
 - **Videos.** The newest video leads with its summary. The others follow in a grid of posters with the

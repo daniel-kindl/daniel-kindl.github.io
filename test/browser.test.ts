@@ -151,6 +151,32 @@ void test('one item leads each list page, below the page title in size', async (
   }
 });
 
+void test('the capture or the facts stand beside the summary of a project', async () => {
+  await visit(
+    async (page) => {
+      const beside = async (selector: string) => {
+        const summary = await page.locator('.entry-head .lead').boundingBox();
+        const other = await page.locator(selector).boundingBox();
+        assert.ok(summary && other, selector);
+        return other.x >= summary.x + summary.width && other.y < summary.y + summary.height;
+      };
+      await page.goto('/projects/');
+      const paths = await page
+        .locator('main article :is(h2, h3) a')
+        .evaluateAll((all) => all.map((one) => one.getAttribute('href') ?? ''));
+      const layouts = new Set<string>();
+      for (const path of paths) {
+        await page.goto(path);
+        const phone = (await page.locator('.entry-head.split').count()) > 0;
+        layouts.add(phone ? 'capture' : 'facts');
+        assert.ok(await beside(phone ? '.entry-head .capture' : '.entry-head dl'), path);
+      }
+      assert.equal(layouts.size, 2);
+    },
+    { viewport: { width: 1280, height: 800 } },
+  );
+});
+
 void test('a topic in the writing list has no box, also under the pointer', async () => {
   await visit(async (page) => {
     await page.goto('/writing/');
