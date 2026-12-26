@@ -60,12 +60,14 @@ GROUP BY day ORDER BY day;
 
 The early versions also had progress charts, a weekly schedule, reminders and Health Connect sync. I removed all of them in `v0.2.0`, with their code and permissions. A feature now has to serve logging or the data to stay.
 
+`v0.6.0` brought charts back in a smaller form: a page for each exercise or cardio activity, opened from its name in a finished workout, and a weekly chart of the sets for each muscle. They read the workouts that are already saved, and the database did not change.
+
 ## Trade-offs
 
-Without charts, a question about progress needs SQL. Without cloud sync, a new phone needs a backup file.
+The charts answer fixed questions: the progress of one exercise or cardio activity, and the weekly sets for each muscle. Any other question about progress needs SQL. Without cloud sync, a new phone needs a backup file.
 
-My reference phone is a Galaxy A14 5G. With 1,000 workouts on it, opening the history can still take longer than my 150 ms target.
+My reference phone is a Galaxy A14 5G. With 1,000 workouts on it, the 95th percentile for a move between screens is about 145 ms. That is only just under my 150 ms limit.
 
 ## Outcome
 
-`v0.2.0` came out on 2026-12-18 and `v0.5.0` on 2026-12-20. The signed APK is on GitHub and needs Android 15 or later. For an update, the app downloads the new APK and checks its size, version and signing certificate. Android then asks you to confirm the install.
+`v0.2.0` came out on 2026-12-18, `v0.5.0` on 2026-12-20 and `v0.6.0` on 2026-12-26. The signed APK is on GitHub and needs Android 15 or later. For an update, the app downloads the new APK and checks its size, version and signing certificate. Android then asks you to confirm the install.

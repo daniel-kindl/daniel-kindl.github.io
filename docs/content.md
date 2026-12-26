@@ -153,6 +153,7 @@ The video shows on `/videos` and in the site search. It is not in the RSS feed.
 
 | Field            | Rule                                                                                                                                                                                                                    |
 | :--------------- | :---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `date`           | The day of the upload. For two videos on one day, add the UTC time to the newer one, for example `2026-12-26T13:38:08Z`.                                                                                                |
 | `youtubeId`      | The 11 characters after `v=` in the YouTube address.                                                                                                                                                                    |
 | `length`, `time` | `m:ss` or `h:mm:ss`, in quotes.                                                                                                                                                                                         |
 | `project`        | Optional. The `id` of an entry in `src/content/projects/`. The project page then shows its newest video and links the others. The main button of the video page opens the project. Without a project, it opens YouTube. |
