@@ -4,8 +4,8 @@ import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
 import Button from '@components/ui/Button.astro';
 import Icon from '@components/ui/Icon.astro';
+import LeadProject from '@components/portfolio/LeadProject.astro';
 import ProjectCard from '@components/portfolio/ProjectCard.astro';
-import ProjectGallery from '@components/portfolio/ProjectGallery.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
 import VideoCard from '@components/videos/VideoCard.astro';
 import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/content';
@@ -13,9 +13,8 @@ import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/c
 const headline = 'I design and build apps and developer tools.';
 const lead = 'Software engineer in Czechia, working in C# and .NET.';
 const projects = await getSortedProjects();
-const pictured = projects.filter(({ data }) => data.demo).slice(0, 4);
-const others = projects.filter((project) => !pictured.includes(project)).slice(0, 3);
-const recentVideos = (await getPublishedVideos()).slice(0, 4);
+const [leadProject, ...others] = projects.filter(({ data }) => data.demo).slice(0, 3);
+const [newestVideo] = await getPublishedVideos();
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
 ---
 
@@ -31,63 +30,56 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
       <a href={siteConfig.socials.linkedin}>LinkedIn</a>
     </div>
   </Container>
-  <Container id="projects">
+  <Container id="projects" class="gallery">
     <h2 class="sr-only">Projects</h2>
-    <ProjectGallery projects={pictured} headingLevel="h3" />
+    {leadProject && <LeadProject project={leadProject} />}
+    <div class="cards">
+      {others.map((project) => (
+        <ProjectCard {project} headingLevel="h3" />
+      ))}
+    </div>
+    <Button href="/projects" variant="link">
+      All projects <Icon name="arrow" size={18} />
+    </Button>
   </Container>
-  <Container as="div" class="more">
-    <section>
+  {newestVideo && (
+    <Container id="videos" class="block">
       <header class="section-head">
-        <h2 class="section-title">More projects</h2>
-        <Button href="/projects" variant="link">
-          All projects <Icon name="arrow" size={18} />
+        <h2 class="section-title">Latest video</h2>
+        <Button href="/videos" variant="link">
+          All videos <Icon name="arrow" size={18} />
         </Button>
       </header>
-      {others.map((project) => (
-        <ProjectCard {project} headingLevel="h3" pictured={false} />
-      ))}
-    </section>
-    <div class="recent">
-      <section id="writing">
-        <header class="section-head">
-          <h2 class="section-title">Writing</h2>
-          <Button href="/writing" variant="link">
-            All writing <Icon name="arrow" size={18} />
-          </Button>
-        </header>
-        {recentPosts.map((post) => (
-          <WritingPostCard {post} compact headingLevel="h3" />
-        ))}
-      </section>
-      {recentVideos.length > 0 && (
-        <section id="videos">
-          <header class="section-head">
-            <h2 class="section-title">Videos</h2>
-            <Button href="/videos" variant="link">
-              All videos <Icon name="arrow" size={18} />
-            </Button>
-          </header>
-          {recentVideos.map((video) => (
-            <VideoCard {video} compact headingLevel="h3" />
-          ))}
-        </section>
-      )}
-    </div>
+      <VideoCard video={newestVideo} headingLevel="h3" feature />
+    </Container>
+  )}
+  <Container id="writing" class="block">
+    <header class="section-head">
+      <h2 class="section-title">Writing</h2>
+      <Button href="/writing" variant="link">
+        All writing <Icon name="arrow" size={18} />
+      </Button>
+    </header>
+    {recentPosts.map((post) => (
+      <WritingPostCard {post} compact headingLevel="h3" />
+    ))}
   </Container>
 </Layout>
 
 <style>
   .intro {
-    display: grid;
-    grid-template-columns: minmax(0, 1.9fr) minmax(0, 1fr);
-    align-items: end;
-    gap: 1.5rem 3rem;
-    padding-block: clamp(2.25rem, 5.5vw, 4.5rem) clamp(2rem, 4.5vw, 3.5rem);
+    padding-block: clamp(3rem, 8vw, 6.5rem) clamp(2.5rem, 6vw, 5rem);
+  }
+  .intro .title {
+    max-width: 11em;
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.06;
   }
   .contact {
     display: flex;
-    flex-direction: column;
-    align-items: flex-start;
+    flex-wrap: wrap;
+    column-gap: 1.75rem;
+    margin-top: 1.25rem;
     font-weight: 500;
   }
   .contact a {
@@ -100,25 +92,19 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
   .contact a:hover {
     text-decoration-thickness: 2px;
   }
-  .recent {
+  .cards {
     display: grid;
-    align-content: start;
-    gap: 3.5rem;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2.5rem 1.5rem;
+    margin-block: 1.5rem;
   }
-  .more {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-    gap: 3.5rem clamp(2.5rem, 5vw, 4.5rem);
+  .block {
     padding-top: clamp(4rem, 8vw, 6.5rem);
   }
   @media (width < 56rem) {
-    .intro,
-    .more {
+    .cards {
       grid-template-columns: minmax(0, 1fr);
-    }
-    .contact {
-      flex-flow: row wrap;
-      column-gap: 1.5rem;
+      margin-top: 2.5rem;
     }
   }
 </style>

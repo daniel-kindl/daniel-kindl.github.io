@@ -70,6 +70,29 @@ await test('the homepage shows projects with screenshots first, then recent post
   assert.deepEqual(entries(home, 'writing'), posts.slice(0, 4));
 });
 
+await test('the home page leads with one project and two more, and names no others', () => {
+  const main = /<main\b.*?<\/main>/s.exec(read('index.html'))?.[0] ?? '';
+  const cards = main.match(/<article\b.*?<\/article>/gs) ?? [];
+  const projects = cards.filter((card) => card.includes('href="/projects/'));
+  assert.equal(projects.length, 3);
+  assert.equal((projects[0]?.match(/<img\b/g) ?? []).length, 2);
+  assert.doesNotMatch(main, /More projects/);
+});
+
+await test('the social links in the footer have a logo, a hidden name and a tooltip', () => {
+  const footer = /<footer\b.*?<\/footer>/s.exec(read('index.html'))?.[0] ?? '';
+  const links = (footer.match(/<a\b.*?<\/a>/gs) ?? []).filter((link) =>
+    link.includes('target="_blank"'),
+  );
+  const names = links.map((link) => {
+    assert.match(link, /<svg\b[^>]*aria-hidden="true"/);
+    const tooltip = /<a\b[^>]*\btitle="([^"]+)"/.exec(link)?.[1] ?? '';
+    assert.match(link, new RegExp(`class="sr-only"[^>]*>\\s*${tooltip}\\s*<`));
+    return tooltip;
+  });
+  assert.deepEqual(names, ['GitHub', 'LinkedIn', 'Bluesky', 'X', 'YouTube', 'Instagram']);
+});
+
 await test('each project screenshot has alt text and belongs to a linked project', () => {
   for (const file of ['index.html', 'projects/index.html']) {
     const cards = (read(file).match(/<article\b.*?<\/article>/gs) ?? []).filter((card) =>

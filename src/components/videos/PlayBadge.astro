@@ -1,0 +1,22 @@
+---
+import Icon from '@components/ui/Icon.astro';
+---
+
+<span>
+  <Icon name="play" size={28} />
+</span>
+
+<style>
+  span {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(3rem, 9vw, 4.5rem);
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    color: var(--bg-primary);
+    background: var(--text-primary);
+  }
+</style>

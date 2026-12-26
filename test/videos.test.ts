@@ -85,9 +85,14 @@ await test('the footer links YouTube and Instagram', () => {
   assert.ok(links.includes('https://instagram.com/danielkindl.dev'));
 });
 
-await test('the home page lists the newest videos', () => {
-  const home = read('index.html');
-  const main = /<main\b.*?<\/main>/s.exec(home)?.[0] ?? '';
-  const links = extractLinks(main).filter((link) => link.startsWith('/videos'));
-  assert.deepEqual(links, ['/videos', ...published.slice(0, 4).map((id) => `/videos/${id}`)]);
+await test('the home page shows the newest video, between the projects and the posts', () => {
+  const main = /<main\b.*?<\/main>/s.exec(read('index.html'))?.[0] ?? '';
+  const links = extractLinks(main);
+  const [newest = ''] = published;
+  assert.deepEqual(
+    links.filter((link) => link.startsWith('/videos')),
+    ['/videos', `/videos/${newest}`],
+  );
+  assert.ok(links.lastIndexOf('/projects') < links.indexOf('/videos'));
+  assert.ok(links.indexOf('/videos') < links.findIndex((link) => link.startsWith('/writing')));
 });
