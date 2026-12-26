@@ -1,11 +1,19 @@
 ---
 import ExternalLink from '@components/ui/ExternalLink.astro';
 import Icon from '@components/ui/Icon.astro';
+import Logo from '@components/ui/Logo.astro';
 import Container from '@components/ui/Container.astro';
 import { mailto, siteConfig } from '@lib/siteConfig';
 
 const currentYear = new Date().getFullYear();
-const { github, linkedin, bluesky, x, youtube, instagram } = siteConfig.socials;
+const socials = [
+  { name: 'github', label: 'GitHub' },
+  { name: 'linkedin', label: 'LinkedIn' },
+  { name: 'bluesky', label: 'Bluesky' },
+  { name: 'x', label: 'X' },
+  { name: 'youtube', label: 'YouTube' },
+  { name: 'instagram', label: 'Instagram' },
+] as const;
 ---
 
 <footer>
@@ -15,25 +23,13 @@ const { github, linkedin, bluesky, x, youtube, instagram } = siteConfig.socials;
       <a class="address" href={mailto}>
         {siteConfig.email}
       </a>
-      <div class="links">
-        <ExternalLink href={github} showIcon={false}>
-          GitHub
-        </ExternalLink>
-        <ExternalLink href={linkedin} showIcon={false}>
-          LinkedIn
-        </ExternalLink>
-        <ExternalLink href={bluesky} showIcon={false}>
-          Bluesky
-        </ExternalLink>
-        <ExternalLink href={x} showIcon={false}>
-          X
-        </ExternalLink>
-        <ExternalLink href={youtube} showIcon={false}>
-          YouTube
-        </ExternalLink>
-        <ExternalLink href={instagram} showIcon={false}>
-          Instagram
-        </ExternalLink>
+      <div class="socials">
+        {socials.map(({ name, label }) => (
+          <ExternalLink href={siteConfig.socials[name]} showIcon={false} title={label}>
+            <Logo {name} />
+            <span class="sr-only">{label}</span>
+          </ExternalLink>
+        ))}
       </div>
     </div>
     <div class="credits">
@@ -85,6 +81,20 @@ const { github, linkedin, bluesky, x, youtube, instagram } = siteConfig.socials;
   footer :global(a:hover) {
     text-decoration: underline;
     text-underline-offset: 0.25em;
+  }
+  /* The logos, not their 44px targets, line up with the edges of the page. */
+  .socials {
+    display: flex;
+    flex-wrap: wrap;
+    margin-inline: -0.7rem;
+  }
+  .socials :global(a) {
+    justify-content: center;
+    min-width: 2.75rem;
+    border-radius: 0.5rem;
+  }
+  .socials :global(a:hover) {
+    background: var(--surface-strong);
   }
   .address {
     font-size: clamp(1.4rem, 3vw, 2rem);

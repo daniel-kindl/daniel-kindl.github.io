@@ -94,6 +94,44 @@ void test('text at 200% fits on a phone', async () => {
   );
 });
 
+void test('the social links stand in one row on a phone and are easy to tap', async () => {
+  await visit(
+    async (page) => {
+      await page.goto('/');
+      const boxes = await page
+        .locator('footer a[target="_blank"]')
+        .evaluateAll((links) =>
+          links.map((link) => link.getBoundingClientRect().toJSON() as DOMRect),
+        );
+      assert.equal(boxes.length, 6);
+      assert.equal(new Set(boxes.map(({ top }) => top)).size, 1);
+      for (const { width, height } of boxes) assert.ok(width >= 44 && height >= 44);
+    },
+    { viewport: { width: 320, height: 800 } },
+  );
+});
+
+void test('the size of a home page heading follows its importance', async () => {
+  for (const width of [360, 1280]) {
+    await visit(
+      async (page) => {
+        await page.goto('/');
+        const size = (selector: string) =>
+          page
+            .locator(selector)
+            .first()
+            .evaluate((element) => parseFloat(getComputedStyle(element).fontSize));
+        const statement = await size('h1');
+        const lead = await size('main article h3');
+        const section = await size('main h2:not(.sr-only)');
+        const card = await size('main article:nth-of-type(2) h3');
+        assert.ok(statement > lead && lead > section && section > card, String(width));
+      },
+      { viewport: { width, height: 800 } },
+    );
+  }
+});
+
 void test('the theme follows the system until the visitor selects one', async () => {
   await visit(
     async (page) => {

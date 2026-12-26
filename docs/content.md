@@ -35,17 +35,17 @@ field.
 
 No other registration is necessary. The project shows on `/projects` and gets its own page.
 
-| Field       | Rule                                                                                                                                                    |
-| :---------- | :------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                        |
-| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                          |
-| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                               |
-| `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows up to four with a screenshot, then the next three as text. |
+| Field       | Rule                                                                                                                                                                  |
+| :---------- | :-------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `links`     | Each link is optional. The case study shows the available links in order as "Live site", "GitHub" and "Release".                                                      |
+| `status`    | One of `development`, `finished`, `maintaining` or `archived`.                                                                                                        |
+| `dates.end` | Use `null` for an ongoing project. The timeline then ends with "Present".                                                                                             |
+| `weight`    | An integer. A higher weight comes first. `/projects` shows all projects. The home page shows the first three with a screenshot, and the first of them leads the page. |
 
 ### Project screenshots
 
 Add an optional `demo` to project frontmatter. Use a real capture in `src/assets/projects/`.
-`/projects` and the case study show it on a tinted panel. The home page does so for the first four
+`/projects` and the case study show it on a tinted panel. The home page does so for the first three
 projects with a `demo`. Each capture in the case study links to its full-size image. Ocho uses the following fields.
 
 ```yaml
@@ -160,7 +160,7 @@ The video shows on `/videos` and in the site search. It is not in the RSS feed.
 | `credits`        | Optional. Add each work that needs a credit, for example music under CC BY.                                                                                                                                             |
 | `draft`          | `true` removes the video from the production build. `npm run dev` still shows it.                                                                                                                                       |
 
-The home page lists the four newest videos.
+The home page shows the newest video.
 
 ## Add media and components
 

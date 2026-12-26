@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
-import Icon from '@components/ui/Icon.astro';
+import PlayBadge from './PlayBadge.astro';
 import { watchUrl } from '@lib/videos';
 
 interface Props {
@@ -23,9 +23,7 @@ const { title, youtubeId, poster } = video.data;
       loading={priority ? 'eager' : 'lazy'}
       fetchpriority={priority ? 'high' : 'auto'}
     />
-    <span class="play">
-      <Icon name="play" size={28} />
-    </span>
+    <PlayBadge />
   </a>
 </div>
 
@@ -53,19 +51,7 @@ const { title, youtubeId, poster } = video.data;
     height: 100%;
     object-fit: cover;
   }
-  .play {
-    position: absolute;
-    inset: 0;
-    display: grid;
-    place-items: center;
-    width: clamp(3rem, 9vw, 4.5rem);
-    aspect-ratio: 1;
-    margin: auto;
-    border-radius: 50%;
-    color: var(--bg-primary);
-    background: var(--text-primary);
-  }
-  a:hover .play {
+  a:hover :global(span) {
     background: var(--text-muted);
   }
 </style>

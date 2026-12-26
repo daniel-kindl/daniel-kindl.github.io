@@ -1,0 +1,118 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { project }: Props = Astro.props;
+const { title, summary, stack, demo } = project.data;
+const wide = demo ? demo.src.width > demo.src.height : false;
+// A wide capture stands alone. Two phone captures stand side by side.
+const captures = demo ? [demo, ...demo.more].slice(0, wide ? 1 : 2) : [];
+---
+
+<article style={`--tint: var(--tint-${demo?.tint ?? 'slate'})`} data-pagefind-ignore>
+  <div class="text">
+    <h3>
+      <a href={`/projects/${project.id}`}>{title}</a>
+    </h3>
+    <p class="summary">{summary}</p>
+    <p class="meta">{stack.slice(0, 3).join(', ')}</p>
+  </div>
+  <div class:list={['captures', { wide }]}>
+    {captures.map(({ src, alt }, index) => (
+      <Image
+        {src}
+        {alt}
+        widths={wide ? [480, 800, 1280] : [240, 400, 544]}
+        sizes={wide ? '(width < 56rem) 90vw, 40rem' : '(width < 56rem) 40vw, 16rem'}
+        loading="eager"
+        fetchpriority={index === 0 ? 'high' : 'auto'}
+      />
+    ))}
+  </div>
+</article>
+
+<style>
+  article {
+    position: relative;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--tint);
+  }
+  .text {
+    padding: clamp(1.5rem, 5vw, 3.5rem);
+  }
+  h3 {
+    font-size: clamp(2rem, 4.6vw, 3.5rem);
+    font-weight: 600;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+  }
+  .summary {
+    max-width: 28rem;
+    margin-top: 1rem;
+    font-size: 1.1rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .meta {
+    margin-top: 0.5rem;
+    font: var(--metadata);
+  }
+  a {
+    outline: none;
+  }
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+  article:has(a:hover) a {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.15em;
+  }
+  article:has(a:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 4px;
+  }
+  .captures {
+    display: flex;
+    justify-content: center;
+    gap: clamp(1rem, 3vw, 2.25rem);
+    height: clamp(16rem, 60vw, 24rem);
+    padding-inline: clamp(1.5rem, 5vw, 3.5rem);
+  }
+  .captures :global(img) {
+    flex: 0 1 16rem;
+    align-self: start;
+    min-width: 0;
+    border-radius: 1.1rem;
+  }
+  .captures :global(img + img) {
+    margin-top: 3rem;
+  }
+  .wide {
+    padding-right: 0;
+  }
+  .wide :global(img) {
+    flex: none;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    border-radius: 0.5rem 0 0;
+  }
+  @media (width >= 56rem) {
+    article {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+      align-items: center;
+    }
+    .captures {
+      height: 31rem;
+      padding: 3.5rem 3.5rem 0 0;
+    }
+  }
+</style>

@@ -10,8 +10,6 @@ interface Props {
   /** Add the status and the repository link. */
   details?: boolean;
   priority?: boolean;
-  /** Set to false for a text entry without the screenshot. */
-  pictured?: boolean;
 }
 
 const {
@@ -19,10 +17,8 @@ const {
   headingLevel: Heading = 'h2',
   details = false,
   priority = false,
-  pictured = true,
 }: Props = Astro.props;
-const { title, summary, stack, links, status } = project.data;
-const demo = pictured ? project.data.demo : undefined;
+const { title, summary, stack, links, status, demo } = project.data;
 ---
 
 <article class:list={{ pictured: demo }} data-pagefind-ignore>

@@ -19,6 +19,8 @@ initial theme. A visitor can override it with the sun or moon button.
   the header. Keep JetBrains Mono for code. Preload only Onest. See
   [the font licenses](../LICENSE-CONTENT.md).
 - Icons are 24px line drawings in `Icon.astro` with one stroke width.
+- The social links in the footer are the solid logos in `Logo.astro`, in the text color. This is the
+  one exception to the line drawings. Each has a hidden name and a tooltip. Other links stay text.
 
 ## Layout
 
@@ -27,9 +29,9 @@ less content sets `--measure` and stays aligned to that edge.
 
 - **Header.** Daniel's name goes home. The links, search and the theme button follow. Below 42rem
   the name takes the first row. Keep the visual order and the tab order the same.
-- **Home.** One statement and the contact links, then the projects with a screenshot, then further
-  projects beside the recent posts. The first project takes the full width. The
-  recent videos follow the posts, in the same rows without a poster.
+- **Home.** One clear order: the statement with the contact links, the lead project, two more projects
+  with a screenshot, the newest video and the recent posts. The heading sizes follow that order. The
+  lead project is the one with the highest weight. It has its text and two captures on its tint.
 - **Projects.** The same gallery with the status and repository link. The title link covers the
   card. The repository link stays independently clickable.
 - **Writing.** Each row has the headline, summary, date and reading time, with the tags beside it.
