@@ -66,7 +66,7 @@ fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
 
 Phase is never carried by color alone. The plate, the uppercase label, the audio tone and the haptic all say the same thing.
 
-All four signal colors are already in use. A red error during work would be red on red, so errors get a separate tinted plate inside the layout. A mid-session error waits for the next rest interval so it never covers the running clock.
+All four signal colors are already in use. A red error during work would be red on red, so errors get a separate tinted plate inside the layout.
 
 ## Distribution: GitHub and Google Play
 
@@ -80,7 +80,7 @@ Kotlin, detekt, and Android Lint all run with warnings-as-errors, and every publ
 
 ## Trade-offs
 
-The GitHub channel costs discovery and forces every user through the "install unknown apps" prompt. What it buys is that a release reaches devices the moment CI tags it, with no review queue in between, and the in-app updater closes the loop from there. The Play flavor covers users who want the store, at the price of a second build to keep working.
+The GitHub channel costs discovery and forces every user through the "install unknown apps" prompt. What it buys is that I can publish a release without waiting for a store review, and the in-app updater finds it. The Play flavor covers users who want the store, at the price of a second build to keep working.
 
 Disabling Material You gives up personalization that Android users reasonably expect. I don't think a timer that encodes meaning in color can delegate its palette to a wallpaper. Work has to be red on every device.
 
