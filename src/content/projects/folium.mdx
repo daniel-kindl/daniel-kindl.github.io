@@ -65,8 +65,12 @@ mismatch stops the library from opening. Folium leaves the files unchanged and o
 ## Open Library without a backend
 
 One field searches your saved books while you type. Nothing goes over the network until you choose
-**Search Open Library**. You can search by title, author or ISBN. Choose a result, and Folium opens the
+**Search Open Library** or scan a barcode. You can search by title, author or ISBN. Choose a result, and Folium opens the
 edition that Open Library suggests for the phone's language. You can add it or choose another one.
+
+Since version 0.5.0, **Scan barcode** reads the ISBN from the back of a book and searches for it at
+once. The Google scanner in Google Play services uses the camera, so Folium asks for no camera
+permission. A phone without Google Play services shows no scan button, and you can type the ISBN.
 
 The client needs no API key and no backend of its own. Requests start only after a user action, run at
 most once per second, honor `Retry-After`, and are never retried automatically. Covers load after
@@ -97,8 +101,8 @@ CI runs on every pull request and every push to `main`:
 - Mutation testing with Stryker.NET on the domain, storage and update code, with a minimum score of 70%.
 - A CRAP score of 8 or less for each method.
 
-CI has no phone. A [separate script](https://github.com/daniel-kindl/folium/blob/v0.4.0/docs/device-verification.md)
-drives the real app on a connected one, with 12 flows such as adding a book, restoring a backup and
+CI has no phone. A [separate script](https://github.com/daniel-kindl/folium/blob/v0.5.1/docs/device-verification.md)
+drives the real app on a connected one, with 13 flows such as adding a book, restoring a backup and
 recovering from a missing cover file. It finds each control by its accessible name, then checks the
 screen and the saved library file. The build it uses has its own application ID and a fake Open
 Library, so an installed Folium stays unchanged.
@@ -118,7 +122,8 @@ Backups have a 32 MiB limit. A larger library cannot be exported or restored in 
 
 ## Outcome
 
-Four releases so far: `v0.1.0` on 2026-11-11, `v0.2.0` on 2026-11-13 with update checks and a
-one-click signed release, `v0.3.0` on 2026-11-22 with shelves, and `v0.4.0` on 2026-12-23 with the
-book spines, reading progress and stats. The APK is on the [latest GitHub release](https://github.com/daniel-kindl/folium/releases/latest). Folium is
+Six releases so far: `v0.1.0` on 2026-11-11, `v0.2.0` on 2026-11-13 with update checks and a
+one-click signed release, `v0.3.0` on 2026-11-22 with shelves, `v0.4.0` on 2026-12-23 with the
+book spines, reading progress and stats, and `v0.5.0` and `v0.5.1` on 2026-12-26 with the barcode
+scanner and fixes. The APK is on the [latest GitHub release](https://github.com/daniel-kindl/folium/releases/latest). Folium is
 MIT-licensed.
