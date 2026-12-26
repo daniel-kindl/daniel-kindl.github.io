@@ -35,10 +35,10 @@ await test('the AxView video and project link to each other', () => {
 });
 
 await test('a credit reads as sentences', () => {
-  const text = read('videos/axview-tour/index.html')
-    .replaceAll(/<[^>]*>/g, '')
-    .replaceAll(/\s+/g, ' ');
-  assert.ok(text.includes('Music: Momentum by JMHBM (Beat Mekanik), CC BY 4.0. Shortened, with'));
+  assert.match(
+    read('videos/axview-tour/index.html'),
+    /Music: <a\b[^>]*>Momentum<\/a> by JMHBM \(Beat Mekanik\), <a\b[^>]*>CC BY 4\.0<\/a>\.\s+Shortened, with/,
+  );
 });
 
 await test('a project page shows its newest video before the case study and links them all', () => {
