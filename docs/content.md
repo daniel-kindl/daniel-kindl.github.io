@@ -51,7 +51,7 @@ projects with a `demo`. Each capture in the case study links to its full-size im
 ```yaml
 demo:
   src: '../../assets/projects/ocho.png'
-  alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
+  alt: 'Work phase with 19 seconds left in round 2 of 8. A strip at the top shows the whole workout. Pause and Stop sit below the countdown.'
   tint: red
 ```
 
@@ -70,10 +70,10 @@ demo:
 The Kynex captures show a sample workout in version 0.5.0 on a Galaxy A14 5G, without the system
 bars. The Folium captures show a sample library in the version 0.4.0 screens on the same phone, also
 without the system bars. They come from the verification build of commit `0f6c1f5`, which has the
-same app code as the release. The other original captures are
-[MazeLab](https://github.com/daniel-kindl/mazelab/blob/b5f55c9/docs/media/demo.png),
-[AxView](https://github.com/daniel-kindl/axview/blob/7217c34/docs/images/preview.png) and
-[Ocho](https://github.com/daniel-kindl/ocho/blob/9611a1e/website/public/screenshots/v3/tabata-work.png).
+same app code as the release. The Ocho capture shows a Tabata in version 3.9.0 on the same phone, also
+without the system bars. The other original captures are
+[MazeLab](https://github.com/daniel-kindl/mazelab/blob/b5f55c9/docs/media/demo.png) and
+[AxView](https://github.com/daniel-kindl/axview/blob/7217c34/docs/images/preview.png).
 
 ### Write a case study
 
@@ -180,7 +180,7 @@ import phaseScreen from '@assets/projects/ocho-phase-screen.png';
 
 | Phase  | Light plate                | On-plate |
 | ------ | -------------------------- | -------- |
-| `WORK` | <Swatch color="#E5484D" /> | White    |
+| `WORK` | <Swatch color="#D13B40" /> | White    |
 ```
 
 - Give `Figure` one source. Use `src` for an imported image, `diagram` for an imported SVG

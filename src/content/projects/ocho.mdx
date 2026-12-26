@@ -3,7 +3,7 @@ title: 'Ocho'
 summary: 'An Android interval timer for EMOM, Tabata, AMRAP and custom workouts. Each round follows the original schedule, so a late tick won’t delay the next round.'
 demo:
   src: '../../assets/projects/ocho.png'
-  alt: 'Work phase with 43 seconds left in round 1 of 20. Pause and Stop sit below the countdown.'
+  alt: 'Work phase with 19 seconds left in round 2 of 8. A strip at the top shows the whole workout. Pause and Stop sit below the countdown.'
   tint: red
 stack: ['Kotlin', 'Jetpack Compose', 'Hilt', 'Android', 'GitHub Actions']
 links:
@@ -46,27 +46,27 @@ The background is the primary information channel when you glance at the screen.
 
 | Phase      | Light plate                | Dark plate                 | On-plate text |
 | ---------- | -------------------------- | -------------------------- | ------------- |
-| `PREPARE`  | <Swatch color="#E8A317" /> | <Swatch color="#A8720A" /> | Ink / White   |
-| `WORK`     | <Swatch color="#E5484D" /> | <Swatch color="#B3282D" /> | White         |
+| `PREPARE`  | <Swatch color="#E8A317" /> | <Swatch color="#9A6809" /> | Ink / White   |
+| `WORK`     | <Swatch color="#D13B40" /> | <Swatch color="#B3282D" /> | White         |
 | `REST`     | <Swatch color="#B0D8BE" /> | <Swatch color="#5CA47C" /> | Ink           |
-| `COMPLETE` | <Swatch color="#7C6CF0" /> | <Swatch color="#5645C4" /> | White         |
+| `COMPLETE` | <Swatch color="#7160E3" /> | <Swatch color="#5645C4" /> | White         |
 
-Red-500 and green-500 sit at nearly the same lightness. With deuteranopia, work and rest would look like two similar mid-tones. Red-green color vision deficiency affects roughly 8% of men.
+Red-600 and green-500 sit at nearly the same lightness. With deuteranopia, work and rest would look like two similar mid-tones. Red-green color vision deficiency affects roughly 8% of men.
 
 That’s why I kept rest light. It’s the only phase that doesn’t drop to a 700 step in the dark theme. Separating work and rest by lightness as well as hue keeps them distinct even in grayscale. The text flips from white to ink as a second cue.
 
 ```kotlin
 fun phaseTheme(phase: Phase, dark: Boolean): PhaseTheme = when (phase) {
     Phase.PREPARE  -> if (dark) PhaseTheme(Amber700, Paper) else PhaseTheme(Amber500, Ink)
-    Phase.WORK     -> if (dark) PhaseTheme(Red700, Paper)   else PhaseTheme(Red500, Paper)
+    Phase.WORK     -> if (dark) PhaseTheme(Red700, Paper)   else PhaseTheme(Red600, Paper)
     Phase.REST     -> if (dark) PhaseTheme(Green400, Ink)   else PhaseTheme(Green200, Ink)
-    Phase.COMPLETE -> if (dark) PhaseTheme(Violet700, Paper) else PhaseTheme(Violet500, Paper)
+    Phase.COMPLETE -> if (dark) PhaseTheme(Violet700, Paper) else PhaseTheme(Violet600, Paper)
 }
 ```
 
 Phase is never carried by color alone. The plate, the uppercase label, the audio tone and the haptic all say the same thing.
 
-All four signal colors are already in use. A red error during work would be red on red, so errors get a separate tinted plate inside the layout. A mid-session error waits for the next rest interval so it never covers the running clock.
+All four signal colors are already in use. A red error during work would be red on red, so errors get a separate tinted plate inside the layout.
 
 ## Distribution: GitHub and Google Play
 
@@ -80,7 +80,7 @@ Kotlin, detekt, and Android Lint all run with warnings-as-errors, and every publ
 
 ## Trade-offs
 
-The GitHub channel costs discovery and forces every user through the "install unknown apps" prompt. What it buys is that a release reaches devices the moment CI tags it, with no review queue in between, and the in-app updater closes the loop from there. The Play flavor covers users who want the store, at the price of a second build to keep working.
+The GitHub channel costs discovery and forces every user through the "install unknown apps" prompt. What it buys is that I can publish a release without waiting for a store review, and the in-app updater finds it. The Play flavor covers users who want the store, at the price of a second build to keep working.
 
 Disabling Material You gives up personalization that Android users reasonably expect. I don't think a timer that encodes meaning in color can delegate its palette to a wallpaper. Work has to be red on every device.
 
@@ -88,4 +88,4 @@ Warnings-as-errors and mandatory KDoc make small changes cost more up front. The
 
 ## Outcome
 
-Eleven releases under the Ocho name, from `v3.0.0` on 2026-08-01 to `v3.7.1` on 2026-09-11. `v3.0.0` carried the rebrand from DK Timer to Ocho, a documented design system, and GPL-3.0 licensing with a dual-licensing provision. Later releases added AMRAP and Custom Timer modes, a timer that survives a locked screen, and the Play flavor. Development has slowed to dependency updates since September, so I maintain it rather than extend it.
+Thirteen releases under the Ocho name, from `v3.0.0` on 2026-08-01 to `v3.9.0` on 2026-12-26. `v3.0.0` carried the rebrand from DK Timer to Ocho, a documented design system, and GPL-3.0 licensing with a dual-licensing provision. Later releases added AMRAP and Custom Timer modes, a timer that survives a locked screen, and the Play flavor. `v3.9.0` moved the setup onto the timer itself, shows the whole workout as a strip and starts the last workout with one tap.
