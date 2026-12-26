@@ -23,7 +23,7 @@ await test('primary destinations and contact links are present before JavaScript
     );
     const header = extractLinks(/<header\b.*?<\/header>/s.exec(html)?.[0] ?? '');
     const footer = extractLinks(/<footer\b.*?<\/footer>/s.exec(html)?.[0] ?? '');
-    for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {
+    for (const path of ['/', '/projects', '/videos', '/writing', '/about', '/cv', '/search']) {
       assert.ok(header.includes(path), file + ' header is missing ' + path);
     }
     for (const path of ['mailto:hello@danielkindl.dev', '/rss.xml', '/colophon']) {

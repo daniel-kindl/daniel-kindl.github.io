@@ -6,7 +6,6 @@ import {
   getProjectVideos,
   getPublished,
   getVideoActions,
-  isInMenu,
   TIMESTAMP,
   toSeconds,
   watchUrl,
@@ -35,12 +34,6 @@ await test('a timestamp takes minutes with one or two digits, and hours', () => 
     assert.match(valid, TIMESTAMP);
   for (const invalid of ['', '36', '1:6', '1:60', '60:00', '1:2:03', '1:60:00', '1:00 '])
     assert.doesNotMatch(invalid, TIMESTAMP);
-});
-
-await test('the menu gets videos from the fourth one on', () => {
-  const videos = ['a', 'b', 'c', 'd'].map((id) => video(id, '2026-01-01'));
-  assert.equal(isInMenu(videos.slice(0, 3)), false);
-  assert.equal(isInMenu(videos), true);
 });
 
 await test('the YouTube links carry the start time only when there is one', () => {

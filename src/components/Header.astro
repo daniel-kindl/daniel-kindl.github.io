@@ -1,14 +1,12 @@
 ---
 import Container from '@components/ui/Container.astro';
 import Icon from '@components/ui/Icon.astro';
-import { getPublishedVideos } from '@lib/content';
 import { siteConfig } from '@lib/siteConfig';
-import { isInMenu } from '@lib/videos';
 
 const navItems = [
   { href: '/projects', label: 'Projects' },
-  ...(isInMenu(await getPublishedVideos()) ? [{ href: '/videos', label: 'Videos' }] : []),
   { href: '/writing', label: 'Writing' },
+  { href: '/videos', label: 'Videos' },
   { href: '/about', label: 'About' },
   { href: '/cv', label: 'CV' },
 ];
@@ -114,6 +112,16 @@ const isActive = (href: string) => path === href || path.startsWith(`${href}/`);
       justify-content: space-between;
       margin-inline: calc(-1 * var(--pad)) 0.5rem;
       font-size: 0.95rem;
+    }
+  }
+  /* No room for one row of links: rows of three, or fewer with enlarged text. */
+  @media (width < 26.5rem) {
+    nav {
+      justify-content: start;
+    }
+    nav a {
+      min-width: 32%;
+      justify-content: start;
     }
   }
   @media print {

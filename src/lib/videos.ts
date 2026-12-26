@@ -34,11 +34,6 @@ export function getPublished<T extends VideoEntry>(videos: T[], showDrafts: bool
     .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf() || a.id.localeCompare(b.id));
 }
 
-/** With fewer videos, the main menu has no link to them. */
-export function isInMenu(videos: VideoEntry[]): boolean {
-  return videos.length >= 4;
-}
-
 /** The videos of one project, from a list that is newest first. */
 export function getProjectVideos<T extends VideoEntry>(videos: T[], projectId: string) {
   const [newest, ...others] = videos.filter(({ data }) => data.project?.id === projectId);
