@@ -40,7 +40,9 @@ const { title, date, summary, tags } = post.data;
     <div class="topics">
       {tags.map((tag: string) => {
         const slug = slugify(tag);
-        return <Tag label={tag} href={slug === currentTag ? undefined : `/writing/tags/${slug}`} />;
+        return (
+          <Tag label={tag} href={slug === currentTag ? undefined : `/writing/tags/${slug}`} plain />
+        );
       })}
     </div>
   )}
@@ -100,21 +102,10 @@ const { title, date, summary, tags } = post.data;
     flex-wrap: wrap;
     align-content: flex-start;
     column-gap: 0.45rem;
+    margin-inline: -0.2rem;
   }
   .topics :global(a) {
     position: relative;
-  }
-  .topics {
-    margin-inline: -0.2rem;
-  }
-  /* The topics must not compete with the headlines. */
-  .topics :global(:is(.tag span, .chip)) {
-    padding-inline: 0.2rem;
-    background: none;
-  }
-  .topics :global(.tag:hover span) {
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
   }
   .newest {
     border: 0;

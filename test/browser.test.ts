@@ -151,6 +151,18 @@ void test('one item leads each list page, below the page title in size', async (
   }
 });
 
+void test('a topic in the writing list has no box, also under the pointer', async () => {
+  await visit(async (page) => {
+    await page.goto('/writing/');
+    const topic = page.locator('main article a[href^="/writing/tags/"]').first();
+    const background = () =>
+      topic.locator('span').evaluate((one) => getComputedStyle(one).backgroundColor);
+    assert.equal(await background(), 'rgba(0, 0, 0, 0)');
+    await topic.hover();
+    assert.equal(await background(), 'rgba(0, 0, 0, 0)');
+  });
+});
+
 void test('the printed CV keeps one size for roles and projects', async () => {
   await visit(async (page) => {
     await page.goto('/cv/');
@@ -158,7 +170,9 @@ void test('the printed CV keeps one size for roles and projects', async () => {
       page
         .locator('main article h3')
         .evaluateAll((all) => [...new Set(all.map((one) => getComputedStyle(one).fontSize))]);
-    assert.equal((await sizes()).length, 2);
+    const [role = '', project = '', ...others] = await sizes();
+    assert.ok(parseFloat(role) > parseFloat(project));
+    assert.deepEqual(others, []);
     await page.emulateMedia({ media: 'print' });
     assert.equal((await sizes()).length, 1);
   });
