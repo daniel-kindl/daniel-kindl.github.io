@@ -60,11 +60,11 @@ GROUP BY day ORDER BY day;
 
 The early versions also had progress charts, a weekly schedule, reminders and Health Connect sync. I removed all of them in `v0.2.0`, with their code and permissions. A feature now has to serve logging or the data to stay.
 
-`v0.6.0` brought charts back in a smaller form: one page for each exercise, opened from its name in a finished workout. The pages read the sets that are already saved, and the database did not change.
+`v0.6.0` brought charts back in a smaller form: a page for each exercise, opened from its name in a finished workout, and a weekly chart of the sets for each muscle. They read the workouts that are already saved, and the database did not change.
 
 ## Trade-offs
 
-The charts show one exercise at a time, so many wider questions still need SQL. Without cloud sync, a new phone needs a backup file.
+The charts answer two fixed questions: the progress of one exercise and the weekly sets for each muscle. Any other question about progress needs SQL. Without cloud sync, a new phone needs a backup file.
 
 My reference phone is a Galaxy A14 5G. With 1,000 workouts on it, the 95th percentile for a move between screens is about 145 ms. That is only just under my 150 ms limit.
 
