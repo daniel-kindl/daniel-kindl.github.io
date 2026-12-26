@@ -132,6 +132,78 @@ void test('the size of a home page heading follows its importance', async () => 
   }
 });
 
+void test('one item leads each list page, below the page title in size', async () => {
+  for (const width of [360, 1280]) {
+    await visit(
+      async (page) => {
+        for (const path of ['/projects/', '/writing/']) {
+          await page.goto(path);
+          const sizes = await page
+            .locator('main :is(h1, article h2)')
+            .evaluateAll((all) => all.map((one) => parseFloat(getComputedStyle(one).fontSize)));
+          const [title = 0, lead = 0, ...others] = sizes;
+          assert.ok(others.length > 0, path);
+          assert.ok(title > lead && lead > Math.max(...others), `${path} at ${String(width)}`);
+        }
+      },
+      { viewport: { width, height: 800 } },
+    );
+  }
+});
+
+void test('the capture or the facts stand beside the summary of a project', async () => {
+  await visit(
+    async (page) => {
+      const beside = async (selector: string) => {
+        const summary = await page.locator('.entry-head .lead').boundingBox();
+        const other = await page.locator(selector).boundingBox();
+        assert.ok(summary && other, selector);
+        return other.x >= summary.x + summary.width && other.y < summary.y + summary.height;
+      };
+      await page.goto('/projects/');
+      const paths = await page
+        .locator('main article :is(h2, h3) a')
+        .evaluateAll((all) => all.map((one) => one.getAttribute('href') ?? ''));
+      const layouts = new Set<string>();
+      for (const path of paths) {
+        await page.goto(path);
+        const phone = (await page.locator('.entry-head.split').count()) > 0;
+        layouts.add(phone ? 'capture' : 'facts');
+        assert.ok(await beside(phone ? '.entry-head .capture' : '.entry-head dl'), path);
+      }
+      assert.equal(layouts.size, 2);
+    },
+    { viewport: { width: 1280, height: 800 } },
+  );
+});
+
+void test('a topic in the writing list has no box, also under the pointer', async () => {
+  await visit(async (page) => {
+    await page.goto('/writing/');
+    const topic = page.locator('main article a[href^="/writing/tags/"]').first();
+    const background = () =>
+      topic.locator('span').evaluate((one) => getComputedStyle(one).backgroundColor);
+    assert.equal(await background(), 'rgba(0, 0, 0, 0)');
+    await topic.hover();
+    assert.equal(await background(), 'rgba(0, 0, 0, 0)');
+  });
+});
+
+void test('the printed CV keeps one size for roles and projects', async () => {
+  await visit(async (page) => {
+    await page.goto('/cv/');
+    const sizes = () =>
+      page
+        .locator('main article h3')
+        .evaluateAll((all) => [...new Set(all.map((one) => getComputedStyle(one).fontSize))]);
+    const [role = '', project = '', ...others] = await sizes();
+    assert.ok(parseFloat(role) > parseFloat(project));
+    assert.deepEqual(others, []);
+    await page.emulateMedia({ media: 'print' });
+    assert.equal((await sizes()).length, 1);
+  });
+});
+
 void test('the theme follows the system until the visitor selects one', async () => {
   await visit(
     async (page) => {

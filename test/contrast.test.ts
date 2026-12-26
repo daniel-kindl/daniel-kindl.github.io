@@ -55,6 +55,9 @@ for (const [name, theme] of Object.entries(themes)) {
       check('text-primary', back, 4.5);
       check('text-muted', back, 4.5);
     }
+    for (const tint of Object.keys(theme).filter((key) => key.startsWith('tint-'))) {
+      check('text-primary', tint, 4.5);
+    }
     check('text-primary', 'selection', 4.5);
     check('border-interactive', 'bg-primary', 3);
     check('border-interactive', 'surface', 3);

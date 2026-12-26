@@ -259,6 +259,24 @@ const siteHost = displayUrl(Astro.site?.href ?? '');
     margin-top: 0.75rem;
     color: var(--text-muted);
   }
+  /* The jobs come before the side projects, also in size. The print rules set their own sizes. */
+  @media screen {
+    .employer,
+    .roles h3 {
+      font-size: 1.4rem;
+      line-height: 1.35;
+      letter-spacing: -0.02em;
+    }
+    .employer {
+      font-weight: 600;
+    }
+    .projects h3 {
+      font-size: 1.1rem;
+    }
+    .projects .summary {
+      font-size: 1rem;
+    }
+  }
   @media print {
     .toolbar {
       display: none;

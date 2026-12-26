@@ -50,15 +50,15 @@ const { newest: video, others: otherVideos } = getProjectVideos(
 
 <Layout title={`${title} — Case Study`} description={summary}>
   <Container as="article" data-pagefind-body>
-    <header class:list={['entry-head', { split: demo && !wide }]}>
-      <div>
+    <header class:list={['entry-head', { split: demo && !wide, facts: !demo || wide }]}>
+      <div class="text">
         <div class="entry-meta" data-pagefind-ignore>
           <Button href="/projects" variant="link">
             <Icon name="arrow" point="left" size={18} /> Projects
           </Button>
           <span>Case study · {getReadingTime(project.body ?? '')} min read</span>
         </div>
-        <h1 class="title">{title}</h1>
+        <h1 class="title display">{title}</h1>
         <p class="lead">{summary}</p>
         <dl data-pagefind-ignore>
           <div>
@@ -147,6 +147,23 @@ const { newest: video, others: otherVideos } = getProjectVideos(
   }
   .actions {
     margin-top: 1.75rem;
+  }
+  /* The facts stand beside the summary, so the capture comes sooner. */
+  @media (width >= 56rem) {
+    .facts > .text {
+      display: grid;
+      grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr);
+      grid-template-rows: repeat(3, auto) 1fr;
+      column-gap: clamp(2rem, 5vw, 5rem);
+    }
+    .facts > .text > * {
+      grid-column: 1;
+    }
+    .facts > .text > dl {
+      grid-area: 3 / 2 / span 2;
+      align-self: start;
+      margin-top: 1rem;
+    }
   }
   .video {
     max-width: 50rem;

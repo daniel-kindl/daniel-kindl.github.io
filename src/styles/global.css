@@ -541,6 +541,11 @@
   .title {
     font-size: clamp(2.1rem, 4.4vw, 3.35rem);
   }
+  /* The title of a page. A long post or video title keeps the size of .title. */
+  .display {
+    font-size: clamp(2.5rem, 6vw, 4.5rem);
+    line-height: 1.06;
+  }
   .section-title {
     font-size: clamp(1.55rem, 2.4vw, 1.9rem);
   }

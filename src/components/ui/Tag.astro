@@ -2,16 +2,18 @@
 interface Props {
   label: string;
   href?: string;
+  /** Plain text without a box, for a list where the topics are secondary. */
+  plain?: boolean;
 }
-const { label, href }: Props = Astro.props;
+const { label, href, plain = false }: Props = Astro.props;
 ---
 
 {href ? (
-  <a href={href} class="tag">
+  <a href={href} class:list={['tag', { plain }]}>
     <span>{label}</span>
   </a>
 ) : (
-  <span class="chip">{label}</span>
+  <span class:list={['chip', { plain }]}>{label}</span>
 )}
 <style>
   .tag {
@@ -36,5 +38,15 @@ const { label, href }: Props = Astro.props;
   .tag:is(:hover, :active, :focus-visible) span {
     color: var(--text-primary);
     background: var(--selection);
+  }
+  .plain.tag span,
+  .plain.chip {
+    padding-inline: 0.2rem;
+    background: none;
+  }
+  .plain.tag:is(:hover, :active, :focus-visible) span {
+    background: none;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
   }
 </style>

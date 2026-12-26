@@ -9,15 +9,23 @@ interface Props {
   post: CollectionEntry<'writing'>;
   headingLevel?: 'h2' | 'h3';
   compact?: boolean;
+  /** The newest post, in larger type. */
+  newest?: boolean;
   /** Slug of the topic page that lists this row. Its topic is plain text there. */
   currentTag?: string;
 }
-const { post, headingLevel: Heading = 'h2', compact = false, currentTag }: Props = Astro.props;
+const {
+  post,
+  headingLevel: Heading = 'h2',
+  compact = false,
+  newest = false,
+  currentTag,
+}: Props = Astro.props;
 const readingTime = getReadingTime(post.body ?? '');
 const { title, date, summary, tags } = post.data;
 ---
 
-<article class:list={[{ compact }]} data-pagefind-ignore>
+<article class:list={[{ compact, newest }]} data-pagefind-ignore>
   <div>
     <Heading class="item-title">
       <a href={`/writing/${post.id}`}>{title}</a>
@@ -32,7 +40,9 @@ const { title, date, summary, tags } = post.data;
     <div class="topics">
       {tags.map((tag: string) => {
         const slug = slugify(tag);
-        return <Tag label={tag} href={slug === currentTag ? undefined : `/writing/tags/${slug}`} />;
+        return (
+          <Tag label={tag} href={slug === currentTag ? undefined : `/writing/tags/${slug}`} plain />
+        );
       })}
     </div>
   )}
@@ -92,9 +102,26 @@ const { title, date, summary, tags } = post.data;
     flex-wrap: wrap;
     align-content: flex-start;
     column-gap: 0.45rem;
+    margin-inline: -0.2rem;
   }
   .topics :global(a) {
     position: relative;
+  }
+  .newest {
+    border: 0;
+    padding-block: 0 2.75rem;
+  }
+  .newest .item-title {
+    font-size: clamp(1.7rem, 3.2vw, 2.5rem);
+    letter-spacing: -0.03em;
+    line-height: 1.15;
+  }
+  .newest .summary {
+    margin-top: 0.9rem;
+    font-size: 1.15rem;
+  }
+  .newest .byline {
+    margin-top: 0.7rem;
   }
   @media (width < 56rem) {
     article {

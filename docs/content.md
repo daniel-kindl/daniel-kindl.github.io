@@ -57,14 +57,14 @@ demo:
 
 - `tint` is `blue`, `slate`, `green` or `red`. Select the one nearest to the main color of the
   app. The default is `slate`.
-- `more` adds up to two phone captures, each with its own `src` and `alt`. They stand beside the
-  main one in the first card of a gallery and in the case study. Below 56rem only the main one
-  shows.
+- `more` adds up to two phone captures, each with its own `src` and `alt`. The lead
+  project shows the main one and the first of these. The case study shows all of them, and below
+  56rem only the main one.
 - A capture that is wider than it is tall fills the width of its panel. In a column card at 56rem
   and wider, it keeps the height of the phone captures and the card crops its right side. A phone capture sits in a
   narrow panel, and a card crops its lower part.
 - Give each project with a `demo` a higher `weight` than each project without one. The first
-  project takes the full width, so use a wide capture or three phone captures there. A built-site check compares the order
+  project leads the home page and `/projects`, so use a wide capture or two phone captures there. A built-site check compares the order
   with the "Next project" links.
 
 The Kynex captures show a sample workout in version 0.5.0 on a Galaxy A14 5G, without the system

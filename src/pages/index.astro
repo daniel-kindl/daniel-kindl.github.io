@@ -4,8 +4,7 @@ import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
 import Button from '@components/ui/Button.astro';
 import Icon from '@components/ui/Icon.astro';
-import LeadProject from '@components/portfolio/LeadProject.astro';
-import ProjectCard from '@components/portfolio/ProjectCard.astro';
+import ProjectGallery from '@components/portfolio/ProjectGallery.astro';
 import WritingPostCard from '@components/portfolio/WritingPostCard.astro';
 import VideoCard from '@components/videos/VideoCard.astro';
 import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/content';
@@ -13,7 +12,7 @@ import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/c
 const headline = 'I design and build apps and developer tools.';
 const lead = 'Software engineer in Czechia, working in C# and .NET.';
 const projects = await getSortedProjects();
-const [leadProject, ...others] = projects.filter(({ data }) => data.demo).slice(0, 3);
+const pictured = projects.filter(({ data }) => data.demo).slice(0, 3);
 const [newestVideo] = await getPublishedVideos();
 const recentPosts = (await getPublishedPosts()).slice(0, 4);
 ---
@@ -21,7 +20,7 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
 <Layout title="Daniel Kindl — C# and .NET Software Engineer" description={`${headline} ${lead}`}>
   <Container class="intro">
     <div>
-      <h1 class="title">{headline}</h1>
+      <h1 class="title display">{headline}</h1>
       <p class="lead">{lead}</p>
     </div>
     <div class="contact">
@@ -30,14 +29,9 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
       <a href={siteConfig.socials.linkedin}>LinkedIn</a>
     </div>
   </Container>
-  <Container id="projects" class="gallery">
+  <Container id="projects" class="projects">
     <h2 class="sr-only">Projects</h2>
-    {leadProject && <LeadProject project={leadProject} />}
-    <div class="cards">
-      {others.map((project) => (
-        <ProjectCard {project} headingLevel="h3" />
-      ))}
-    </div>
+    <ProjectGallery projects={pictured} headingLevel="h3" />
     <Button href="/projects" variant="link">
       All projects <Icon name="arrow" size={18} />
     </Button>
@@ -72,8 +66,6 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
   }
   .intro .title {
     max-width: 11em;
-    font-size: clamp(2.5rem, 6vw, 4.5rem);
-    line-height: 1.06;
   }
   .contact {
     display: flex;
@@ -92,19 +84,10 @@ const recentPosts = (await getPublishedPosts()).slice(0, 4);
   .contact a:hover {
     text-decoration-thickness: 2px;
   }
-  .cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.5rem 1.5rem;
-    margin-block: 1.5rem;
+  .projects :global(.button) {
+    margin-top: 1.5rem;
   }
   .block {
     padding-top: clamp(4rem, 8vw, 6.5rem);
-  }
-  @media (width < 56rem) {
-    .cards {
-      grid-template-columns: minmax(0, 1fr);
-      margin-top: 2.5rem;
-    }
   }
 </style>
