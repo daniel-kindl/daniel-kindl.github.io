@@ -100,6 +100,7 @@ const captures = demo ? [demo, ...demo.more].slice(0, wide ? 1 : 2) : [];
     margin-top: 3rem;
   }
   .wide {
+    justify-content: start;
     padding-right: 0;
   }
   .wide :global(img) {
@@ -118,6 +119,9 @@ const captures = demo ? [demo, ...demo.more].slice(0, wide ? 1 : 2) : [];
     .captures {
       height: 31rem;
       padding: 3.5rem 3.5rem 0 0;
+    }
+    .wide {
+      padding-right: 0;
     }
   }
 </style>
