@@ -17,15 +17,15 @@ const sortedPosts = await getPublishedPosts();
   <Container>
     <header class="page-head">
       <div class="heading">
-        <h1 class="title">Writing</h1>
+        <h1 class="title display">Writing</h1>
         <Button href="/rss.xml" variant="link">
           <Icon name="rss" size={18} />
           RSS feed
         </Button>
       </div>
     </header>
-    {sortedPosts.map((post) => (
-      <WritingPostCard post={post} />
+    {sortedPosts.map((post, index) => (
+      <WritingPostCard post={post} newest={index === 0} />
     ))}
     {sortedPosts.length === 0 && <p>No posts published yet.</p>}
   </Container>

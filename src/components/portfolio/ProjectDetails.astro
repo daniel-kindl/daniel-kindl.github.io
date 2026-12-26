@@ -1,0 +1,37 @@
+---
+import type { CollectionEntry } from 'astro:content';
+import ExternalLink from '@components/ui/ExternalLink.astro';
+import { getProjectStatusLabel } from '@lib/projectStatus';
+
+interface Props {
+  project: CollectionEntry<'projects'>;
+}
+const { title, status, links } = Astro.props.project.data;
+---
+
+<div>
+  <span>{getProjectStatusLabel(status)}</span>
+  {links?.repository && (
+    <ExternalLink href={links.repository}>
+      GitHub<span class="sr-only"> for {title}</span>
+    </ExternalLink>
+  )}
+</div>
+
+<style>
+  div {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    column-gap: 1.25rem;
+    font: var(--metadata);
+  }
+  /* The title link covers the card. This link stays above it. */
+  div :global(a) {
+    position: relative;
+  }
+  div :global(a:hover) {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+</style>

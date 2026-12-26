@@ -5,7 +5,7 @@ import VideoCard from '@components/videos/VideoCard.astro';
 import { getPublishedVideos } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
 
-const videos = await getPublishedVideos();
+const [newest, ...others] = await getPublishedVideos();
 ---
 
 <Layout
@@ -14,24 +14,26 @@ const videos = await getPublishedVideos();
 >
   <Container>
     <header class="page-head">
-      <h1 class="title">Videos</h1>
+      <h1 class="title display">Videos</h1>
     </header>
+    {newest && <VideoCard video={newest} feature priority />}
     <div class="videos">
-      {videos.map((video, index) => (
-        <VideoCard {video} priority={index === 0} />
+      {others.map((video) => (
+        <VideoCard {video} />
       ))}
     </div>
   </Container>
 </Layout>
 
 <style>
-  .videos {
+  .videos:not(:empty) {
     display: grid;
+    margin-top: 4rem;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 3rem clamp(1.5rem, 4vw, 3rem);
   }
   @media (width < 56rem) {
-    .videos {
+    .videos:not(:empty) {
       grid-template-columns: minmax(0, 1fr);
     }
   }

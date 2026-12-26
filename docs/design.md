@@ -24,6 +24,10 @@ initial theme. A visitor can override it with the sun or moon button.
 
 ## Layout
 
+One item leads each page, and the type size shows its rank: the page title, the lead item, the section
+headings, then the other items. A short page title uses `.display`. A long title, such as the one of a
+post, uses `.title` alone.
+
 `Container` gives every page the same left edge and a content width of up to 77rem. A page with
 less content sets `--measure` and stays aligned to that edge.
 
@@ -32,17 +36,20 @@ less content sets `--measure` and stays aligned to that edge.
 - **Home.** One clear order: the statement with the contact links, the lead project, two more projects
   with a screenshot, the newest video and the recent posts. The heading sizes follow that order. The
   lead project is the one with the highest weight. It has its text and two captures on its tint.
-- **Projects.** The same gallery with the status and repository link. The title link covers the
-  card. The repository link stays independently clickable.
-- **Writing.** Each row has the headline, summary, date and reading time, with the tags beside it.
-- **Videos.** A grid of posters with the title, date and length. A video page has the player with the
+- **Projects.** The same gallery as on the home page, with the status and repository link. The title
+  link covers the card. The repository link stays independently clickable. On the page of a project,
+  the facts stand beside the summary on a wide screen.
+- **Writing.** The newest post leads in larger type. Each row has the headline, summary, date and
+  reading time, with the topics beside it as plain links.
+- **Videos.** The newest video leads with its summary. The others follow in a grid of posters with the
+  title, date and length. A video page has the player with the
   chapters beside it, or below it on a phone. On a project page, the player sits between the header
   and the case study.
 - **Reading.** Posts and case studies use `ReadingBody`. The column measures up to 43rem.
   Paragraphs, list items, quotes and captions stop at 34em, about 73 characters in Onest. Two or
   more H2 or H3 headings add a sticky table of contents on the right, or a disclosure above the
   text below 56rem. Code and wide tables scroll inside their own containers.
-- **CV.** Keep the contact details and repository addresses legible on paper. Print uses dark
+- **CV.** On screen, the employer and the roles are larger than the side projects. Keep the contact details and repository addresses legible on paper. Print uses dark
   type on white in both themes. Check A4 and US Letter after changing the content.
 
 ## Figures

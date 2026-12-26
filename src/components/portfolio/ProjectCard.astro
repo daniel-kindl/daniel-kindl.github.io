@@ -1,43 +1,27 @@
 ---
 import type { CollectionEntry } from 'astro:content';
-import ExternalLink from '@components/ui/ExternalLink.astro';
+import ProjectDetails from './ProjectDetails.astro';
 import ProjectShot from './ProjectShot.astro';
-import { getProjectStatusLabel } from '@lib/projectStatus';
 
 interface Props {
   project: CollectionEntry<'projects'>;
   headingLevel?: 'h2' | 'h3';
   /** Add the status and the repository link. */
   details?: boolean;
-  priority?: boolean;
 }
 
-const {
-  project,
-  headingLevel: Heading = 'h2',
-  details = false,
-  priority = false,
-}: Props = Astro.props;
-const { title, summary, stack, links, status, demo } = project.data;
+const { project, headingLevel: Heading = 'h2', details = false }: Props = Astro.props;
+const { title, summary, stack, demo } = project.data;
 ---
 
 <article class:list={{ pictured: demo }} data-pagefind-ignore>
-  {demo && <ProjectShot {demo} {priority} row={priority} />}
+  {demo && <ProjectShot {demo} />}
   <Heading class="item-title">
     <a href={`/projects/${project.id}`}>{title}</a>
   </Heading>
   <p>{summary}</p>
   <p class="meta">{stack.slice(0, 3).join(', ')}</p>
-  {details && (
-    <div class="meta details">
-      <span>{getProjectStatusLabel(status)}</span>
-      {links?.repository && (
-        <ExternalLink href={links.repository}>
-          GitHub<span class="sr-only"> for {title}</span>
-        </ExternalLink>
-      )}
-    </div>
-  )}
+  {details && <ProjectDetails {project} />}
 </article>
 
 <style>
@@ -61,12 +45,6 @@ const { title, summary, stack, links, status, demo } = project.data;
     font: var(--metadata);
     color: var(--text-muted);
   }
-  .details {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    column-gap: 1.25rem;
-  }
   /* The title link covers the card. The repository link stays above it. */
   .item-title a::after {
     content: '';
@@ -81,13 +59,8 @@ const { title, summary, stack, links, status, demo } = project.data;
     outline-offset: 4px;
     border-radius: 0.75rem;
   }
-  article:has(.item-title a:hover) .item-title a,
-  .details :global(a:hover) {
+  article:has(.item-title a:hover) .item-title a {
     text-decoration: underline;
     text-underline-offset: 0.2em;
-  }
-  .details :global(a) {
-    position: relative;
-    color: var(--text-primary);
   }
 </style>

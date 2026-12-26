@@ -1,11 +1,15 @@
 ---
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
+import ProjectDetails from './ProjectDetails.astro';
 
 interface Props {
   project: CollectionEntry<'projects'>;
+  headingLevel?: 'h2' | 'h3';
+  /** Add the status and the repository link. */
+  details?: boolean;
 }
-const { project }: Props = Astro.props;
+const { project, headingLevel: Heading = 'h2', details = false }: Props = Astro.props;
 const { title, summary, stack, demo } = project.data;
 const wide = demo ? demo.src.width > demo.src.height : false;
 // A wide capture stands alone. Two phone captures stand side by side.
@@ -14,11 +18,12 @@ const captures = demo ? [demo, ...demo.more].slice(0, wide ? 1 : 2) : [];
 
 <article style={`--tint: var(--tint-${demo?.tint ?? 'slate'})`} data-pagefind-ignore>
   <div class="text">
-    <h3>
+    <Heading class="name">
       <a href={`/projects/${project.id}`}>{title}</a>
-    </h3>
+    </Heading>
     <p class="summary">{summary}</p>
     <p class="meta">{stack.slice(0, 3).join(', ')}</p>
+    {details && <ProjectDetails {project} />}
   </div>
   <div class:list={['captures', { wide }]}>
     {captures.map(({ src, alt }, index) => (
@@ -44,7 +49,7 @@ const captures = demo ? [demo, ...demo.more].slice(0, wide ? 1 : 2) : [];
   .text {
     padding: clamp(1.5rem, 5vw, 3.5rem);
   }
-  h3 {
+  .name {
     font-size: clamp(2rem, 4.6vw, 3.5rem);
     font-weight: 600;
     line-height: 1.1;
@@ -61,20 +66,20 @@ const captures = demo ? [demo, ...demo.more].slice(0, wide ? 1 : 2) : [];
     margin-top: 0.5rem;
     font: var(--metadata);
   }
-  a {
+  .name a {
     outline: none;
   }
-  a::after {
+  .name a::after {
     content: '';
     position: absolute;
     inset: 0;
   }
-  article:has(a:hover) a {
+  article:has(.name a:hover) .name a {
     text-decoration: underline;
     text-decoration-thickness: 2px;
     text-underline-offset: 0.15em;
   }
-  article:has(a:focus-visible) {
+  article:has(.name a:focus-visible) {
     outline: 2px solid var(--text-primary);
     outline-offset: 4px;
   }

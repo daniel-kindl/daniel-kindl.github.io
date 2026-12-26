@@ -132,6 +132,38 @@ void test('the size of a home page heading follows its importance', async () => 
   }
 });
 
+void test('one item leads each list page, below the page title in size', async () => {
+  for (const width of [360, 1280]) {
+    await visit(
+      async (page) => {
+        for (const path of ['/projects/', '/writing/']) {
+          await page.goto(path);
+          const sizes = await page
+            .locator('main :is(h1, article h2)')
+            .evaluateAll((all) => all.map((one) => parseFloat(getComputedStyle(one).fontSize)));
+          const [title = 0, lead = 0, ...others] = sizes;
+          assert.ok(others.length > 0, path);
+          assert.ok(title > lead && lead > Math.max(...others), `${path} at ${String(width)}`);
+        }
+      },
+      { viewport: { width, height: 800 } },
+    );
+  }
+});
+
+void test('the printed CV keeps one size for roles and projects', async () => {
+  await visit(async (page) => {
+    await page.goto('/cv/');
+    const sizes = () =>
+      page
+        .locator('main article h3')
+        .evaluateAll((all) => [...new Set(all.map((one) => getComputedStyle(one).fontSize))]);
+    assert.equal((await sizes()).length, 2);
+    await page.emulateMedia({ media: 'print' });
+    assert.equal((await sizes()).length, 1);
+  });
+});
+
 void test('the theme follows the system until the visitor selects one', async () => {
   await visit(
     async (page) => {
