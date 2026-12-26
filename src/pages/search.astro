@@ -2,7 +2,7 @@
 import Layout from '@layouts/Layout.astro';
 import Container from '@components/ui/Container.astro';
 import Icon from '@components/ui/Icon.astro';
-import { getPublishedPosts, getSortedProjects } from '@lib/content';
+import { getPublishedPosts, getPublishedVideos, getSortedProjects } from '@lib/content';
 import { pageTitle } from '@lib/siteConfig';
 import { technicalProfile } from '../data/cv';
 
@@ -19,6 +19,12 @@ const directory = [
     kind: 'Post',
     terms: [data.summary, ...data.tags],
   })),
+  ...(await getPublishedVideos()).map(({ id, data }) => ({
+    url: `/videos/${id}`,
+    title: data.title,
+    kind: 'Video',
+    terms: [data.summary, ...data.chapters.map(({ title }) => title)],
+  })),
   {
     url: '/about',
     title: technicalProfile.name,
@@ -30,19 +36,19 @@ const directory = [
 
 <Layout
   title={pageTitle('Search')}
-  description="Search Daniel Kindl’s projects, posts and profile."
+  description="Search Daniel Kindl’s projects, posts, videos and profile."
 >
   <Container class="search">
     <h1 class="title">Search</h1>
     <div role="search" class="field">
       <label for="search-input" class="sr-only">
-        Search projects, posts and profile
+        Search projects, posts, videos and profile
       </label>
       <Icon name="search" size={24} />
       <input
         id="search-input"
         type="search"
-        placeholder="Search projects, posts and profile"
+        placeholder="Search projects, posts, videos and profile"
         autocomplete="off"
         disabled
       />

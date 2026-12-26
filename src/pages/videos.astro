@@ -1,0 +1,38 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/ui/Container.astro';
+import VideoCard from '@components/videos/VideoCard.astro';
+import { getPublishedVideos } from '@lib/content';
+import { pageTitle } from '@lib/siteConfig';
+
+const videos = await getPublishedVideos();
+---
+
+<Layout
+  title={pageTitle('Videos')}
+  description="Videos by Daniel Kindl about his apps, his developer tools and software development."
+>
+  <Container>
+    <header class="page-head">
+      <h1 class="title">Videos</h1>
+    </header>
+    <div class="videos">
+      {videos.map((video, index) => (
+        <VideoCard {video} priority={index === 0} />
+      ))}
+    </div>
+  </Container>
+</Layout>
+
+<style>
+  .videos {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 3rem clamp(1.5rem, 4vw, 3rem);
+  }
+  @media (width < 56rem) {
+    .videos {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

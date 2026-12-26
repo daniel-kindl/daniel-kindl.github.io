@@ -1031,3 +1031,25 @@ role Individual Workers Editor on the Worker `portfolio` and no other permission
 **Consequences:** A leaked token cannot change another Worker in the account. The token cannot create
 a Worker, so a new name in `cloudflare.config.ts` needs a new Worker and a new token first. Only the
 dashboard can create the replacement. `docs/operations.md` has the steps.
+
+---
+
+## 41. Embed YouTube videos after a click, updating ADR #24
+
+**Status:** Accepted, 2026-12-26 (answers the CSP condition of #24)
+
+**Context:** The site shows long videos that are on YouTube. The normal embed contacts YouTube and
+loads its scripts on each page view, also when nobody plays the video. The video files are too large
+for the repository. #24 says to add a Content Security Policy (CSP) if the site gets a third-party
+script other than the Cloudflare beacon.
+
+**Decision:** The page shows a poster from this site. A click on the poster or on a chapter puts a
+frame from `www.youtube-nocookie.com` in its place. The poster and the chapters are normal links to
+YouTube, so they work without JavaScript. The site does not use the YouTube IFrame API, because that
+is a script in the page itself. The site still has no CSP: the YouTube scripts run in a frame of
+another origin and cannot read or change the page, so the condition of #24 is not met.
+
+**Consequences:** A visitor who plays no video sends nothing to YouTube. A visitor who plays one gets
+the YouTube terms, and possibly ads and suggested videos. A video that is deleted or no longer
+embeddable on YouTube fails on this site too, and no check reports it. A chapter click in a running
+player loads the player again. If the site later uses the IFrame API, #24 asks for a CSP.

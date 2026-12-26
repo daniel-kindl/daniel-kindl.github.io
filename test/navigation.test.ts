@@ -23,7 +23,7 @@ await test('primary destinations and contact links are present before JavaScript
     );
     const header = extractLinks(/<header\b.*?<\/header>/s.exec(html)?.[0] ?? '');
     const footer = extractLinks(/<footer\b.*?<\/footer>/s.exec(html)?.[0] ?? '');
-    for (const path of ['/', '/projects', '/writing', '/about', '/cv', '/search']) {
+    for (const path of ['/', '/projects', '/videos', '/writing', '/about', '/cv', '/search']) {
       assert.ok(header.includes(path), file + ' header is missing ' + path);
     }
     for (const path of ['mailto:hello@danielkindl.dev', '/rss.xml', '/colophon']) {
@@ -180,7 +180,8 @@ await test('search offers a labelled input and a browsable directory without the
   assert.match(page, /<input\b[^>]*id="search-input"/);
   const directory = /<ul\b[^>]*id="search-directory".*?<\/ul>/s.exec(page)?.[0] ?? '';
   const files = listHtmlFiles(dist).filter(
-    (file) => file === 'about/index.html' || /^(projects|writing)\/[^/]+\/index\.html$/.test(file),
+    (file) =>
+      file === 'about/index.html' || /^(projects|videos|writing)\/[^/]+\/index\.html$/.test(file),
   );
   for (const file of files) assert.match(read(file), /<\w+\b[^>]*\sdata-pagefind-body\b/, file);
   const urls = files.map((file) => '/' + file.replace('/index.html', ''));

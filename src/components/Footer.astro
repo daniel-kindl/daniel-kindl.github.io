@@ -5,7 +5,7 @@ import Container from '@components/ui/Container.astro';
 import { mailto, siteConfig } from '@lib/siteConfig';
 
 const currentYear = new Date().getFullYear();
-const { github, linkedin, bluesky, x } = siteConfig.socials;
+const { github, linkedin, bluesky, x, youtube, instagram } = siteConfig.socials;
 ---
 
 <footer>
@@ -27,6 +27,12 @@ const { github, linkedin, bluesky, x } = siteConfig.socials;
         </ExternalLink>
         <ExternalLink href={x} showIcon={false}>
           X
+        </ExternalLink>
+        <ExternalLink href={youtube} showIcon={false}>
+          YouTube
+        </ExternalLink>
+        <ExternalLink href={instagram} showIcon={false}>
+          Instagram
         </ExternalLink>
       </div>
     </div>

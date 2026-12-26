@@ -1,0 +1,130 @@
+---
+import type { InferGetStaticPropsType } from 'astro';
+import { getEntry, render } from 'astro:content';
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/ui/Container.astro';
+import Button from '@components/ui/Button.astro';
+import ExternalLink from '@components/ui/ExternalLink.astro';
+import Icon from '@components/ui/Icon.astro';
+import VideoPlayer from '@components/videos/VideoPlayer.astro';
+import { getPublishedVideos } from '@lib/content';
+import { formatDate, toIsoDate } from '@lib/formatDate';
+import { getVideoActions, toSeconds, watchUrl } from '@lib/videos';
+
+export async function getStaticPaths() {
+  const videos = await getPublishedVideos();
+  return videos.map((video) => ({ params: { id: video.id }, props: { video } }));
+}
+
+type Props = InferGetStaticPropsType<typeof getStaticPaths>;
+
+const { video }: Props = Astro.props;
+const { Content } = await render(video);
+const { title, summary, date, length, youtubeId, chapters, credits } = video.data;
+const project = video.data.project ? await getEntry(video.data.project) : undefined;
+const actions = getVideoActions(
+  youtubeId,
+  project && { id: project.id, title: project.data.title },
+);
+---
+
+<Layout title={`${title} — Video`} description={summary}>
+  <Container as="article" data-pagefind-body>
+    <header class="entry-head">
+      <div class="entry-meta" data-pagefind-ignore>
+        <Button href="/videos" variant="link">
+          <Icon name="arrow" point="left" size={18} /> Videos
+        </Button>
+        <span>
+          <time datetime={toIsoDate(date)}>{formatDate(date)}</time> · {length}
+        </span>
+      </div>
+      <h1 class="title">{title}</h1>
+      <p class="lead">{summary}</p>
+      <div class="actions" data-pagefind-ignore>
+        {actions.map(({ href, label, external }, index) => {
+          const variant = index === 0 ? 'primary' : 'link';
+          return external ? (
+            <ExternalLink {href} {variant}>
+              {label}
+            </ExternalLink>
+          ) : (
+            <Button {href} {variant}>
+              {label}
+            </Button>
+          );
+        })}
+      </div>
+    </header>
+    <div class:list={{ split: chapters.length > 0 }}>
+      <div class="main">
+        <VideoPlayer {video} priority />
+        <div class="prose">
+          <Content />
+          {credits.map(({ kind, work, author, source, license, licenseUrl, changes }) => (
+            <p>
+              {kind}: <a href={source}>{work}</a> by {author}, <a href={licenseUrl}>{license}</a>.
+              {changes && ` ${changes}`}
+            </p>
+          ))}
+        </div>
+      </div>
+      {chapters.length > 0 && (
+        <section>
+          <h2 class="label">Chapters</h2>
+          <ol>
+            {chapters.map(({ time, title: chapter }) => (
+              <li>
+                <a href={watchUrl(youtubeId, toSeconds(time))} data-video-start={toSeconds(time)}>
+                  <span class="time">{time}</span> <span>{chapter}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+        </section>
+      )}
+    </div>
+  </Container>
+</Layout>
+
+<style>
+  .title {
+    max-width: 22em;
+  }
+  .main {
+    min-width: 0;
+    max-width: 50rem;
+  }
+  .prose {
+    margin-top: 2rem;
+  }
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 50rem) minmax(15rem, 1fr);
+    align-items: start;
+    gap: 2.5rem clamp(2rem, 4vw, 4rem);
+  }
+  li a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    padding-block: 0.65rem;
+    border-top: 1px solid var(--border-color);
+    line-height: 1.45;
+  }
+  li a:hover span:last-child {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+  .time {
+    flex: 0 0 2.75rem;
+    color: var(--text-muted);
+    font: var(--metadata);
+    font-variant-numeric: tabular-nums;
+  }
+  @media (width < 56rem) {
+    .split {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

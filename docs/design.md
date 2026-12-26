@@ -28,10 +28,14 @@ less content sets `--measure` and stays aligned to that edge.
 - **Header.** Daniel's name goes home. The links, search and the theme button follow. Below 42rem
   the name takes the first row. Keep the visual order and the tab order the same.
 - **Home.** One statement and the contact links, then the projects with a screenshot, then further
-  projects beside the recent posts. The first project takes the full width.
+  projects beside the recent posts. The first project takes the full width. The
+  recent videos follow the posts, in the same rows without a poster.
 - **Projects.** The same gallery with the status and repository link. The title link covers the
   card. The repository link stays independently clickable.
 - **Writing.** Each row has the headline, summary, date and reading time, with the tags beside it.
+- **Videos.** A grid of posters with the title, date and length. A video page has the player with the
+  chapters beside it, or below it on a phone. On a project page, the player sits between the header
+  and the case study.
 - **Reading.** Posts and case studies use `ReadingBody`. The column measures up to 43rem.
   Paragraphs, list items, quotes and captions stop at 34em, about 73 characters in Onest. Two or
   more H2 or H3 headings add a sticky table of contents on the right, or a disclosure above the

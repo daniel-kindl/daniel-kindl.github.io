@@ -114,6 +114,26 @@ export function draftIds(writingDir: string) {
     .map((f) => f.replace(/\.mdx?$/, ''));
 }
 
+/** The published videos, newest first, with the front matter fields that the checks need. */
+export function publishedVideos(videosDir: string) {
+  const drafts = draftIds(videosDir);
+  return readdirSync(videosDir)
+    .filter((file) => /\.mdx?$/.test(file))
+    .map((file) => {
+      const text = readFileSync(join(videosDir, file), 'utf8');
+      const field = (name: string) =>
+        new RegExp(`^${name}:\\s*['"]?([^'"\\n]+)`, 'm').exec(text)?.[1]?.trim();
+      return {
+        id: file.replace(/\.mdx?$/, ''),
+        date: field('date') ?? '',
+        youtubeId: field('youtubeId') ?? '',
+        project: field('project'),
+      };
+    })
+    .filter(({ id }) => !drafts.includes(id))
+    .sort((a, b) => b.date.localeCompare(a.date) || a.id.localeCompare(b.id));
+}
+
 export function xmlTagValues(xml: string, tag: string) {
   return [...xml.matchAll(new RegExp(`<${tag}>([^<]*)</${tag}>`, 'g'))].map((m) => m[1] ?? '');
 }

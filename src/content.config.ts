@@ -2,6 +2,7 @@
 import { defineCollection, reference } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod'; // Correct import for Astro 7
+import { TIMESTAMP } from './lib/videos';
 
 // Project Schema: Validates engineering portfolio items
 const projects = defineCollection({
@@ -52,4 +53,37 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { projects, writing };
+const timestamp = z.string().regex(TIMESTAMP, 'Use m:ss or h:mm:ss.');
+
+// Video Schema: Validates long YouTube videos. YouTube hosts the video itself.
+const videos = defineCollection({
+  loader: glob({ pattern: '**/[^_]*.{md,mdx}', base: './src/content/videos' }),
+  schema: ({ image }) =>
+    z.object({
+      title: z.string().min(1),
+      // Also the meta description, which a built-site check limits to 50 to 160 characters.
+      summary: z.string().min(50).max(160),
+      date: z.coerce.date(),
+      youtubeId: z.string().regex(/^[\w-]{11}$/),
+      length: timestamp,
+      poster: image(),
+      project: reference('projects').optional(),
+      chapters: z.array(z.object({ time: timestamp, title: z.string().min(1) })).default([]),
+      credits: z
+        .array(
+          z.object({
+            kind: z.string().min(1),
+            work: z.string().min(1),
+            author: z.string().min(1),
+            source: z.url(),
+            license: z.string().min(1),
+            licenseUrl: z.url(),
+            changes: z.string().optional(),
+          }),
+        )
+        .default([]),
+      draft: z.boolean().default(false),
+    }),
+});
+
+export const collections = { projects, videos, writing };

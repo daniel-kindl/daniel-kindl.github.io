@@ -1,0 +1,94 @@
+---
+import { Image } from 'astro:assets';
+import type { CollectionEntry } from 'astro:content';
+import Icon from '@components/ui/Icon.astro';
+import { watchUrl } from '@lib/videos';
+
+interface Props {
+  video: CollectionEntry<'videos'>;
+  /** Load the poster at once, for the first image of a page. */
+  priority?: boolean;
+}
+const { video, priority = false }: Props = Astro.props;
+const { title, youtubeId, poster } = video.data;
+---
+
+<div class="player" data-video-player={youtubeId} data-video-title={title} data-pagefind-ignore>
+  <a href={watchUrl(youtubeId)} aria-label={`Play video: ${title}`} data-video-start="0">
+    <Image
+      src={poster}
+      alt=""
+      widths={[480, 800, 1280, 1920]}
+      sizes="(width < 56rem) 90vw, 50rem"
+      loading={priority ? 'eager' : 'lazy'}
+      fetchpriority={priority ? 'high' : 'auto'}
+    />
+    <span class="play">
+      <Icon name="play" size={28} />
+    </span>
+  </a>
+</div>
+
+<style>
+  .player {
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    border-radius: 0.75rem;
+    background: var(--surface-strong);
+  }
+  .player:has(:focus-visible) {
+    outline: 2px solid var(--text-primary);
+    outline-offset: 4px;
+  }
+  a {
+    position: relative;
+    display: block;
+    height: 100%;
+    outline: none;
+  }
+  a :global(img),
+  .player :global(iframe) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .play {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    width: clamp(3rem, 9vw, 4.5rem);
+    aspect-ratio: 1;
+    margin: auto;
+    border-radius: 50%;
+    color: var(--bg-primary);
+    background: var(--text-primary);
+  }
+  a:hover .play {
+    background: var(--text-muted);
+  }
+</style>
+
+<script>
+  import { embedUrl } from '@lib/videos';
+
+  const player = document.querySelector<HTMLElement>('[data-video-player]');
+
+  // The poster and the chapters are links to YouTube. A plain click plays the video here instead.
+  for (const link of document.querySelectorAll<HTMLAnchorElement>('[data-video-start]')) {
+    link.addEventListener('click', (event) => {
+      if (!player || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      // A new frame each time: a new address in the same frame would add a history entry.
+      const frame = document.createElement('iframe');
+      frame.src = embedUrl(player.dataset.videoPlayer ?? '', Number(link.dataset.videoStart));
+      frame.title = player.dataset.videoTitle ?? '';
+      frame.allow = 'autoplay; encrypted-media; fullscreen; picture-in-picture';
+      // YouTube refuses to play without a referrer.
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      player.replaceChildren(frame);
+      frame.focus();
+    });
+  }
+</script>

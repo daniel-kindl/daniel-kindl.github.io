@@ -17,6 +17,8 @@ export const siteConfig = {
     linkedin: 'https://www.linkedin.com/in/kindldaniel/',
     bluesky: 'https://bsky.app/profile/danielkindl.dev',
     x: 'https://x.com/danielkindldev',
+    youtube: 'https://www.youtube.com/@danielkindldev',
+    instagram: 'https://instagram.com/danielkindl.dev',
   },
 } as const;
 
