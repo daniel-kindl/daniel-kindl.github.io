@@ -73,9 +73,10 @@ bars. The Folium captures show a sample library in the version 0.4.0 screens on 
 without the system bars. They come from the verification build of commit `0f6c1f5`, which has the
 same app code as the release. The Ocho capture shows a Tabata in version 3.9.0 on the same phone, also
 without the system bars. The Diffy capture shows a sample repository in the version 1.1.0 window on
-Linux. The other original captures are
+Linux. The AxView capture shows a demo app in the version 1.4.0 window. The originals of two captures are
+in other repositories:
 [MazeLab](https://github.com/daniel-kindl/mazelab/blob/b5f55c9/docs/media/demo.png) and
-[AxView](https://github.com/daniel-kindl/axview/blob/7217c34/docs/images/preview.png).
+[AxView](https://github.com/daniel-kindl/axview/blob/237128b/docs/images/preview.png).
 
 ### Write a case study
 

@@ -75,7 +75,9 @@ await test('the home page leads with one project and two more, and names no othe
   const cards = main.match(/<article\b.*?<\/article>/gs) ?? [];
   const projects = cards.filter((card) => card.includes('href="/projects/'));
   assert.equal(projects.length, 3);
-  assert.equal((projects[0]?.match(/<img\b/g) ?? []).length, 2);
+  assert.match(projects[0] ?? '', /href="\/projects\/axview\/?"/);
+  // AxView has one wide capture. A lead project with phone captures shows two.
+  assert.equal((projects[0]?.match(/<img\b/g) ?? []).length, 1);
   assert.doesNotMatch(main, /More projects/);
 });
 

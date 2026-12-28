@@ -36,7 +36,7 @@ less content sets `--measure` and stays aligned to that edge.
   the name takes the first row. Keep the visual order and the tab order the same.
 - **Home.** One clear order: the statement with the contact links, the lead project, two more projects
   with a screenshot, the newest video and the recent posts. The heading sizes follow that order. The
-  lead project is the one with the highest weight. It has its text and two captures on its tint.
+  lead project is the one with the highest weight. It has its text and one wide capture, or two phone captures, on its tint.
 - **Projects.** The same gallery as on the home page, with the status and repository link. The title
   link covers the card. The repository link stays independently clickable. On the page of a project,
   the facts stand beside the summary on a wide screen. A single phone capture takes that place
