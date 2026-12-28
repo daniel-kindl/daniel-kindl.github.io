@@ -112,7 +112,7 @@ await test('each project screenshot has alt text and belongs to a linked project
 });
 
 await test('each case study screenshot opens its own full-size capture', () => {
-  for (const id of ['axview', 'folium', 'kynex', 'ocho']) {
+  for (const id of ['axview', 'diffy', 'folium', 'kynex', 'ocho']) {
     const head = /<article\b.*?<\/header>/s.exec(read(`projects/${id}/index.html`))?.[0] ?? '';
     const images = head.match(/<img\b/g) ?? [];
     const links = (head.match(/<a\b.*?<\/a>/gs) ?? []).filter((link) => link.includes('<img'));
