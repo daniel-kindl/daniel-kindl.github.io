@@ -1,0 +1,84 @@
+---
+title: 'Diffy'
+summary: 'Desktop diff viewer and code review for the changes an AI agent made. Local and read-only, for Linux and Windows.'
+demo:
+  src: '../../assets/projects/diffy.png'
+  alt: 'Diffy window with price.ts before and after a change. The removed line is red, the added lines are green, and a finding below line 14 says that a 20 % coupon takes off 20 times the price.'
+  tint: blue
+stack: ['Rust', 'Tauri', 'TypeScript', 'Monaco', 'SQLite', 'GitHub Actions']
+links:
+  production: 'https://daniel-kindl.github.io/diffy/'
+  repository: 'https://github.com/daniel-kindl/diffy'
+  release: 'https://github.com/daniel-kindl/diffy/releases/latest'
+status: 'development'
+dates:
+  start: 2026-11-24
+  end: null
+weight: 80
+---
+
+## Context
+
+A coding agent changes ten files and says that it is done. Diffy shows what changed as a simple
+before and after. Write a finding below a line, copy all findings as Markdown and paste them back to
+the agent. Diffy follows the files on disk, so the fix shows when it lands.
+
+It opens a Git repository, two revisions, two folders, two files, two images or pasted text. It works
+offline and without an account. It never writes to the files that it compares.
+
+## The same changes as Git
+
+A finding points to a line, so a changed line has to be the same line each time. I made
+`git diff --histogram` the reference: the changes that Diffy finds must be identical to the ones Git
+finds.
+
+None of the Rust diff libraries in the test passed. The closest, `gix-imara-diff`, differed from Git on 5 of 3,732
+file pairs from the histories of git, tokio and ripgrep. The cause was four steps of the algorithm.
+[The fix](https://github.com/GitoxideLabs/gitoxide/pull/3246) was merged into gitoxide on 2026-11-25,
+and all 3,732 pairs now match. Diffy carries a copy of the fixed source until gitoxide releases it.
+
+## Two editors in place of a diff editor
+
+Monaco, the editor of VS Code, has a diff view of its own. It calculates its own changes, and on
+large test files it put some deleted lines one line away from the place where Git has them. It has no
+public option to use another result.
+
+So Diffy shows two plain Monaco editors, and Rust sends them the changes. Diffy pads the shorter side,
+aligns the rows and keeps the scroll of both sides together. That is more code to own, but the line on
+the screen and the line of a finding cannot differ.
+
+## Opening a repository from a stranger
+
+A Git repository carries settings, and some of them run programs. Diffy treats them as untrusted:
+
+- It removes the filter commands from the settings in memory, so no program of the repository runs.
+- It refuses a repository whose settings show the files of another folder.
+- It refuses a pipe or a device in the place of a file that Git reads, because that read can go on
+  without an end.
+- On Windows, it refuses a local repository that leads to a network path. Windows would send the
+  user's credentials to that server.
+
+The first releases missed some of these cases. `v0.2.0` and `v0.2.1` fixed them, and the
+[changelog](https://github.com/daniel-kindl/diffy/blob/main/CHANGELOG.md) describes each one.
+
+## Trade-offs
+
+The histogram algorithm is slow on a large file with many scattered changes. A file of 100,000 lines
+with 10,000 changes takes 1.4 s, and a 50 MB file with a change in every 20 lines takes about 31 s. A
+faster algorithm would find other changes than Git. The
+[benchmarks](https://github.com/daniel-kindl/diffy/blob/main/docs/benchmarks.md) have the method and
+all results.
+
+I removed the review of GitHub and OneDev pull requests before the first stable release. It was about
+a third of the code, and no release had shipped it.
+
+The Windows installer has no paid signature, so SmartScreen shows a warning.
+
+## Outcome
+
+`v0.1.0` on 2026-12-10 was the first stable release and `v1.0.0` came on 2026-12-27. `v1.1.0` on
+2026-12-28 added the new window, findings below their lines and images side by side. Each release has
+a Linux AppImage and a Windows installer, and Diffy checks a signature before it installs an update.
+
+CI runs the tests on Linux and Windows. It fails when less than 90 percent of the lines in the core
+crates are covered. Diffy is open source under Apache-2.0.
