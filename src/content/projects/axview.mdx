@@ -1,27 +1,29 @@
 ---
 title: 'AxView'
-summary: 'Live preview of one Avalonia AXAML file on the runtime and Avalonia version of your own app, with a control gallery and a PNG snapshot mode for scripts and CI.'
+summary: 'Live preview for Avalonia AXAML files, for you and your coding agent. It runs on the Avalonia version of your own app, writes PNG snapshots and finds layout problems.'
 demo:
   src: '../../assets/projects/axview.png'
-  alt: 'AxView window with a file list on the left and a dashboard view of a sample app in the preview area.'
+  alt: 'AxView window with a file list on the left and a list of ferry departures in the preview area. A frame marks the time 19:35, and the panel on the right shows its line, size, color and font size.'
   tint: slate
 stack: ['C#', '.NET 10', 'Avalonia', 'xUnit', 'GitHub Actions']
 links:
   production: 'https://daniel-kindl.github.io/axview/'
   repository: 'https://github.com/daniel-kindl/axview'
   release: 'https://github.com/daniel-kindl/axview/releases/latest'
-status: 'development'
+status: 'maintaining'
 dates:
   start: 2026-10-01
   end: null
-weight: 70
+weight: 110
 ---
 
 ## Context
 
 Save an AXAML file and AxView reloads the preview. It runs on the runtime of your app and uses the same assemblies the app ships with, whether you use Avalonia 11 or 12. If the file fails to load, you can still see the last good preview alongside the error.
 
-Editing C# triggers a rebuild and restarts the preview. Changes to `App.axaml`, `StyleInclude` and `ResourceInclude` files also refresh the view.
+Editing C# triggers a rebuild and restarts the preview. The window stays open and shows the old view until the new one is ready. Changes to `App.axaml`, `StyleInclude` and `ResourceInclude` files also refresh the view.
+
+Click an element in inspect mode to see its line in the AXAML file, its size, its colors and its font.
 
 ## One host build for each Avalonia major version
 
@@ -73,21 +75,40 @@ The same host renders to files, without the preview window:
   `summary.txt` with one `ok`, `FAIL` or `skip` line for each AXAML file. A failed file does not stop
   the run.
 - `--size` and `--theme` set the viewport (Phone, Tablet, Desktop, or a custom size) and the
-  light or dark variant. `--fit-content` crops to the content.
+  light or dark variant. `--culture` sets the language. Each one takes a list, so one run can write
+  every combination. `--fit-content` crops to the content.
 - `--tree` writes the visual tree as JSON, with bounds, classes, text, and the DataContext type.
 - `--report` writes the result, the load time, the error with its line and column, and the
   Avalonia binding warnings.
-- Exit codes separate a render error (1), invalid options (2), and a preview that cannot be
-  prepared (4).
+- Exit codes separate a render error (1), invalid options (2), a preview that cannot be
+  prepared (4), a layout problem (6) and a changed picture (7).
+
+`axview --mcp` runs an MCP server on the same snapshots. A coding agent asks for a view and gets the
+picture, the report and the visual tree. It can also ask for one element in a state, such as hover or
+disabled.
 
 The control gallery shows the common controls in the app's own styles. It has one row for each style
 class and each keyed control theme of the app, and one column for each state: normal, pointer over,
 pressed, focus, disabled, and error.
 
+## Finding layout problems
+
+`--check` looks for cut text, elements outside the view, overlapping texts, low contrast and small
+targets. It reads the visual tree, not the pixels. So it can name the element and give its place, but
+it cannot measure the contrast of a text on an image or a gradient, so it skips that rule there.
+
+`--compare` works on the pixels. It compares each snapshot with a saved picture and marks the
+changes in red in a second PNG. A color channel can differ by 2 of 255, because a graphics card can
+round a color. A snapshot stops animations at a fixed time and hides the text caret, so two runs of
+a view give the same picture, unless the view shows the time or random data.
+
 ## Trade-offs
 
 The host tests run on Avalonia 11.3 and 12.2, but not on 11.0, the oldest version that the host
 supports. CI runs on Linux only. The snapshots need a display, so CI does not run them on a real app.
+
+Saved pictures work on one operating system with one set of fonts, because text renders differently on
+another system. `--compare` has no setting for that.
 
 The gallery sets pseudo-classes in place of real input. It cannot show a state that needs a real
 popup or real focus, such as an open `ComboBox` or a focus adorner.
@@ -106,3 +127,7 @@ snapshots on Avalonia 12 and a NuGet package-folder lookup that ended with exit 
 logo. `--snapshot-all` takes about half the time, and a build that fails now stops a snapshot with
 exit code 4. CI builds, tests, and checks the format on every pull request and every push to `main`,
 and a NuGet audit fails the build on a high or critical advisory.
+
+`v1.4.0` on 2026-12-28 has a redesigned window with inspect mode, zoom and settings. It added
+`--check`, `--compare`, `--culture`, the MCP server and a .NET tool package on the release page. The
+[changelog](https://github.com/daniel-kindl/axview/blob/main/CHANGELOG.md) lists every change.
