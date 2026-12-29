@@ -1,0 +1,38 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/ui/Container.astro';
+import { pageTitle } from '@lib/siteConfig';
+---
+
+<Layout
+  title={pageTitle('Privacy policy of herald')}
+  description="What herald, a private publishing tool of Daniel Kindl, reads from YouTube, what it stores and when it deletes it."
+>
+  <Container>
+    <header class="page-head">
+      <h1 class="title display">Privacy policy of herald</h1>
+    </header>
+    <div class="prose">
+      <p>
+        herald is a private tool that I, Daniel Kindl, use to publish on my own channels. Nobody
+        else can sign in to it.
+      </p>
+      <p>
+        With my permission, it uses the YouTube API Services to upload and manage my videos, and to
+        read their statistics and comments. It stores the name and text of public comments on my
+        videos, and deletes them 30 days after it last read them. It runs on my own server. AI
+        assistants that I use, such as Claude, can read this data through herald to help me with my
+        channels, and their providers then process it. I do not sell it or share it with anyone
+        else.
+      </p>
+      <p>
+        I can remove its access at any time in my{' '}
+        <a href="https://myaccount.google.com/permissions">Google account settings</a>. The{' '}
+        <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to YouTube.
+      </p>
+      <p>
+        Contact: <a href="mailto:daniel@danielkindl.dev">daniel@danielkindl.dev</a>
+      </p>
+    </div>
+  </Container>
+</Layout>
