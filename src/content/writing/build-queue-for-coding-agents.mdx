@@ -1,0 +1,107 @@
+---
+title: 'Too Many Agents, One CPU: A Build Queue for My Desktop'
+summary: 'Parallel coding agents ran my PC out of memory, then heat reset it three times. A short script now makes their builds, tests and renders wait in one queue.'
+date: 2026-12-30
+tags: ['AI-Assisted Development', 'Workflow', 'Tooling', 'Linux']
+draft: false
+---
+
+## Nobody was looking at the whole machine
+
+I run several coding agents at the same time on one desktop: a Ryzen 5 3600 with six cores and 15 GB of usable RAM. Each agent works in its own repository, and each one does a sensible thing. It changes the code, then it builds and runs the tests.
+
+No agent knows what the others are doing. In December that ended badly four times: once through memory, then three times through heat.
+
+## First it ran out of memory
+
+On 17 December, two agents reviewed the same change. Both ran the .NET build, the Android build and the test suite at the same time. Together they filled the RAM and 7.8 GB of swap, and the kernel killed the agent sessions.
+
+The first fix was a lock. Claude Code, which had started both reviewers, added a shell function around `dotnet` that takes a file lock with `flock`. A second build waits until the first one ends.
+
+The lock had two bugs, and we found both on the same day.
+
+**The lock outlived the build.** A .NET build starts a compiler server that keeps running after the build ends. It inherited the open lock file, so it also kept the lock. The next build waited for a build that had already finished. The fix is one flag: `flock -o` closes the lock file before it starts the command, so nothing that the command leaves behind can hold it.
+
+**A script waited for itself.** One script ran under the lock and then called `dotnet`, which tried to take the same lock. The fix is an environment variable that says "the lock is already held", so a nested call goes straight through.
+
+## Then it ran too hot
+
+On 22 December the PC reset in the middle of work, with no error on the screen. After the restart, the kernel log had the reason:
+
+```text
+x86/amd: Previous system reset reason [0x00200a00]: internal CPU thermal limit was tripped
+```
+
+It happened twice more on 25 December, while an agent was producing a video and its jobs used most of the cores.
+
+The lock did not help, because it only covered `dotnet`. When the PC came back on 22 December, a Blender render, a .NET build and a Godot run were all active again. The CPU went from 71 °C to 94.5 °C in 34 seconds.
+
+A healthy PC should survive a full load, so I suspect the cooling. But the number of busy cores made a clear difference. A long 4K render on four cores stayed between 72 °C and 77 °C. The next render got six cores and reached 88 °C.
+
+## One command for all heavy work
+
+On 26 December the lock became a command of its own, `heavy`. It goes in front of anything that loads the CPU: `heavy ./gradlew check`, `heavy cargo test` or a render. This is a shortened version:
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+
+lock="$HOME/.cache/heavy.lock"
+max_temperature=85
+
+# Take the lock, then start this script again while flock holds it.
+if [ -z "${HEAVY_LOCK_HELD:-}" ]; then
+  HEAVY_LOCK_HELD=1 exec flock -o "$lock" "$(readlink -f "$0")" "$@"
+fi
+
+deadline=$((SECONDS + 600))
+while true; do
+  degrees="$(sensors | awk '/^Tctl:/ { print int($2); exit }' || true)"
+  if ! [[ "$degrees" =~ ^[0-9]+$ ]]; then
+    echo "heavy: cannot read the CPU temperature, not started" >&2
+    exit 75
+  fi
+  [ "$degrees" -ge "$max_temperature" ] || break
+  if [ "$SECONDS" -ge "$deadline" ]; then
+    echo "heavy: still at $degrees °C, not started" >&2
+    exit 75
+  fi
+  sleep 5
+done
+
+exec taskset -c 0-3 nice -n 19 "$@"
+```
+
+It does three things:
+
+1. It waits for the lock, so one heavy job runs at a time across all agents.
+2. It waits until the CPU is cooler than 85 °C. After 10 minutes it gives up.
+3. It runs the command on four cores with the lowest priority.
+
+`Tctl` is the name that `sensors` shows for the temperature of an AMD CPU. Another CPU needs another name there. The core numbers also depend on the CPU: on mine, 0 to 3 are four separate cores. `lscpu -e` shows the layout.
+
+The check for a missing temperature is there because the first version got it wrong. If it could not read the sensor, it started the job anyway. A guard that cannot see should say no.
+
+## A rule is weaker than a wrapper
+
+The agents read a shared instruction file, and it now tells them to use `heavy`. That works only when an agent follows it.
+
+For `dotnet` I do not depend on that. The shell function has the same name as the real command, so an agent that types `dotnet build` gets the queue without knowing about it. A direct path to the binary still gets around it.
+
+If a tool can do the right thing by default, I prefer that to one more sentence in the instructions.
+
+## Trade-offs
+
+**Everything waits.** Agents now often report that they are waiting for the build lock. While `heavy` waits for a cool CPU it already holds the lock, so one hot minute stops the whole queue. I accept that, because a reset stops everything too, and it loses work.
+
+**The temperature check happens once.** It runs before the job starts. After that, only the limit of four cores keeps the heat down.
+
+**It does not limit memory.** On 28 December the kernel ran out of memory again and killed a process of the app that runs my agents. The lock limits how many heavy jobs run. It does not limit what one job, a browser or the agents themselves use.
+
+**Four days is a short test.** The PC has not reset since 25 December. That is a good sign and not proof. The cooling still needs a repair, and `heavy` only buys time until then.
+
+## What I would do first next time
+
+An agent sees its own task, its own repository and its own terminal. It does not see that five others are about to start a build. Anything they share needs an owner outside all of them, and for a CPU that owner can be a lock file and fewer than 30 lines of Bash.
+
+If you run more than one agent on one machine, add the lock before you add the second agent. Use `flock -o`.
