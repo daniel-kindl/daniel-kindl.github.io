@@ -10,7 +10,7 @@ draft: false
 
 I run several coding agents at the same time on one desktop: a Ryzen 5 3600 with six cores and 15 GB of usable RAM. Each agent works in its own repository, and each one does a sensible thing. It changes the code, then it builds and runs the tests.
 
-No agent knows what the others are doing. In December that ended badly four times: once through memory, then three times through heat.
+No agent knows what the others are doing. In December that ended badly four times before I had one queue for all heavy work: once through memory, then three times through heat.
 
 ## First it ran out of memory
 
@@ -56,7 +56,7 @@ fi
 
 deadline=$((SECONDS + 600))
 while true; do
-  degrees="$(sensors | awk '/^Tctl:/ { print int($2); exit }' || true)"
+  degrees="$(sensors | awk '/^Tctl:/ && $2 ~ /^\+?[0-9]/ { print int($2); exit }' || true)"
   if ! [[ "$degrees" =~ ^[0-9]+$ ]]; then
     echo "heavy: cannot read the CPU temperature, not started" >&2
     exit 75
@@ -102,6 +102,6 @@ If a tool can do the right thing by default, I prefer that to one more sentence 
 
 ## What I would do first next time
 
-An agent sees its own task, its own repository and its own terminal. It does not see that five others are about to start a build. Anything they share needs an owner outside all of them, and for a CPU that owner can be a lock file and fewer than 30 lines of Bash.
+An agent sees its own task, its own repository and its own terminal. It does not see that another agent is about to start a build. Anything they share needs an owner outside all of them, and for a CPU that owner can be a lock file and fewer than 30 lines of Bash.
 
 If you run more than one agent on one machine, add the lock before you add the second agent. Use `flock -o`.
