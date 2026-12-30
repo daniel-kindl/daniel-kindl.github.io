@@ -63,7 +63,7 @@ while true; do
   fi
   [ "$degrees" -ge "$max_temperature" ] || break
   if [ "$SECONDS" -ge "$deadline" ]; then
-    echo "heavy: still at $degrees°C, not started" >&2
+    echo "heavy: still at ${degrees}°C, not started" >&2
     exit 75
   fi
   sleep 5
