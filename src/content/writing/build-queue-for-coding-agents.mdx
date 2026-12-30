@@ -34,9 +34,9 @@ x86/amd: Previous system reset reason [0x00200a00]: internal CPU thermal limit w
 
 It happened twice more on 25 December, while an agent was producing a video and its jobs used most of the cores.
 
-The lock did not help, because it only covered `dotnet`. When the PC came back on 22 December, a Blender render, a .NET build and a Godot run were all active again. The CPU went from 71 °C to 94.5 °C in 34 seconds.
+The lock did not help, because it only covered `dotnet`. When the PC came back on 22 December, a Blender render, a .NET build and a Godot run were all active again. The CPU went from 71°C to 94.5°C in 34 seconds.
 
-A healthy PC should survive a full load, so I suspect the cooling. But the number of busy cores made a clear difference. A long 4K render on four cores stayed between 72 °C and 77 °C. The next render got six cores and reached 88 °C.
+A healthy PC should survive a full load, so I suspect the cooling. But the number of busy cores made a clear difference. A long 4K render on four cores stayed between 72°C and 77°C. The next render got six cores and reached 88°C.
 
 ## One command for all heavy work
 
@@ -63,19 +63,19 @@ while true; do
   fi
   [ "$degrees" -ge "$max_temperature" ] || break
   if [ "$SECONDS" -ge "$deadline" ]; then
-    echo "heavy: still at $degrees °C, not started" >&2
+    echo "heavy: still at $degrees°C, not started" >&2
     exit 75
   fi
   sleep 5
 done
 
-exec taskset -c 0-3 nice -n 19 "$@"
+exec taskset --cpu-list 0-3 nice -n 19 "$@"
 ```
 
 It does three things:
 
 1. It waits for the lock, so one heavy job runs at a time across all agents.
-2. It waits until the CPU is cooler than 85 °C. After 10 minutes it gives up.
+2. It waits until the CPU is cooler than 85°C. After 10 minutes it gives up.
 3. It runs the command on four cores with the lowest priority.
 
 `Tctl` is the name that `sensors` shows for the temperature of an AMD CPU. Another CPU needs another name there. The core numbers also depend on the CPU: on mine, 0 to 3 are four separate cores. `lscpu -e` shows the layout.
