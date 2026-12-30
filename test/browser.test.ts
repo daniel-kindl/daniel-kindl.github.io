@@ -103,8 +103,9 @@ void test('the social links stand in one row on a phone and are easy to tap', as
         .evaluateAll((links) =>
           links.map((link) => link.getBoundingClientRect().toJSON() as DOMRect),
         );
-      assert.equal(boxes.length, 6);
+      assert.equal(boxes.length, 7);
       assert.equal(new Set(boxes.map(({ top }) => top)).size, 1);
+      assert.ok(Math.max(...boxes.map(({ right }) => right)) <= 320);
       for (const { width, height } of boxes) assert.ok(width >= 44 && height >= 44);
     },
     { viewport: { width: 320, height: 800 } },
