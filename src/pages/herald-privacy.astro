@@ -1,0 +1,48 @@
+---
+import Layout from '@layouts/Layout.astro';
+import Container from '@components/ui/Container.astro';
+import { pageTitle } from '@lib/siteConfig';
+---
+
+<Layout
+  title={pageTitle('Privacy policy of herald')}
+  description="What herald, a private publishing tool of Daniel Kindl, reads from YouTube, what it stores and when it deletes it."
+>
+  <Container>
+    <header class="page-head">
+      <h1 class="title display">Privacy policy of herald</h1>
+    </header>
+    <div class="prose">
+      <p>
+        herald is a private tool that I, Daniel Kindl, use to publish on my own channels. Nobody
+        else can sign in to it.
+      </p>
+      <p>
+        With my permission, it uses the YouTube API Services to upload and manage my videos, to read
+        their statistics and comments, and to answer comments. It calculates gains and medians from
+        the statistics, and shows them next to those of my posts on other platforms.
+      </p>
+      <p>
+        It stores the ID and name of my channel, its number of subscribers for each day, and my
+        login, encrypted. It stores the title, link, publication time and statistics of my videos,
+        and deletes the daily totals after 400 days. Of the public comments that it reads from other
+        people on my videos, it stores the text, time and link, and the name and channel ID of the
+        author. It deletes them 30 days after it last read them.
+      </p>
+      <p>
+        It runs on my own server. AI assistants that I use, such as Claude, can read the statistics
+        and comments through herald to help me with my channels, and their providers then process
+        them. They cannot read my login. I do not sell any of this data or share it with anyone
+        else.
+      </p>
+      <p>
+        I can remove its access at any time in my{' '}
+        <a href="https://myaccount.google.com/permissions">Google account settings</a>. The{' '}
+        <a href="https://policies.google.com/privacy">Google Privacy Policy</a> applies to YouTube.
+      </p>
+      <p>
+        Contact: <a href="mailto:daniel@danielkindl.dev">daniel@danielkindl.dev</a>
+      </p>
+    </div>
+  </Container>
+</Layout>
