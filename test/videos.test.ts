@@ -79,10 +79,11 @@ await test('no built page embeds YouTube or loads a file from it', () => {
   }
 });
 
-await test('the footer links YouTube and Instagram', () => {
+await test('the footer links YouTube, Instagram and TikTok', () => {
   const links = extractLinks(/<footer\b.*?<\/footer>/s.exec(read('index.html'))?.[0] ?? '');
   assert.ok(links.includes('https://www.youtube.com/@danielkindldev'));
   assert.ok(links.includes('https://instagram.com/danielkindl.dev'));
+  assert.ok(links.includes('https://www.tiktok.com/@danielkindldev'));
 });
 
 await test('the home page shows the newest video, between the projects and the posts', () => {

@@ -19,6 +19,7 @@ export const siteConfig = {
     x: 'https://x.com/danielkindldev',
     youtube: 'https://www.youtube.com/@danielkindldev',
     instagram: 'https://instagram.com/danielkindl.dev',
+    tiktok: 'https://www.tiktok.com/@danielkindldev',
   },
 } as const;
 

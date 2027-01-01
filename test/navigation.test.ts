@@ -92,7 +92,7 @@ await test('the social links in the footer have a logo, a hidden name and a tool
     assert.match(link, new RegExp(`class="sr-only"[^>]*>\\s*${tooltip}\\s*<`));
     return tooltip;
   });
-  assert.deepEqual(names, ['GitHub', 'LinkedIn', 'Bluesky', 'X', 'YouTube', 'Instagram']);
+  assert.deepEqual(names, ['GitHub', 'LinkedIn', 'Bluesky', 'X', 'YouTube', 'Instagram', 'TikTok']);
 });
 
 await test('each project screenshot has alt text and belongs to a linked project', () => {

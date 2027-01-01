@@ -13,6 +13,7 @@ const socials = [
   { name: 'x', label: 'X' },
   { name: 'youtube', label: 'YouTube' },
   { name: 'instagram', label: 'Instagram' },
+  { name: 'tiktok', label: 'TikTok' },
 ] as const;
 ---
 
@@ -87,6 +88,12 @@ const socials = [
     display: flex;
     flex-wrap: wrap;
     margin-inline: -0.7rem;
+  }
+  /* Seven targets need 308px. The page margin, 20px here, gives the last few. */
+  @media (width < 21rem) {
+    .socials {
+      margin-right: -18px;
+    }
   }
   .socials :global(a) {
     justify-content: center;
