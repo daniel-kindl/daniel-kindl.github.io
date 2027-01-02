@@ -9,7 +9,7 @@ These limits apply to every task. A project rule cannot remove them.
 - Do not bypass or change branch protection or a ruleset without the owner's OK.
 - Do not start a production deploy. Only the owner starts one.
 - Do not publish or release. Do not push a release tag. Only the owner releases.
-- Exception to the two limits above, only in an `autopilot` run that the owner started: the agent may merge a pull request when the merge itself deploys or publishes, also to production. A deploy by hand, a tag, a stable release and a release or promotion pull request stay with the owner.
+- Exception to the two limits above, only as `~/homebase/global.md` allows it: the agent may merge a pull request when the merge itself deploys or publishes, also to production. A deploy by hand, a tag, a stable release and a release or promotion pull request stay with the owner.
 - Do not change infrastructure or third-party settings, such as DNS or cloud, without the owner's OK.
 - Do not delete a repository or a branch with unmerged work.
 - Do not disable, skip or lower a quality gate to make a check pass.
